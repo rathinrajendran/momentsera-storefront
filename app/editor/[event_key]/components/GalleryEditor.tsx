@@ -12,7 +12,6 @@ import { LabelForm } from "../../../../components/ui/LabelForm";
 import GalleryUploader from "./Galleryuploader";
 import GalleryCropper from "./Gallerycropper";
 import GalleryPreview from "./Gallerypreview";
-import GalleryFooter from "./Galleryfooter";
 import EditorHeader from "./EditorHeader";
 import { GalleryItem } from "../../../../types/eventFunction";
 import { getAccessToken } from "../../../../lib/api/apiClient";
@@ -25,7 +24,7 @@ export type LocalGalleryItem = GalleryItem & {
 
 type GalleryLayout = "grid" | "masonry" | "carousel" | "thumbnail";
 
-export default function GalleryEditor({ onBack, handleBack, eventKey }: { onBack: () => void; handleBack: () => void; eventKey: string }) {
+export default function GalleryEditor({ onCancel, onPrev, onNext, eventKey }: { onCancel: () => void; onPrev: () => void; onNext: () => void; eventKey: string }) {
   const { draft, replaceSection, resetDraft, refreshEvent } = usePreviewDraft();
   const eventId = draft.invite.id;
   const saveMutation = useSaveEventSection(eventKey, eventId);
@@ -110,7 +109,7 @@ export default function GalleryEditor({ onBack, handleBack, eventKey }: { onBack
 
   async function handleSaveSuccess() {
     await refreshEvent(eventKey);
-    onBack();
+    onNext();
   }
 
   function handleSaveAll() {
@@ -124,14 +123,14 @@ export default function GalleryEditor({ onBack, handleBack, eventKey }: { onBack
     toast.success("Gallery updated");
   }
 
-  function handleCancel() {
+   const onHandleBack = () => {
     resetDraft();
-    onBack();
-  }
+    onCancel();
+  };
 
   return (
     <div className="animate-in fade-in flex h-full flex-col rounded-xl duration-500 md:rounded-none">
-      <EditorHeader title="Gallery" handleBack={handleBack} />
+      <EditorHeader title="Gallery" handleBack={onHandleBack} />
 
       <div className="overflow-auto p-5 md:h-[calc(100dvh-125px)] md:min-h-[calc(100dvh-125px)] md:rounded-none [&::-webkit-scrollbar]:h-0 [&::-webkit-scrollbar]:w-[2px] [&::-webkit-scrollbar-thumb]:rounded-[10px] [&::-webkit-scrollbar-thumb]:bg-slate-300 [&::-webkit-scrollbar-track]:rounded-[10px] [&::-webkit-scrollbar-track]:bg-slate-100">
         <section>
@@ -224,7 +223,10 @@ export default function GalleryEditor({ onBack, handleBack, eventKey }: { onBack
       <div className="relative flex h-[50px] items-center justify-between gap-3 border-t border-slate-100 bg-white px-5 py-2">
         <button
           type="button"
-          onClick={handleCancel}
+          onClick={() => {
+                resetDraft();
+                onPrev();
+              }}
           className="font-regular inline-flex h-full min-h-[34px] w-auto cursor-pointer items-center justify-between gap-3 rounded-md bg-gray-100 pr-4 pl-3 text-xs text-black/70 transition-all hover:bg-gray-200"
         >
           <ChevronLeft strokeWidth={1.5} size={14} />

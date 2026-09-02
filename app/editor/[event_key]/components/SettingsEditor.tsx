@@ -72,7 +72,7 @@ type SettingsForm = {
 
 /* ---------------- COMPONENT ---------------- */
 
-export default function SettingsEditor({ onBack, handleBack, eventKey }: { onBack: () => void; handleBack: () => void; eventKey: string }) {
+export default function SettingsEditor({ onCancel, onPrev, onNext, eventKey }: { onCancel: () => void; onPrev: () => void; onNext: () => void; eventKey: string }) {
   const { draft, updateSection, resetDraft, refreshEvent } = usePreviewDraft();
   const eventId = draft.invite.id;
   const mutation = useSaveEventSection(eventKey, eventId);
@@ -109,13 +109,13 @@ export default function SettingsEditor({ onBack, handleBack, eventKey }: { onBac
 
   async function handleSaveSuccess() {
     await refreshEvent(eventKey);
-    onBack();
+    onNext();
   }
 
-  function handleCancel() {
+   const onHandleBack = () => {
     resetDraft();
-    onBack();
-  }
+    onCancel();
+  };
 
   function onSubmit(values: SettingsForm) {
     mutation.mutate(
@@ -130,7 +130,7 @@ export default function SettingsEditor({ onBack, handleBack, eventKey }: { onBac
 
   return (
     <div className="animate-in fade-in flex h-full flex-col rounded-lg duration-500 md:rounded-none">
-      <EditorHeader title="Event Preferences" handleBack={handleBack} />
+      <EditorHeader title="Event Preferences" handleBack={onHandleBack} />
       <FormProvider {...methods}>
         <form onSubmit={handleSubmit(onSubmit)}>
           <div className="overflow-auto p-5 md:h-[calc(100dvh-125px)] md:min-h-[calc(100dvh-125px)] md:rounded-none [&::-webkit-scrollbar]:h-0 [&::-webkit-scrollbar]:w-[2px] [&::-webkit-scrollbar-thumb]:rounded-[10px] [&::-webkit-scrollbar-thumb]:bg-slate-300 [&::-webkit-scrollbar-track]:rounded-[10px] [&::-webkit-scrollbar-track]:bg-slate-100">
@@ -371,7 +371,10 @@ export default function SettingsEditor({ onBack, handleBack, eventKey }: { onBac
           <div className="relative flex h-[50px] items-center justify-between gap-3 border-t border-slate-100 bg-white px-5 py-2">
             <button
               type="button"
-              onClick={handleCancel}
+              onClick={() => {
+                resetDraft();
+                onPrev();
+              }}
               className="font-regular inline-flex h-full min-h-[34px] w-auto cursor-pointer items-center justify-between gap-3 rounded-md bg-gray-100 pr-4 pl-3 text-xs text-black/70 transition-all hover:bg-gray-200"
             >
               <ChevronLeft strokeWidth={1.5} size={14} />

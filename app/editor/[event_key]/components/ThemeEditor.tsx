@@ -70,7 +70,7 @@ const THEME_TITLES: Record<ThemeKey, string> = {
 
 /* ---------------- COMPONENT ---------------- */
 
-export default function ThemeEditor({ onBack, handleBack, eventKey }: { onBack: () => void; handleBack: () => void; eventKey: string }) {
+export default function ThemeEditor({ onCancel, onPrev, onNext, eventKey }: { onCancel: () => void; onPrev: () => void; onNext: () => void; eventKey: string }) {
   /* ---------------- HOOKS ---------------- */
 
   const { draft, replaceSection, resetDraft, refreshEvent } = usePreviewDraft();
@@ -124,13 +124,13 @@ export default function ThemeEditor({ onBack, handleBack, eventKey }: { onBack: 
 
   async function handleSaveSuccess() {
     await refreshEvent(eventKey);
-    onBack();
+    onNext();
   }
 
-  function handleCancel() {
+   const onHandleBack = () => {
     resetDraft();
-    onBack();
-  }
+    onCancel();
+  };
 
   function onSubmit(values: DesignForm) {
     mutation.mutate(
@@ -195,7 +195,7 @@ export default function ThemeEditor({ onBack, handleBack, eventKey }: { onBack: 
   }
   return (
     <div className="animate-in fade-in flex h-full flex-col rounded-lg duration-500 md:rounded-none">
-      <EditorHeader title="Theme Settings" handleBack={handleBack} />
+      <EditorHeader title="Theme Settings" handleBack={onHandleBack} />
 
       <FormProvider {...form}>
         <form
@@ -814,7 +814,10 @@ export default function ThemeEditor({ onBack, handleBack, eventKey }: { onBack: 
             <Button
               type="button"
               variant="ghost"
-              onClick={handleCancel}
+              onClick={() => {
+                resetDraft();
+                onPrev();
+              }}
               className="text-xs font-semibold text-slate-400 transition-colors hover:text-slate-900"
             >
               <X strokeWidth={1} size={14} />

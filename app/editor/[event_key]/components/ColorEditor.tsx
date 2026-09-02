@@ -349,7 +349,7 @@ function LabelSecondary({ icon, title, description }: { icon?: ReactNode; title:
   );
 }
 
-export default function ColorEditor({ onBack, handleBack, eventKey }: { onBack: () => void; handleBack: () => void; eventKey: string }) {
+export default function ColorEditor({ onCancel, onPrev, onNext, eventKey }: { onCancel: () => void; onPrev: () => void; onNext: () => void; eventKey: string }) {
   /* ---------------- HOOKS ---------------- */
 
   const { draft, replaceSection, resetDraft, refreshEvent } = usePreviewDraft();
@@ -485,7 +485,7 @@ export default function ColorEditor({ onBack, handleBack, eventKey }: { onBack: 
       {/* HEADER                                                             */}
       {/* ------------------------------------------------------------------ */}
 
-      <EditorHeader title="Colors" handleBack={handleBack} />
+      <EditorHeader title="Colors" handleBack={onHandleBack} />
 
       <FormProvider {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)}>
@@ -998,7 +998,10 @@ export default function ColorEditor({ onBack, handleBack, eventKey }: { onBack: 
           <div className="relative flex h-[50px] items-center justify-between gap-3 border-t border-slate-100 bg-white px-5 py-2">
             <button
               type="button"
-              onClick={handleCancel}
+              onClick={() => {
+                resetDraft();
+                onPrev();
+              }}
               className="font-regular inline-flex h-full min-h-[34px] w-auto cursor-pointer items-center justify-between gap-3 rounded-md bg-gray-100 pr-4 pl-3 text-xs text-black/70 transition-all hover:bg-gray-200"
             >
               <ChevronLeft strokeWidth={1.5} size={14} />

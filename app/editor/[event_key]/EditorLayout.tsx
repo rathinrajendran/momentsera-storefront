@@ -605,7 +605,7 @@ export default function EditorLayout({ eventKey, eventId, KeyInvite, typeEvent, 
             showMenuLayer && isMobile ? "mt-0 h-[100dvh]" : "h-[calc(100dvh-0px)] md:h-[calc(100dvh)]"
           } justify-between overflow-hidden md:flex`}
         >
-          <div className="flex p-3">
+          <div className="hidden md:flex p-3">
             <div className="hidden flex-col overflow-auto rounded-2xl bg-white text-zinc-400 md:flex md:h-full md:w-[60px] md:p-3 lg:w-[70px] lg:p-4 [&::-webkit-scrollbar]:h-[0px] [&::-webkit-scrollbar]:w-0 [&::-webkit-scrollbar-thumb]:rounded-md [&::-webkit-scrollbar-thumb]:bg-[#c1c1c1] [&::-webkit-scrollbar-track]:rounded-md [&::-webkit-scrollbar-track]:bg-[#78909C]">
               <div className="flex justify-center">
                 <Image src={logoIcon} className="w-8" alt="" />

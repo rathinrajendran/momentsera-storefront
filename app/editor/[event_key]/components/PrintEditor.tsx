@@ -92,7 +92,7 @@ const QUALITY_OPTIONS = ["Standard", "HD", "Print", "4K"];
 
 const INCLUDE_OPTIONS = ["Banner", "Events", "Gallery", "Venue", "Couple Names", "Message"];
 
-export default function PrintEditor({ onBack, handleBack, eventKey }: { onBack: () => void; handleBack: () => void; eventKey: string }) {
+export default function PrintEditor({ onCancel, onPrev, onNext, eventKey }: { onCancel: () => void; onPrev: () => void; onNext: () => void; eventKey: string }) {
   const { draft, replaceSection, resetDraft } = usePreviewDraft();
 
   const exportRef = useRef<HTMLDivElement>(null);
@@ -177,10 +177,10 @@ export default function PrintEditor({ onBack, handleBack, eventKey }: { onBack: 
 
   /* ---------------- CANCEL ---------------- */
 
-  function handleCancel() {
+   const onHandleBack = () => {
     resetDraft();
-    onBack();
-  }
+    onCancel();
+  };
 
   /* ---------------- DOWNLOAD ---------------- */
 
@@ -198,7 +198,7 @@ export default function PrintEditor({ onBack, handleBack, eventKey }: { onBack: 
 
   return (
     <div className="animate-in fade-in flex h-full flex-col rounded-lg duration-500 md:rounded-none">
-      <EditorHeader title="Print" handleBack={handleBack} />
+      <EditorHeader title="Print" handleBack={onHandleBack} />
 
       <FormProvider {...form}>
         <form
@@ -479,7 +479,10 @@ export default function PrintEditor({ onBack, handleBack, eventKey }: { onBack: 
             <Button
               type="button"
               variant="ghost"
-              onClick={handleCancel}
+              onClick={() => {
+                resetDraft();
+                onPrev();
+              }}
               className="text-xs font-semibold text-slate-400 transition-colors hover:text-slate-900"
             >
               <X strokeWidth={1} size={14} />

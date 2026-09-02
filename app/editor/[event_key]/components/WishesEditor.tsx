@@ -57,7 +57,7 @@ const WISH_OPTIONS = [
 
 /* ---------------- COMPONENT ---------------- */
 
-export default function WishesEditor({ onBack, handleBack, eventKey }: { onBack: () => void; handleBack: () => void; eventKey: string }) {
+export default function WishesEditor({ onCancel, onPrev, onNext, eventKey }: { onCancel: () => void; onPrev: () => void; onNext: () => void; eventKey: string }) {
   // Hooks
   const { draft, updateSection, resetDraft, refreshEvent } = usePreviewDraft();
   const wishes = draft.wishes ?? {};
@@ -107,13 +107,13 @@ export default function WishesEditor({ onBack, handleBack, eventKey }: { onBack:
 
   async function handleSaveSuccess() {
     await refreshEvent(eventKey);
-    onBack();
+    onNext();
   }
 
-  function handleCancel() {
+   const onHandleBack = () => {
     resetDraft();
-    onBack();
-  }
+    onCancel();
+  };
 
   function onSubmit(values: FormValues) {
     mutation.mutate(
@@ -130,7 +130,7 @@ export default function WishesEditor({ onBack, handleBack, eventKey }: { onBack:
 
   return (
     <div className="animate-in fade-in flex h-full flex-col rounded-lg duration-500 md:rounded-none">
-      <EditorHeader title="Wishes" handleBack={handleBack} />
+      <EditorHeader title="Wishes" handleBack={onHandleBack} />
 
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)}>
@@ -232,7 +232,10 @@ export default function WishesEditor({ onBack, handleBack, eventKey }: { onBack:
           <div className="relative flex h-[50px] items-center justify-between gap-3 border-t border-slate-100 bg-white px-5 py-2">
             <button
               type="button"
-              onClick={handleCancel}
+              onClick={() => {
+                resetDraft();
+                onPrev();
+              }}
               className="font-regular inline-flex h-full min-h-[34px] w-auto cursor-pointer items-center justify-between gap-3 rounded-md bg-gray-100 pr-4 pl-3 text-xs text-black/70 transition-all hover:bg-gray-200"
             >
               <ChevronLeft strokeWidth={1.5} size={14} />

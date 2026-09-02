@@ -118,8 +118,8 @@ export default function EditorOverview({ activeTab, currentSections = [], onSele
             <span className="text-[10px] font-medium text-slate-500">Completion</span>
             <span className="text-[10px] font-semibold text-slate-700">{pageCompletion}% completed</span>
           </div>
-          <div className="h-1.5 overflow-hidden rounded-full bg-slate-100">
-            <div className="h-full rounded-full bg-slate-700 transition-[width] duration-500" style={{ width: `${pageCompletion}%` }} />
+          <div className="h-0.5 overflow-hidden rounded-full bg-slate-100">
+            <div className="h-full rounded-full font-medium bg-slate-700 transition-[width] duration-500" style={{ width: `${pageCompletion}%` }} />
           </div>
         </div>
       </div>

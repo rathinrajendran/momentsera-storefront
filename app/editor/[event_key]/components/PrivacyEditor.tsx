@@ -59,7 +59,7 @@ const PROTECTED_SECTIONS: ProtectedSection[] = [
   { id: "rsvp", label: "RSVP", allowPassword: true },
 ];
 
-export default function PrivacyEditor({ onBack, handleBack, eventKey }: { onBack: () => void; handleBack: () => void; eventKey: string }) {
+export default function PrivacyEditor({ onCancel, onPrev, onNext, eventKey }: { onCancel: () => void; onPrev: () => void; onNext: () => void; eventKey: string }) {
   const { draft, updateSection, resetDraft, refreshEvent } = usePreviewDraft();
   const settings = draft.settings ?? {};
   const eventId = draft.invite.id;
@@ -136,13 +136,13 @@ export default function PrivacyEditor({ onBack, handleBack, eventKey }: { onBack
 
   async function handleSaveSuccess() {
     await refreshEvent(eventKey);
-    onBack();
+    onNext();
   }
 
-  function handleCancel() {
+   const onHandleBack = () => {
     resetDraft();
-    onBack();
-  }
+    onCancel();
+  };
 
   function onSubmit(values: PrivacyForm) {
     const sectionVisibilityPayload = Object.values(values.sections).map((sec) => ({
@@ -193,7 +193,7 @@ export default function PrivacyEditor({ onBack, handleBack, eventKey }: { onBack
 
   return (
     <div className="animate-in fade-in flex h-full flex-col rounded-lg duration-500 md:rounded-none">
-      <EditorHeader title="Privacy" handleBack={handleBack} />
+      <EditorHeader title="Privacy" handleBack={onHandleBack} />
 
       <FormProvider {...methods}>
         <form
@@ -344,7 +344,10 @@ export default function PrivacyEditor({ onBack, handleBack, eventKey }: { onBack
             <Button
               type="button"
               variant="ghost"
-              onClick={handleCancel}
+              onClick={() => {
+                resetDraft();
+                onPrev();
+              }}
               className="touch-manipulation text-xs font-semibold text-slate-400 transition-colors hover:text-slate-900"
             >
               <X strokeWidth={1} size={14} className="mr-1" />

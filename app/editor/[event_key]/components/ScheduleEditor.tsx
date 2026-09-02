@@ -119,23 +119,11 @@ type ScheduleItem = FormValues["schedule"][number];
 /* Component                                                                  */
 /* -------------------------------------------------------------------------- */
 
-export default function ScheduleEditor({ onBack, handleBack, eventKey }: { onBack: () => void; handleBack: () => void; eventKey: string }) {
-  /* ------------------------------------------------------------------------ */
-  /* Hooks                                                                    */
-  /* ------------------------------------------------------------------------ */
-
+export default function ScheduleEditor({ onCancel, onPrev, onNext, eventKey }: { onCancel: () => void; onPrev: () => void; onNext: () => void; eventKey: string }) {
   const { draft, updateSection, resetDraft, refreshEvent } = usePreviewDraft();
-
   const eventId = draft.invite.id;
-
   const mutation = useSaveEventSection(eventKey, eventId);
-
-  /* ------------------------------------------------------------------------ */
-  /* Initial Schedule Data                                                    */
-  /* ------------------------------------------------------------------------ */
-
   const rawSchedule = Array.isArray(draft?.schedule) ? draft.schedule : Object.values(draft?.schedule || {});
-
   const scheduleData: ScheduleItem[] =
     rawSchedule.length > 0
       ? rawSchedule.map((fn: any) => ({
@@ -254,7 +242,7 @@ export default function ScheduleEditor({ onBack, handleBack, eventKey }: { onBac
       {
         onSuccess: async () => {
           await refreshEvent(eventKey);
-          onBack();
+          onNext();
         },
       },
     );
@@ -263,14 +251,17 @@ export default function ScheduleEditor({ onBack, handleBack, eventKey }: { onBac
   /* ------------------------------------------------------------------------ */
   /* Render                                                                   */
   /* ------------------------------------------------------------------------ */
-
+  const onHandleBack = () => {
+    resetDraft();
+    onCancel();
+  };
   return (
     <div className="animate-in fade-in flex h-full flex-col rounded-lg duration-500 md:rounded-none">
       {/* -------------------------------------------------------------------- */}
       {/* Header                                                               */}
       {/* -------------------------------------------------------------------- */}
 
-      <EditorHeader title="Functions" handleBack={handleBack} />
+      <EditorHeader title="Functions" handleBack={onHandleBack} />
 
       <Form {...form}>
         <form onSubmit={handleSubmit(onSubmit)}>
@@ -829,7 +820,7 @@ export default function ScheduleEditor({ onBack, handleBack, eventKey }: { onBac
               type="button"
               onClick={() => {
                 resetDraft();
-                onBack();
+                onPrev();
               }}
               className="font-regular inline-flex h-full min-h-[34px] w-auto cursor-pointer items-center justify-between gap-3 rounded-md bg-gray-100 pr-4 pl-3 text-xs text-black/70 transition-all hover:bg-gray-200"
             >

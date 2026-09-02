@@ -29,15 +29,7 @@ type FormValues = z.infer<typeof schema>;
 type DressCodeItem = FormValues["dressCode"][number];
 
 /* ---------------- COMPONENT ---------------- */
-export default function DressCodeEditor({
-  onBack,
-  handleBack,
-  eventKey,
-}: {
-  onBack: () => void;
-  handleBack: () => void;
-  eventKey: string;
-}) {
+export default function DressCodeEditor({ onCancel, onPrev, onNext, eventKey }: { onCancel: () => void; onPrev: () => void; onNext: () => void; eventKey: string }) {
   // Hooks
   const { draft, updateSection, resetDraft, refreshEvent } = usePreviewDraft();
   const eventId = draft.invite.id;
@@ -96,12 +88,12 @@ export default function DressCodeEditor({
 
   async function handleSaveSuccess() {
     await refreshEvent(eventKey);
-    onBack();
+    onNext();
   }
 
-  function handleCancel() {
+  function onHandleBack() {
     resetDraft();
-    onBack();
+    onCancel();
   }
 
   function onSubmit(values: FormValues) {
@@ -117,7 +109,7 @@ export default function DressCodeEditor({
 
   return (
     <div className="animate-in fade-in flex h-full flex-col rounded-xl duration-500 md:rounded-none">
-      <EditorHeader title="Dress Code" handleBack={handleBack} />
+      <EditorHeader title="Dress Code" handleBack={onHandleBack} />
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)}>
           <div className="overflow-auto p-5 md:h-[calc(100dvh-125px)] md:min-h-[calc(100dvh-125px)] md:rounded-none [&::-webkit-scrollbar]:h-0 [&::-webkit-scrollbar]:w-[2px] [&::-webkit-scrollbar-thumb]:rounded-[10px] [&::-webkit-scrollbar-thumb]:bg-slate-300 [&::-webkit-scrollbar-track]:rounded-[10px] [&::-webkit-scrollbar-track]:bg-slate-100">
@@ -166,7 +158,7 @@ export default function DressCodeEditor({
                       name={`dressCode.${index}.description`}
                       render={({ field: descField }) => (
                         <FormItem className="flex flex-col gap-1">
-                          <FormLabel >Attire Instructions</FormLabel>
+                          <FormLabel>Attire Instructions</FormLabel>
                           <FormControl>
                             <Textarea
                               {...descField}
@@ -190,7 +182,7 @@ export default function DressCodeEditor({
                           Select up to 5 palette suggestions for guests to reference.
                         </FormDescription>
                       </div>
-                      <div className="flex gap-1 h-[40px] items-end">
+                      <div className="flex h-[40px] items-end gap-1">
                         {colors.map((color, colorIdx) => (
                           <FormField
                             key={colorIdx}
@@ -307,7 +299,10 @@ export default function DressCodeEditor({
           <div className="relative flex h-[50px] items-center justify-between gap-3 border-t border-slate-100 bg-white px-5 py-2">
             <button
               type="button"
-              onClick={handleCancel}
+              onClick={() => {
+                resetDraft();
+                onPrev();
+              }}
               className="font-regular inline-flex h-full min-h-[34px] w-auto cursor-pointer items-center justify-between gap-3 rounded-md bg-gray-100 pr-4 pl-3 text-xs text-black/70 transition-all hover:bg-gray-200"
             >
               <ChevronLeft strokeWidth={1.5} size={14} />

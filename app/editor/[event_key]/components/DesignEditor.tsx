@@ -264,7 +264,7 @@ function SectionHeader({ icon, title, description }: { icon: React.ReactNode; ti
 /* COMPONENT                                                                  */
 /* -------------------------------------------------------------------------- */
 
-function ColorsEditorPanel({ onBack, handleBack, eventKey }: { onBack: () => void; handleBack: () => void; eventKey: string }) {
+function ColorsEditorPanel({ onCancel, onPrev, onNext, eventKey }: { onCancel: () => void; onPrev: () => void; onNext: () => void; eventKey: string }) {
   const { draft, replaceSection, resetDraft, refreshEvent } = usePreviewDraft();
 
   const eventId = draft.invite.id;
@@ -331,13 +331,13 @@ function ColorsEditorPanel({ onBack, handleBack, eventKey }: { onBack: () => voi
 
   async function handleSaveSuccess() {
     await refreshEvent(eventKey);
-    onBack();
+    onNext();
   }
 
-  function handleCancel() {
+   const onHandleBack = () => {
     resetDraft();
-    onBack();
-  }
+    onCancel();
+  };
 
   function onSubmit(values: ColorsForm) {
     mutation.mutate(
@@ -359,7 +359,7 @@ function ColorsEditorPanel({ onBack, handleBack, eventKey }: { onBack: () => voi
 
   return (
     <div className="animate-in fade-in flex h-full flex-col rounded-lg duration-500 md:rounded-none">
-      <EditorHeader title="Colors" handleBack={handleBack} />
+      <EditorHeader title="Colors" handleBack={onHandleBack} />
 
       <FormProvider {...form}>
         <form
@@ -523,7 +523,10 @@ function ColorsEditorPanel({ onBack, handleBack, eventKey }: { onBack: () => voi
             <Button
               type="button"
               variant="ghost"
-              onClick={handleCancel}
+              onClick={() => {
+                resetDraft();
+                onPrev();
+              }}
               className="text-xs font-semibold text-slate-400 hover:text-slate-700"
             >
               Cancel
@@ -703,7 +706,7 @@ const EFFECT_OPTIONS: {
 /* COMPONENT                                                                  */
 /* -------------------------------------------------------------------------- */
 
-function BackgroundEditorPanel({ onBack, handleBack, eventKey }: { onBack: () => void; handleBack: () => void; eventKey: string }) {
+function BackgroundEditorPanel({ onCancel, onPrev, onNext, eventKey }: { onCancel: () => void; onPrev: () => void; onNext: () => void; eventKey: string }) {
   /* ---------------- HOOKS ---------------- */
 
   const { draft, replaceSection, resetDraft, refreshEvent } = usePreviewDraft();
@@ -801,7 +804,7 @@ function BackgroundEditorPanel({ onBack, handleBack, eventKey }: { onBack: () =>
       {/* HEADER                                                             */}
       {/* ------------------------------------------------------------------ */}
 
-      <EditorHeader title="Background" handleBack={handleBack} />
+      <EditorHeader title="Background" handleBack={onHandleBack} />
 
       <FormProvider {...form}>
         <form
@@ -1260,7 +1263,10 @@ function BackgroundEditorPanel({ onBack, handleBack, eventKey }: { onBack: () =>
             <Button
               type="button"
               variant="ghost"
-              onClick={handleCancel}
+              onClick={() => {
+                resetDraft();
+                onPrev();
+              }}
               className="text-xs font-semibold text-slate-400 transition-colors hover:text-slate-900"
             >
               <X strokeWidth={1} size={14} />

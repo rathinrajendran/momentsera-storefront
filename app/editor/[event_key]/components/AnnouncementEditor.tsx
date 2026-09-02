@@ -70,12 +70,12 @@ type Announcement = {
 };
 
 export default function AnnouncementEditor({
-  onBack,
-  handleBack,
+  onCancel,
+  onNext,
   eventKey,
 }: {
-  onBack: () => void;
-  handleBack: () => void;
+  onCancel: () => void;
+  onNext: () => void;
   eventKey: string;
 }) {
   // Hooks
@@ -354,7 +354,7 @@ export default function AnnouncementEditor({
             setValidationIssues([]);
             setSaveStatus("saved");
 
-            onBack();
+            onNext();
           } catch (error) {
             console.error("Failed to refresh announcement:", error);
 
@@ -384,7 +384,7 @@ export default function AnnouncementEditor({
 
   const onHandleBack = () => {
     resetDraft();
-    handleBack();
+    onCancel();
   };
 
   return (

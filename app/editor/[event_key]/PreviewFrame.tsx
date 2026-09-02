@@ -30,7 +30,7 @@ function PreviewFrameComponent({ previewUrl, device, splitScreen }: Props) {
 
   return (
     <div className="flex h-full flex-1 items-center justify-center">
-      <div className="relative overflow-hidden rounded-[20px] bg-white shadow-[0_0_0_9px_#ffffff]" style={previewSize}>
+      <div className="relative overflow-hidden rounded-[20px] bg-white shadow-[0_0_0_9px_#ffffff] max-h-[calc(100dvh-150px)]" style={previewSize}>
         {/* Loader */}
         {!iframeLoaded && (
           <div className="absolute inset-0 z-10 flex items-center justify-center bg-white">

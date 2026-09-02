@@ -282,7 +282,7 @@ function ThemeCard({ themeKey, active, onClick }: { themeKey: ThemeKey; active: 
 /* COMPONENT                                                                  */
 /* -------------------------------------------------------------------------- */
 
-export default function BackgroundEditor({ onBack, handleBack, eventKey }: { onBack: () => void; handleBack: () => void; eventKey: string }) {
+export default function BackgroundEditor({ onCancel, onPrev, onNext, eventKey }: { onCancel: () => void; onPrev: () => void; onNext: () => void; eventKey: string }) {
   /* ---------------- HOOKS ---------------- */
 
   const { draft, replaceSection, resetDraft, refreshEvent } = usePreviewDraft();
@@ -516,7 +516,7 @@ export default function BackgroundEditor({ onBack, handleBack, eventKey }: { onB
       {/* HEADER                                                             */}
       {/* ------------------------------------------------------------------ */}
 
-      <EditorHeader title="Background" handleBack={handleBack} />
+      <EditorHeader title="Background" handleBack={onHandleBack} />
 
       <FormProvider {...form}>
         <form
@@ -1071,7 +1071,10 @@ export default function BackgroundEditor({ onBack, handleBack, eventKey }: { onB
             <Button
               type="button"
               variant="ghost"
-              onClick={handleCancel}
+              onClick={() => {
+                resetDraft();
+                onPrev();
+              }}
               className="text-xs font-semibold text-slate-400 transition-colors hover:text-slate-900"
             >
               <X strokeWidth={1} size={14} />

@@ -3,12 +3,11 @@
 import { useForm, useFieldArray, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Trash2, X, Plus, Save, ChevronLeft, ChevronRight } from "lucide-react";
+import { Trash2,  Plus,  ChevronLeft, ChevronRight } from "lucide-react";
 import { usePreviewDraft } from "../PreviewDraftContext";
 import { useSaveEventSection } from "../../../../hooks/useEvents";
 import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage } from "../../../../components/ui/form";
 import { Input } from "../../../../components/ui/input";
-import { Button } from "../../../../components/ui/button";
 import { Textarea } from "../../../../components/ui/textarea";
 import { CustomDatePicker } from "../../../../components/ui/CustomDatePicker";
 import EditorHeader from "./EditorHeader";
@@ -30,7 +29,7 @@ type FormValues = z.infer<typeof schema>;
 type ourStoryItem = FormValues["ourStory"][number];
 
 /* ---------------- COMPONENT ---------------- */
-export default function OurStoryEditor({ onBack, handleBack, eventKey }: { onBack: () => void; handleBack: () => void; eventKey: string }) {
+export default function OurStoryEditor({ onCancel, onPrev, onNext, eventKey }: { onCancel: () => void; onPrev: () => void; onNext: () => void; eventKey: string }) {
   // Hooks
   const { draft, updateSection, resetDraft, refreshEvent } = usePreviewDraft();
   const eventId = draft.invite.id;
@@ -85,13 +84,13 @@ export default function OurStoryEditor({ onBack, handleBack, eventKey }: { onBac
 
   async function handleSaveSuccess() {
     await refreshEvent(eventKey);
-    onBack();
+    onNext();
   }
 
-  function handleCancel() {
+   const onHandleBack = () => {
     resetDraft();
-    onBack();
-  }
+    onCancel();
+  };
 
   function onSubmit(values: FormValues) {
     mutation.mutate(
@@ -106,7 +105,7 @@ export default function OurStoryEditor({ onBack, handleBack, eventKey }: { onBac
 
   return (
     <div className="animate-in fade-in flex h-full flex-col rounded-lg duration-500 md:rounded-none">
-      <EditorHeader title="Our Story" handleBack={handleBack} />
+      <EditorHeader title="Our Story" handleBack={onHandleBack} />
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)}>
           <div className="overflow-auto p-5 md:h-[calc(100dvh-125px)] md:min-h-[calc(100dvh-125px)] md:rounded-none [&::-webkit-scrollbar]:h-0 [&::-webkit-scrollbar]:w-[2px] [&::-webkit-scrollbar-thumb]:rounded-[10px] [&::-webkit-scrollbar-thumb]:bg-slate-300 [&::-webkit-scrollbar-track]:rounded-[10px] [&::-webkit-scrollbar-track]:bg-slate-100">
@@ -203,7 +202,10 @@ export default function OurStoryEditor({ onBack, handleBack, eventKey }: { onBac
           <div className="relative flex h-[50px] items-center justify-between gap-3 border-t border-slate-100 bg-white px-5 py-2">
             <button
               type="button"
-              onClick={handleCancel}
+              onClick={() => {
+                resetDraft();
+                onPrev();
+              }}
               className="font-regular inline-flex h-full min-h-[34px] w-auto cursor-pointer items-center justify-between gap-3 rounded-md bg-gray-100 pr-4 pl-3 text-xs text-black/70 transition-all hover:bg-gray-200"
             >
               <ChevronLeft strokeWidth={1.5} size={14} />
