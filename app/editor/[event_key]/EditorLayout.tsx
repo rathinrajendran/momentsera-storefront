@@ -255,14 +255,6 @@ export const sectionTabMetadata = {
   ],
 } as const;
 
-/**
- * ---------------------------------------------------------------------------
- * SECTION ID NORMALIZATION
- * ---------------------------------------------------------------------------
- *
- * Privacy configuration and editor configuration use slightly different
- * IDs for some sections.
- */
 const normalizeSectionId = (id: string): EditorSection => {
   switch (id) {
     case "dresscode":
@@ -275,12 +267,6 @@ const normalizeSectionId = (id: string): EditorSection => {
       return id as EditorSection;
   }
 };
-
-/**
- * ---------------------------------------------------------------------------
- * SIDE MENU
- * ---------------------------------------------------------------------------
- */
 
 const sideMenuItems = [
   {
@@ -302,23 +288,9 @@ const sideMenuItems = [
 ] as const;
 
 export default function EditorLayout({ eventKey, eventId, KeyInvite, typeEvent, privacyData }: EditorLayoutProps) {
-  // -----------------------------------------------------------------------------
-  // Constants
-  // -----------------------------------------------------------------------------
-
   const FALLBACK_IMAGE = bg.src;
-
-  // -----------------------------------------------------------------------------
-  // Router & Context
-  // -----------------------------------------------------------------------------
-
   const router = useRouter();
   const { draft } = usePreviewDraft();
-
-  // -----------------------------------------------------------------------------
-  // State
-  // -----------------------------------------------------------------------------
-
   const [activeSection, setActiveSection] = useState<EditorSection>("overview");
   const [activeTab, setActiveTab] = useState<keyof typeof sectionTabMetadata | "preview">("invitation");
   const [device, setDevice] = useState<DeviceType>("mobile");
@@ -329,11 +301,6 @@ export default function EditorLayout({ eventKey, eventId, KeyInvite, typeEvent, 
   const [customizeDialogOpen, setCustomizeDialogOpen] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const privacySections = useMemo<PrivacySection[]>(() => privacyData?.sections ?? [], [privacyData?.sections]);
-
-  // -----------------------------------------------------------------------------
-  // Draft Data
-  // -----------------------------------------------------------------------------
-
   const previewData = useMemo(
     () => ({
       invite: draft?.invite ?? {},
@@ -342,13 +309,7 @@ export default function EditorLayout({ eventKey, eventId, KeyInvite, typeEvent, 
     }),
     [draft],
   );
-
   const { invite, announcement, schedule } = previewData;
-
-  // -----------------------------------------------------------------------------
-  // Memoized Values
-  // -----------------------------------------------------------------------------
-
   const displayInviteUrl = useMemo(() => safeDecode(eventKey), [eventKey]);
   const primaryFunction = useMemo(() => schedule.find((item: any) => item.isPrimary), [schedule]);
   const coupleOrder = useMemo(() => announcement.coupleOrder ?? "bride_first", [announcement]);
@@ -372,17 +333,7 @@ export default function EditorLayout({ eventKey, eventId, KeyInvite, typeEvent, 
     }),
     [invite, primaryFunction, firstName, secondName],
   );
-
-  // -----------------------------------------------------------------------------
-  // Mutations
-  // -----------------------------------------------------------------------------
-
   const updateEventKeyMutation = useUpdateEventKey(eventId, eventKey);
-
-  // -----------------------------------------------------------------------------
-  // Callbacks
-  // -----------------------------------------------------------------------------
-
   const handleInviteUrlChange = useCallback(
     async (value: string) => {
       try {
@@ -413,11 +364,6 @@ export default function EditorLayout({ eventKey, eventId, KeyInvite, typeEvent, 
   const handleInviteLink = useCallback(() => {
     setCustomizeDialogOpen(true);
   }, []);
-
-  // -----------------------------------------------------------------------------
-  // Effects
-  // -----------------------------------------------------------------------------
-
   useEffect(() => {
     const updateMobile = () => {
       setIsMobile(window.innerWidth < 768);
@@ -558,63 +504,21 @@ export default function EditorLayout({ eventKey, eventId, KeyInvite, typeEvent, 
         backgroundAttachment: "fixed",
       }}
     >
-      {/* <motion.div
-        animate={{
-          y: showMenuLayer && isMobile ? -70 : 0,
-          opacity: showMenuLayer && isMobile ? 0 : 1,
-        }}
-        transition={{
-          type: "spring",
-          stiffness: 260,
-          damping: 28,
-        }}
-      >
-        <div className="fixed top-0 right-0 left-0 z-50 w-full rounded-b-2xl bg-white">
-          <div className="flex h-[70px] items-center gap-4 px-4">
-            <button
-              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md border"
-              onClick={() => router.push(`/invites/${typeEvent}/${KeyInvite}`)}
-            >
-              <ChevronLeftIcon strokeWidth={1} className="h-5 w-5" />
-            </button>
-            <div>
-              <h6 className="font-bold">Invite Studio</h6>
-              <p className="text-[0.7rem] tracking-wide">Everything you need to build invitations.</p>
-            </div>
-          </div>
-        </div>
-      </motion.div> */}
-      {/* edebf6 */}
       <div className="max-w-8xl mx-auto bg-[#F5F7FA]">
         <div className="pointer-events-none absolute inset-0">
           <div className="sdfsdfsdf absolute inset-0 [background-image:linear-gradient(rgba(0,0,0,.7)_1px,transparent_1px),linear-gradient(90deg,rgba(0,0,0,.7)_1px,transparent_1px)] [background-size:80px_80px] opacity-[0.035]" />
         </div>
-        {/* <PreviewToolbar
-          inviteUrl={eventKey}
-          onInviteUrlChange={handleInviteUrlChange}
-          device={device}
-          onDeviceChange={setDevice}
-          shareDialogOpen={shareDialogOpen}
-          onShareDialogOpenChange={setShareDialogOpen}
-          customizeDialogOpen={customizeDialogOpen}
-          onCustomizeDialogOpenChange={setCustomizeDialogOpen}
-          className="hidden md:flex"
-        /> */}
         <div
           className={`showMenuLayer ${
             showMenuLayer && isMobile ? "mt-0 h-[100dvh]" : "h-[calc(100dvh-0px)] md:h-[calc(100dvh)]"
           } justify-between overflow-hidden md:flex`}
         >
-          <div className="hidden md:flex p-3">
+          <div className="hidden p-3 md:flex">
             <div className="hidden flex-col overflow-auto rounded-2xl bg-white text-zinc-400 md:flex md:h-full md:w-[60px] md:p-3 lg:w-[70px] lg:p-4 [&::-webkit-scrollbar]:h-[0px] [&::-webkit-scrollbar]:w-0 [&::-webkit-scrollbar-thumb]:rounded-md [&::-webkit-scrollbar-thumb]:bg-[#c1c1c1] [&::-webkit-scrollbar-track]:rounded-md [&::-webkit-scrollbar-track]:bg-[#78909C]">
               <div className="flex justify-center">
                 <Image src={logoIcon} className="w-8" alt="" />
               </div>
               <div className="flex h-[calc(100%-32px)] flex-col items-center justify-center gap-5">
-                {/* <div className="flex w-full justify-center md:justify-start">
-                  <h3 className="text-center text-[0.6rem] font-bold tracking-wide text-black uppercase lg:text-left">Editor</h3>
-                </div> */}
-
                 <nav className="flex w-full flex-col items-start justify-start gap-2">
                   {sideMenuItems.map((item) => {
                     const isActive = activeTab === item.id;
@@ -638,9 +542,6 @@ export default function EditorLayout({ eventKey, eventId, KeyInvite, typeEvent, 
                     );
                   })}
                 </nav>
-                {/* <div className="mt-4 flex w-full justify-center">
-                  <h3 className="text-center text-[0.6rem] font-bold tracking-wide text-black uppercase lg:text-left">Tools</h3>
-                </div> */}
                 <div className="relative h-1.5 w-1.5 rounded-full border border-slate-400 bg-white"></div>
                 <nav className="flex w-full flex-col items-center justify-around">
                   {ToolsMenuItems.map((item) => {
@@ -758,9 +659,6 @@ export default function EditorLayout({ eventKey, eventId, KeyInvite, typeEvent, 
                     <Image src={logoIcon} width={25} alt="" />
                   </div>
                   <div className="flex h-[calc(100%-25px)] flex-col items-center justify-center gap-2">
-                    {/* <div className="flex w-full justify-start pb-3">
-                    <h3 className="text-left text-[10px] font-bold tracking-wide text-black uppercase md:text-xs">Editor</h3>
-                  </div> */}
                     <nav className="flex w-full flex-col items-center justify-around">
                       {sideMenuItems.map((item) => {
                         const isActive = activeTab === item.id;
@@ -782,9 +680,6 @@ export default function EditorLayout({ eventKey, eventId, KeyInvite, typeEvent, 
                         );
                       })}
                     </nav>
-                    {/* <div className="flex w-full justify-start pt-4 pb-3">
-                    <h3 className="text-left text-[10px] font-bold tracking-wide text-black uppercase md:text-xs">Tools</h3>
-                  </div> */}
                     <div className="relative h-1.5 w-1.5 rounded-full border border-slate-400 bg-white"></div>
                     <nav className="flex w-full flex-col items-center justify-around">
                       {ToolsMenuItems.map((item) => {
@@ -809,7 +704,6 @@ export default function EditorLayout({ eventKey, eventId, KeyInvite, typeEvent, 
                   </div>
                 </div>
 
-                {/* RIGHT Persistent Workspace Panel Wrapper Container */}
                 <div
                   className={`${isFullscreen ? "h-[calc(100dvh-50px)]" : "h-[calc(55dvh-62px)] md:h-auto"} ${
                     showMenuLayer ? "block" : "hidden md:block"

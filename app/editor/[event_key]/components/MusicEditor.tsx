@@ -107,8 +107,7 @@ export default function MusicEditor({ onCancel, onPrev, onNext, eventKey }: { on
 
   async function handleSaveSuccess() {
     await refreshEvent(eventKey);
-
-    onBack();
+    onNext();
   }
 
   function onSubmit(values: DesignForm) {
@@ -124,11 +123,10 @@ export default function MusicEditor({ onCancel, onPrev, onNext, eventKey }: { on
     );
   }
 
-  function handleCancel() {
-    resetDraft();
-
-    onBack();
-  }
+ const onHandleBack = () => {
+   resetDraft();
+   onCancel();
+ };
 
   /* ---------------- AUDIO PREVIEW ---------------- */
 

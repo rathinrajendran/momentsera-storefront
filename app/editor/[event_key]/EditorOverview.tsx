@@ -47,6 +47,8 @@ export default function EditorOverview({ activeTab, currentSections = [], onSele
     return Math.round(values.reduce((sum, value) => sum + value, 0) / values.length);
   }, [completion, currentSections]);
 
+  console.log("currentSections", currentSections);
+
   // ⚡ OPTIMIZED INTERACTION HANDLER: Capture current position right before switching views
   const handleCardSelect = (id: EditorSection) => {
     if (scrollRef.current) {
@@ -119,7 +121,10 @@ export default function EditorOverview({ activeTab, currentSections = [], onSele
             <span className="text-[10px] font-semibold text-slate-700">{pageCompletion}% completed</span>
           </div>
           <div className="h-0.5 overflow-hidden rounded-full bg-slate-100">
-            <div className="h-full rounded-full font-medium bg-slate-700 transition-[width] duration-500" style={{ width: `${pageCompletion}%` }} />
+            <div
+              className="h-full rounded-full bg-slate-700 font-medium transition-[width] duration-500"
+              style={{ width: `${pageCompletion}%` }}
+            />
           </div>
         </div>
       </div>
