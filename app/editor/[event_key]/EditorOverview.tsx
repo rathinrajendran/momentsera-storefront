@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { EditorSection } from "./EditorLayout";
 import { ArrowRightIcon, Eye, EyeOff, Lock } from "lucide-react";
 import { SectionVisibilityDialog, VisibilityType } from "./SectionVisibilityDialog";
@@ -34,11 +34,18 @@ export default function EditorOverview({ activeTab, currentSections = [], onSele
   const scrollRef = useRef<HTMLDivElement>(null);
   const [activeSection, setActiveSection] = useState<EditorSection | null>(null);
   const [visibilityDialogOpen, setVisibilityDialogOpen] = useState(false);
-  const { draft, refreshEvent } = usePreviewDraft();
+  const { draft, refreshEvent, completion } = usePreviewDraft();
 
   const settings = draft?.settings ?? {};
   const eventId = draft?.invite?.id;
   const mutation = useSaveEventSection(eventKey, eventId);
+  const pageCompletion = useMemo(() => {
+    const values = currentSections.map((section) => completion[section.id]?.percentage ?? 0);
+
+    if (!values.length) return 0;
+
+    return Math.round(values.reduce((sum, value) => sum + value, 0) / values.length);
+  }, [completion, currentSections]);
 
   // ⚡ OPTIMIZED INTERACTION HANDLER: Capture current position right before switching views
   const handleCardSelect = (id: EditorSection) => {
@@ -59,6 +66,11 @@ export default function EditorOverview({ activeTab, currentSections = [], onSele
   async function handleSaveSuccess() {
     await refreshEvent(eventKey);
   }
+
+  /**
+   * currentSections is the single source of truth for the
+   * currently selected tab and its dynamic metadata.
+   */
   const activeSectionData = currentSections.find((section) => section.id === activeSection);
   const currentVisibility = Array.isArray(settings.section_visibility) ? settings.section_visibility : [];
   const getSectionVisibility = (id: string) => currentVisibility.find((item: any) => item.id === id);
@@ -101,6 +113,15 @@ export default function EditorOverview({ activeTab, currentSections = [], onSele
         <p className="text-[0.7rem] leading-relaxed tracking-wide">
           Everything you need to build, customize, and maintain a beautiful digital invitation.
         </p>
+        <div className="mt-4">
+          <div className="mb-1.5 flex items-center justify-between">
+            <span className="text-[10px] font-medium text-slate-500">Completion</span>
+            <span className="text-[10px] font-semibold text-slate-700">{pageCompletion}% completed</span>
+          </div>
+          <div className="h-1.5 overflow-hidden rounded-full bg-slate-100">
+            <div className="h-full rounded-full bg-slate-700 transition-[width] duration-500" style={{ width: `${pageCompletion}%` }} />
+          </div>
+        </div>
       </div>
       <div
         ref={scrollRef}
@@ -124,6 +145,7 @@ export default function EditorOverview({ activeTab, currentSections = [], onSele
                 visibilityLabel={section.visibilityLabel}
                 visibilityIcon={section.visibilityIcon}
                 visibilityCheck={section.visibilityCheck}
+                completion={completion[section.id]?.percentage ?? 0}
                 onClick={() => handleCardSelect(section.id as EditorSection)}
                 onVisibilityClick={() => handleVisibilityClick(section.id as EditorSection)}
               />
@@ -148,13 +170,17 @@ export default function EditorOverview({ activeTab, currentSections = [], onSele
 
 function EditorCard({
   title,
+  desc,
   icon,
   onClick,
+  iconBg,
+  iconColor,
   visibility,
   visibilityLabel,
   visibilityIcon,
   visibilityCheck,
   onVisibilityClick,
+  completion,
 }: {
   title: string;
   desc: string;
@@ -166,6 +192,7 @@ function EditorCard({
   visibilityLabel?: "Visible" | "Hidden" | "Protected";
   visibilityIcon?: React.ReactNode;
   visibilityCheck: boolean;
+  completion: number;
   onVisibilityClick?: () => void;
 }) {
   const showVisibility = visibilityCheck;
@@ -177,13 +204,9 @@ function EditorCard({
         Hidden
       </>
     ) : visibility === "protected" ? (
-      <>
-        {/* <Lock size={14} strokeWidth={0.8} /> Protected */}
-      </>
+      <>{/* <Lock size={14} strokeWidth={0.8} /> Protected */}</>
     ) : (
-      <>
-        {/* <Eye size={14} strokeWidth={0.8} /> Visible */}
-      </>
+      <>{/* <Eye size={14} strokeWidth={0.8} /> Visible */}</>
     );
 
   const visibilityButtonClass =
@@ -206,7 +229,7 @@ function EditorCard({
           <div className="flex shrink-0 items-center justify-center rounded-sm border border-zinc-100/50 py-3 text-zinc-500">{icon}</div>
           {/* <p className="truncate text-[0.7rem] text-zinc-400">{desc}</p> */}
           <div className="flex items-center justify-between gap-2">
-            <CircularPercentage percentage={15} />
+            <CircularPercentage percentage={completion} />
             {showVisibility && (
               <button
                 type="button"

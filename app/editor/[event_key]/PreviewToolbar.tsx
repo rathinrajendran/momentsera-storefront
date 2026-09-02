@@ -110,7 +110,7 @@ export function PreviewToolbar({ inviteUrl, device, onDeviceChange, className, s
 
         {/* Save Status */}
         <div
-          className={`flex h-10 min-w-[72px] items-center justify-center gap-2 rounded-md px-3 text-[11px] font-light whitespace-nowrap ${saveState.className}`}
+          className={`flex h-10 w-[35px] lg:min-w-[80px] items-center justify-center gap-2 rounded-md px-3 text-[11px] font-light whitespace-nowrap ${saveState.className}`}
           aria-live="polite"
           aria-label={saveState.label}
         >
@@ -142,7 +142,7 @@ export function PreviewToolbar({ inviteUrl, device, onDeviceChange, className, s
         >
           <button
             type="button"
-            className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-[#eaeef2]"
+            className="flex h-10 w-[35px] cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-[#eaeef2] lg:w-10"
             aria-label="Share invitation"
           >
             <Share2 className="h-[15px] w-[15px]" strokeWidth={0.9} stroke="#000000" />
@@ -155,7 +155,7 @@ export function PreviewToolbar({ inviteUrl, device, onDeviceChange, className, s
         {/* Preview */}
         <button
           type="button"
-          className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-[#eaeef2]"
+          className="flex h-10 w-[35px] cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-[#eaeef2] lg:w-10"
           onClick={handlePreview}
           aria-label="Preview invitation"
         >
@@ -164,7 +164,7 @@ export function PreviewToolbar({ inviteUrl, device, onDeviceChange, className, s
 
         {/* Publish */}
         <PublishButton
-          className="ml-1 flex h-10 min-w-[35px] cursor-pointer items-center justify-center rounded-md bg-cyan-700 px-2 text-[11px] font-light text-white transition-colors hover:bg-cyan-900 lg:px-5"
+          className="ml-1 flex h-10 w-[35px] cursor-pointer items-center justify-center rounded-md bg-cyan-700 px-2 text-[11px] font-light text-white transition-colors hover:bg-cyan-900 lg:w-auto lg:px-5"
           label
         />
       </div>

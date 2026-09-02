@@ -5,7 +5,7 @@ import ReactCrop, { Crop, PixelCrop, centerCrop, makeAspectCrop } from "react-im
 import "react-image-crop/dist/ReactCrop.css";
 import { toast } from "sonner";
 import { Trash2, X, Upload, Camera, Check, ChevronRight } from "lucide-react";
-import { usePreviewDraft } from "../PreviewDraftContext";
+import { usePreviewDraft, ValidationIssue } from "../PreviewDraftContext";
 import { useSaveEventSection } from "../../../../hooks/useEvents";
 import { Input } from "../../../../components/ui/input";
 import { Button } from "../../../../components/ui/button";
@@ -381,7 +381,6 @@ export default function AnnouncementEditor({
       },
     );
   }
-  console.log("mutation.isPending", mutation.isPending);
 
   return (
     <div className="animate-in fade-in flex h-full flex-col rounded-xl bg-white duration-500 md:rounded-none">

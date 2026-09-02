@@ -1,4 +1,3 @@
-import { User } from "../../types/auth";
 import { AuthResponse, ForgotPasswordPayload, LoginPayload, RegisterPayload, ResetPasswordPayload, VerifyEmailPayload } from "./auth.api";
 
 let memoizedAccessToken: string | null = null;
@@ -15,9 +14,12 @@ if (!process.env.NEXT_PUBLIC_API_URL) {
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 
-// Added requireAuth to the options type
-export async function apiClient(endpoint: string, options: RequestInit & { skipAuth?: boolean; requireAuth?: boolean } = {}) {
-  // requireAuth defaults to false so public storefront pages don't force login redirects
+type ApiClientOptions = RequestInit & {
+  skipAuth?: boolean;
+  requireAuth?: boolean;
+};
+
+export async function apiClient(endpoint: string, options: ApiClientOptions = {}) {
   const { skipAuth = false, requireAuth = false, headers, ...customConfig } = options;
 
   const requestHeaders: Record<string, string> = {
@@ -37,27 +39,51 @@ export async function apiClient(endpoint: string, options: RequestInit & { skipA
     credentials: "include",
   });
 
-  // Access token expired or missing
-if (response.status === 401 && requireAuth && !skipAuth) {
-  const refreshedToken = await attemptTokenRefresh();
+  /**
+   * Handle expired / invalid access token.
+   *
+   * Backend may return:
+   * - 401 Unauthorized
+   * - 403 Forbidden with "Invalid or expired access token"
+   */
+  if ((response.status === 401 || response.status === 403) && requireAuth && !skipAuth) {
+    const errorBody = await response
+      .clone()
+      .json()
+      .catch(() => ({}));
 
-if (!refreshedToken) {
-  setAccessToken(null);
-  throw new Error("UNAUTHORIZED");
-}
+    const errorMessage = errorBody?.message ?? errorBody?.error ?? "";
 
-  response = await fetch(`${BASE_URL}${endpoint}`, {
-    ...customConfig,
-    credentials: "include",
-    headers: {
-      ...requestHeaders,
-      Authorization: `Bearer ${refreshedToken}`,
-    },
-  });
-}
+    const isInvalidToken = response.status === 401 || /invalid|expired/i.test(String(errorMessage));
+
+    if (isInvalidToken) {
+      const refreshedToken = await attemptTokenRefresh();
+
+      if (!refreshedToken) {
+        setAccessToken(null);
+
+        if (typeof window !== "undefined") {
+          window.location.assign("/login");
+        }
+
+        throw new Error("UNAUTHORIZED");
+      }
+
+      // Retry original request with the new access token
+      response = await fetch(`${BASE_URL}${endpoint}`, {
+        ...customConfig,
+        credentials: "include",
+        headers: {
+          ...requestHeaders,
+          Authorization: `Bearer ${refreshedToken}`,
+        },
+      });
+    }
+  }
 
   if (!response.ok) {
     const error = await response.json().catch(() => ({}));
+
     throw new Error(error.message ?? error.error ?? `HTTP ${response.status}`);
   }
 
@@ -86,6 +112,7 @@ async function attemptTokenRefresh(): Promise<string | null> {
     }
 
     setAccessToken(data.accessToken);
+
     return data.accessToken;
   } catch {
     return null;

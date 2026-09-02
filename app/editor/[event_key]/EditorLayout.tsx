@@ -688,7 +688,7 @@ export default function EditorLayout({ eventKey, eventId, KeyInvite, typeEvent, 
             <PreviewPanel device={device} splitScreen={showMenuLayer && isMobile} eventKey={eventKey} />
           </div>
           <div
-            className={`${isFullscreen ? "fixed top-0 left-0 h-full rounded-none" : ""} mob-view flex w-full flex-col justify-center overflow-hidden p-3 md:w-[350px] md:max-w-[350px] md:min-w-[350px] md:p-0 lg:w-[380px] lg:max-w-[380px] lg:min-w-[380px]`}
+            className={`${isFullscreen ? "fixed top-0 left-0 h-full rounded-none" : ""} mob-view flex w-full flex-col justify-center overflow-hidden p-3 md:w-[350px] md:max-w-[330px] md:min-w-[330px] md:p-0 lg:w-[380px] lg:max-w-[380px] lg:min-w-[380px]`}
           >
             <div className="rounded-2xl bg-white md:rounded-none md:bg-transparent">
               {isMobile && showMenuLayer && !splitScreen ? (

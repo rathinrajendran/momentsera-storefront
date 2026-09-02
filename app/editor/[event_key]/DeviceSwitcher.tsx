@@ -12,13 +12,13 @@ export function DeviceSwitcher({ device, onChange, className }: Props) {
     <div className={cn("", className)}>
       <button
         onClick={() => onChange("mobile")}
-        className={`flex h-10 w-10 cursor-pointer items-center justify-center rounded-md hover:bg-[#eaeef2] ${device === "mobile" ? "bg-[#eaeef2]" : ""}`}
+        className={`w-[35px] lg:w-10 flex h-10 cursor-pointer items-center justify-center rounded-md hover:bg-[#eaeef2] ${device === "mobile" ? "bg-[#eaeef2]" : ""}`}
       >
         <Smartphone className="w-[15px]" strokeWidth={0.9} stroke="#000000" />
       </button>
       <button
         onClick={() => onChange("desktop")}
-        className={`flex h-10 w-10 cursor-pointer items-center justify-center rounded-md hover:bg-[#eaeef2] ${device === "desktop" ? "bg-[#eaeef2]" : ""}`}
+        className={`flex h-10 w-[35px] cursor-pointer items-center justify-center rounded-md hover:bg-[#eaeef2] lg:w-10 ${device === "desktop" ? "bg-[#eaeef2]" : ""}`}
       >
         <Monitor className="w-[15px]" strokeWidth={0.9} stroke="#000000" />
       </button>
