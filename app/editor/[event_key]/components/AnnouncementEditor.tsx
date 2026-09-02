@@ -79,7 +79,7 @@ export default function AnnouncementEditor({
   eventKey: string;
 }) {
   // Hooks
-  const { draft, updateSection, refreshEvent, setSaveStatus, setIssueCount, setValidationIssues } = usePreviewDraft();
+  const { draft, updateSection, refreshEvent, setSaveStatus, setIssueCount, setValidationIssues, resetDraft } = usePreviewDraft();
   const eventId = draft?.invite?.id;
 
   // React hooks must be called unconditionally. Use 0 as a safe placeholder
@@ -382,9 +382,14 @@ export default function AnnouncementEditor({
     );
   }
 
+  const onHandleBack = () => {
+    resetDraft();
+    handleBack();
+  };
+
   return (
     <div className="animate-in fade-in flex h-full flex-col rounded-xl bg-white duration-500 md:rounded-none">
-      <EditorHeader title="Announcement" handleBack={handleBack} />
+      <EditorHeader title="Announcement" handleBack={onHandleBack} />
       <form onSubmit={handleSubmit}>
         <div className="overflow-auto p-5 md:h-[calc(100dvh-125px)] md:min-h-[calc(100dvh-125px)] md:rounded-none [&::-webkit-scrollbar]:h-0 [&::-webkit-scrollbar]:w-[2px] [&::-webkit-scrollbar-thumb]:rounded-[10px] [&::-webkit-scrollbar-thumb]:bg-slate-300 [&::-webkit-scrollbar-track]:rounded-[10px] [&::-webkit-scrollbar-track]:bg-slate-100">
           <section>

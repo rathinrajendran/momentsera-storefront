@@ -1,5 +1,4 @@
 "use client";
-
 import { DynamicSection, EditorSection } from "./EditorLayout";
 import EditorOverview from "./EditorOverview";
 import GalleryEditor from "./components/GalleryEditor";
@@ -31,7 +30,6 @@ type EditorPanelProps = {
   onOverviewScrollChange: (value: number) => void;
   activeTab: string;
   currentSections: readonly SectionItem[];
-  sections?: any;
 };
 
 export default function EditorPanel({
@@ -43,42 +41,28 @@ export default function EditorPanel({
   onOverviewScrollChange,
   activeTab,
   currentSections,
-  sections,
 }: EditorPanelProps) {
+  
   const getNextSection = (currentSection: EditorSection): EditorSection => {
     const currentIndex = currentSections.findIndex((section) => section.id === currentSection);
-
-    /**
-     * If current section isn't present in the dynamic list,
-     * safely return to overview.
-     */
     if (currentIndex === -1) {
       return "overview";
     }
-
     const nextSection = currentSections[currentIndex + 1];
-
-    /**
-     * Last section → back to overview.
-     */
     if (!nextSection) {
       return "overview";
     }
-
     return nextSection.id;
   };
 
-  /**
-   * ---------------------------------------------------------------
-   * BACK / NEXT NAVIGATION
-   * ---------------------------------------------------------------
-   */
   const handleNextSection = (currentSection: EditorSection) => {
     onSectionChange(getNextSection(currentSection));
   };
+
   const onHandleBack = (currentSection: EditorSection) => {
     onHandleChangeBack(currentSection);
   };
+
   return (
     <>
       {activeSection === "overview" && (
