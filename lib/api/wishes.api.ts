@@ -17,9 +17,10 @@ export function updateWishes(eventId: number, wishes: Record<string, any>) {
 export async function submitWish(eventKey: string, payload: SubmitWishPayload) {
   // TEXT
   if (payload.wishesType === "text") {
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API}/invites/${eventKey}/wishes`, {
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API}/invites/${encodeURIComponent(eventKey)}/wishes`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
+      credentials: "omit",
       body: JSON.stringify(payload),
     });
 
@@ -32,8 +33,9 @@ export async function submitWish(eventKey: string, payload: SubmitWishPayload) {
   payload.formData.append("phone", payload.phone);
   payload.formData.append("wishesType", payload.wishesType);
 
-  const res = await fetch(`${process.env.NEXT_PUBLIC_API}/invites/${eventKey}/wishes/upload`, {
+  const res = await fetch(`${process.env.NEXT_PUBLIC_API}/invites/${encodeURIComponent(eventKey)}/wishes/upload`, {
     method: "POST",
+    credentials: "omit",
     body: payload.formData,
   });
 
@@ -44,7 +46,10 @@ export async function submitWish(eventKey: string, payload: SubmitWishPayload) {
 /* ---------------- FETCH WISHES ---------------- */
 
 export async function fetchWishes(eventKey: string) {
-  const res = await fetch(`${process.env.NEXT_PUBLIC_API}/invites/${eventKey}/wishes`, { cache: "no-store" });
+  const res = await fetch(`${process.env.NEXT_PUBLIC_API}/invites/${encodeURIComponent(eventKey)}/wishes`, {
+    cache: "no-store",
+    credentials: "omit",
+  });
 
   if (!res.ok) throw new Error("Failed to fetch wishes");
   return res.json();

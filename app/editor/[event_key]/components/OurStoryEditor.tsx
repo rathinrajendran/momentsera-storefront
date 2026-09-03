@@ -3,7 +3,7 @@
 import { useForm, useFieldArray, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Trash2,  Plus,  ChevronLeft, ChevronRight } from "lucide-react";
+import { Trash2, Plus, ChevronLeft, ChevronRight, Save } from "lucide-react";
 import { usePreviewDraft } from "../PreviewDraftContext";
 import { useSaveEventSection } from "../../../../hooks/useEvents";
 import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage } from "../../../../components/ui/form";
@@ -11,6 +11,7 @@ import { Input } from "../../../../components/ui/input";
 import { Textarea } from "../../../../components/ui/textarea";
 import { CustomDatePicker } from "../../../../components/ui/CustomDatePicker";
 import EditorHeader from "./EditorHeader";
+import type { EditorEntryMode } from "../EditorPanel";
 
 /* ---------------- SCHEMA ---------------- */
 const ourStoryItemSchema = z.object({
@@ -28,8 +29,21 @@ const schema = z.object({
 type FormValues = z.infer<typeof schema>;
 type ourStoryItem = FormValues["ourStory"][number];
 
-/* ---------------- COMPONENT ---------------- */
-export default function OurStoryEditor({ onCancel, onPrev, onNext, eventKey }: { onCancel: () => void; onPrev: () => void; onNext: () => void; eventKey: string }) {
+export default function OurStoryEditor({
+  onCancel,
+  onPrev,
+  onNext,
+  eventKey,
+  isLastSection = false,
+  entryMode = "direct",
+}: {
+  onCancel: () => void;
+  onPrev: () => void;
+  onNext: () => void;
+  eventKey: string;
+  isLastSection?: boolean;
+  entryMode?: EditorEntryMode;
+}) {
   // Hooks
   const { draft, updateSection, resetDraft, refreshEvent } = usePreviewDraft();
   const eventId = draft.invite.id;
@@ -87,7 +101,7 @@ export default function OurStoryEditor({ onCancel, onPrev, onNext, eventKey }: {
     onNext();
   }
 
-   const onHandleBack = () => {
+  const onHandleBack = () => {
     resetDraft();
     onCancel();
   };
@@ -130,87 +144,91 @@ export default function OurStoryEditor({ onCancel, onPrev, onNext, eventKey }: {
                       </button>
                     )}
 
-                      <FormField
-                        control={form.control}
-                        name={`ourStory.${index}.title`}
-                        render={({ field: titleField }) => (
-                          <FormItem>
-                            <FormLabel>Milestone Title</FormLabel>
-                            <FormControl>
-                              <Input
-                                {...titleField}
-                                placeholder="e.g. First Meeting, First Date"
-                                onChange={(e) => {
-                                  titleField.onChange(e);
-                                  handleLiveChange();
-                                }}
-                              />
-                            </FormControl>
-                            <FormMessage className="text-[10px]" />
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={form.control}
-                        name={`ourStory.${index}.date`}
-                        render={({ field: dateField }) => (
-                          <FormItem>
-                            <FormLabel>Date</FormLabel>
-                            <CustomDatePicker
-                              value={dateField.value ? new Date(dateField.value) : undefined}
-                              onChange={(selectedDate) => {
-                                if (!selectedDate) {
-                                  dateField.onChange("");
-                                  handleLiveChange();
-                                  return;
-                                }
-                                const isoString = selectedDate.toISOString();
-                                dateField.onChange(isoString);
+                    <FormField
+                      control={form.control}
+                      name={`ourStory.${index}.title`}
+                      render={({ field: titleField }) => (
+                        <FormItem>
+                          <FormLabel>Milestone Title</FormLabel>
+                          <FormControl>
+                            <Input
+                              {...titleField}
+                              placeholder="e.g. First Meeting, First Date"
+                              onChange={(e) => {
+                                titleField.onChange(e);
                                 handleLiveChange();
                               }}
                             />
-                            <FormMessage className="text-[10px]" />
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={form.control}
-                        name={`ourStory.${index}.description`}
-                        render={({ field: descField }) => (
-                          <FormItem>
-                            <FormLabel>Story Details</FormLabel>
-                            <FormControl>
-                              <Textarea
-                                {...descField}
-                                placeholder="Describe this memorable moment..."
-                                onChange={(e) => {
-                                  descField.onChange(e);
-                                  handleLiveChange();
-                                }}
-                              />
-                            </FormControl>
-                            <FormMessage className="text-[10px]" />
-                          </FormItem>
-                        )}
-                      />
+                          </FormControl>
+                          <FormMessage className="text-[10px]" />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name={`ourStory.${index}.date`}
+                      render={({ field: dateField }) => (
+                        <FormItem>
+                          <FormLabel>Date</FormLabel>
+                          <CustomDatePicker
+                            value={dateField.value ? new Date(dateField.value) : undefined}
+                            onChange={(selectedDate) => {
+                              if (!selectedDate) {
+                                dateField.onChange("");
+                                handleLiveChange();
+                                return;
+                              }
+                              const isoString = selectedDate.toISOString();
+                              dateField.onChange(isoString);
+                              handleLiveChange();
+                            }}
+                          />
+                          <FormMessage className="text-[10px]" />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name={`ourStory.${index}.description`}
+                      render={({ field: descField }) => (
+                        <FormItem>
+                          <FormLabel>Story Details</FormLabel>
+                          <FormControl>
+                            <Textarea
+                              {...descField}
+                              placeholder="Describe this memorable moment..."
+                              onChange={(e) => {
+                                descField.onChange(e);
+                                handleLiveChange();
+                              }}
+                            />
+                          </FormControl>
+                          <FormMessage className="text-[10px]" />
+                        </FormItem>
+                      )}
+                    />
                     <hr className="mt-[20px] mr-[-20px] mb-[0] ml-[-20px] [&>*:last-child]:bg-white" />
                   </div>
                 );
               })}
             </section>
           </div>
-          <div className="relative flex h-[50px] items-center justify-between gap-3 border-t border-slate-100 bg-white px-5 py-2">
-            <button
-              type="button"
-              onClick={() => {
-                resetDraft();
-                onPrev();
-              }}
-              className="font-regular inline-flex h-full min-h-[34px] w-auto cursor-pointer items-center justify-between gap-3 rounded-md bg-gray-100 pr-4 pl-3 text-xs text-black/70 transition-all hover:bg-gray-200"
-            >
-              <ChevronLeft strokeWidth={1.5} size={14} />
-              <span>Previous</span>
-            </button>
+          <div
+            className={`relative flex h-[50px] items-center gap-3 border-t border-slate-100 bg-white px-5 py-2 ${entryMode === "direct" ? "justify-end" : "justify-between"}`}
+          >
+            {entryMode !== "direct" && (
+              <button
+                type="button"
+                onClick={() => {
+                  resetDraft();
+                  onPrev();
+                }}
+                className="font-regular inline-flex h-full min-h-[34px] w-auto cursor-pointer items-center justify-between gap-1 rounded-md bg-gray-100 pr-4 pl-3 text-xs text-black/70 transition-all hover:bg-gray-200"
+              >
+                <ChevronLeft strokeWidth={1.5} size={14} />
+                <span>Previous</span>
+              </button>
+            )}
             <div className="flex items-center gap-2">
               <button
                 type="button"
@@ -230,10 +248,14 @@ export default function OurStoryEditor({ onCancel, onPrev, onNext, eventKey }: {
               <button
                 type="submit"
                 disabled={!formState.isValid || mutation.isPending}
-                className="font-regular inline-flex h-full min-h-[34px] w-auto cursor-pointer items-center justify-between gap-3 rounded-md bg-slate-800 pr-3 pl-4 text-xs text-white/90 transition-all hover:bg-slate-900"
+                className="font-regular inline-flex h-full min-h-[34px] w-auto cursor-pointer items-center justify-between gap-1 rounded-md bg-slate-800 pr-3 pl-4 text-xs text-white/90 transition-all hover:bg-slate-900"
               >
-                {mutation.isPending ? "Updating..." : "Next"}
-                <ChevronRight strokeWidth={1.5} size={14} />
+                {mutation.isPending ? "Updating..." : entryMode === "direct" ? "Save" : isLastSection ? "Finish" : "Save & Next"}
+                {entryMode === "direct" || isLastSection ? (
+  <Save strokeWidth={1.5} size={14} />
+) : (
+  <ChevronRight strokeWidth={1.5} size={14} />
+)}
               </button>
             </div>
           </div>

@@ -30,8 +30,11 @@ export async function fetchInvitesByCategory(eventType: string) {
    FETCH INVITE BY KEY
 ---------------------------- */
 export async function fetchInviteByKey(inviteKey: string) {
-  const res = await fetch(`${API}/invites/${inviteKey}`, {
+  if (!inviteKey) return null;
+
+  const res = await fetch(`${API}/invites/${encodeURIComponent(inviteKey)}`, {
     cache: "no-store",
+    credentials: "omit",
   });
 
   if (res.status === 404) return null;

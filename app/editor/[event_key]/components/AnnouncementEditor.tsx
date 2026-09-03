@@ -1,11 +1,14 @@
 "use client";
 
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Controller, useForm } from "react-hook-form";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
 import ReactCrop, { Crop, PixelCrop, centerCrop, makeAspectCrop } from "react-image-crop";
 import "react-image-crop/dist/ReactCrop.css";
 import { toast } from "sonner";
-import { Trash2, X, Upload, Camera, Check, ChevronRight } from "lucide-react";
-import { usePreviewDraft, ValidationIssue } from "../PreviewDraftContext";
+import { Trash2, X, Upload, Camera, Check, ChevronRight, Save } from "lucide-react";
+import { usePreviewDraft } from "../PreviewDraftContext";
 import { useSaveEventSection } from "../../../../hooks/useEvents";
 import { Input } from "../../../../components/ui/input";
 import { Button } from "../../../../components/ui/button";
@@ -19,6 +22,7 @@ import { LabelForm } from "../../../../components/ui/LabelForm";
 import EditorHeader from "./EditorHeader";
 import { getAccessToken } from "../../../../lib/api/apiClient";
 import { Textarea } from "../../../../components/ui/textarea";
+import type { EditorEntryMode } from "../EditorPanel";
 
 /* ---------------- HELPERS FOR NESTED OBJECT ACCESS ---------------- */
 
@@ -73,10 +77,14 @@ export default function AnnouncementEditor({
   onCancel,
   onNext,
   eventKey,
+  isLastSection = false,
+  entryMode = "direct",
 }: {
   onCancel: () => void;
   onNext: () => void;
   eventKey: string;
+  isLastSection?: boolean;
+  entryMode?: EditorEntryMode;
 }) {
   // Hooks
   const { draft, updateSection, refreshEvent, setSaveStatus, setIssueCount, setValidationIssues, resetDraft } = usePreviewDraft();
@@ -242,51 +250,125 @@ export default function AnnouncementEditor({
       media: nextMedia,
     });
   }
-  function validateAnnouncement(): ValidationIssue[] {
-    const issues: ValidationIssue[] = [];
+  /* ---------------- ZOD VALIDATION ---------------- */
+
+  /**
+   * Dynamic schema generated from the active theme's editor definition.
+   *
+   * Required validation is intentionally disabled. Empty values are valid;
+   * Zod only validates values that the user has actually entered.
+   */
+  const announcementSchema = useMemo(() => {
+    type SchemaNode = {
+      validator?: z.ZodTypeAny;
+      children: Record<string, SchemaNode>;
+    };
+
+    const root: SchemaNode = { children: {} };
+
+    const setSchemaAtPath = (path: string, validator: z.ZodTypeAny) => {
+      const keys = path.split(".").filter(Boolean);
+      if (!keys.length) return;
+
+      let node = root;
+
+      for (const [index, key] of keys.entries()) {
+        node.children[key] ??= { children: {} };
+        node = node.children[key];
+
+        if (index === keys.length - 1) {
+          node.validator = validator;
+        }
+      }
+    };
+
+    const optionalString = (validator: z.ZodTypeAny = z.string()) =>
+      z.preprocess((value) => (value === null || value === undefined ? "" : String(value)), validator.optional());
+
+    const getFieldSchema = (field: any): z.ZodTypeAny => {
+      switch (field.type) {
+        case "url":
+          return optionalString(z.string().url(`${field.label} must be a valid URL`).or(z.literal("")));
+
+        case "email":
+          return optionalString(z.string().email(`${field.label} must be a valid email address`).or(z.literal("")));
+
+        case "number":
+          return optionalString(
+            z.string().refine((value) => value === "" || Number.isFinite(Number(value)), `${field.label} must be a valid number`),
+          );
+
+        case "date":
+          return optionalString(
+            z.string().refine((value) => value === "" || !Number.isNaN(new Date(value).getTime()), `${field.label} must be a valid date`),
+          );
+
+        case "radio": {
+          const validValues = (field.options ?? []).map((option: any) => String(option.value));
+
+          if (!validValues.length) return optionalString();
+
+          return optionalString(
+            z.string().refine((value) => value === "" || validValues.includes(value), `Please select a valid ${field.label.toLowerCase()}`),
+          );
+        }
+
+        default:
+          return optionalString();
+      }
+    };
 
     for (const section of fieldRules) {
-      for (const field of section.fields) {
-        if (field.type === "group" || field.type === "repeater") {
-          continue;
-        }
-
-        if (field.required) {
-          const val = getNestedValue(announcement, field.key);
-
-          if (!val.trim()) {
-            issues.push({
-              key: field.key,
-              label: `${field.label} is required`,
-            });
-          }
-        }
+      for (const field of section.fields ?? []) {
+        if (field.type === "group" || field.type === "repeater") continue;
+        setSchemaAtPath(field.key, getFieldSchema(field));
       }
     }
 
-    for (const rule of mediaRules) {
-      const item = announcementMedia?.[rule.key];
+    const buildSchema = (node: SchemaNode): z.ZodTypeAny => {
+      const shape: Record<string, z.ZodTypeAny> = {};
 
-      if (rule.required && (!item?.file_url || item?._deleted)) {
-        issues.push({
-          key: rule.key,
-          label: `${rule.label} is required`,
-        });
+      for (const [key, child] of Object.entries(node.children)) {
+        shape[key] = Object.keys(child.children).length ? buildSchema(child) : (child.validator ?? z.any().optional());
       }
 
-      if (rule.descriptionRequired && !item?.description?.trim()) {
-        issues.push({
-          key: `${rule.key}.description`,
-          label: `${rule.descriptionLabel ?? "Image Description"} is required`,
-        });
-      }
-    }
+      return z.object(shape).passthrough();
+    };
 
+    return buildSchema(root);
+  }, [fieldRules]);
+
+  const { control, handleSubmit: submitWithZod } = useForm<Announcement>({
+    resolver: zodResolver(announcementSchema),
+    defaultValues: announcement,
+    mode: "onSubmit",
+  });
+
+  const getValidationIssues = useCallback((errors: Record<string, any>) => {
+    const issues: { key: string; label: string }[] = [];
+
+    const visit = (value: any, path = "") => {
+      if (!value || typeof value !== "object") return;
+
+      if (value.message && path) {
+        issues.push({
+          key: path,
+          label: String(value.message),
+        });
+        return;
+      }
+
+      for (const [key, child] of Object.entries(value)) {
+        if (key === "ref" || key === "types") continue;
+        visit(child, path ? `${path}.${key}` : key);
+      }
+    };
+
+    visit(errors);
     return issues;
-  }
-  function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
+  }, []);
 
+  const handleValidatedSubmit = (values: Announcement) => {
     if (mutation.isPending) return;
 
     if (!eventId) {
@@ -295,20 +377,6 @@ export default function AnnouncementEditor({
       return;
     }
 
-    const issues = validateAnnouncement();
-
-    if (issues.length > 0) {
-      setIssueCount(issues.length);
-      setValidationIssues(issues);
-      setSaveStatus("validation");
-
-      return;
-    }
-
-    /*
-     * Validation passed.
-     * Clear previous validation state and start saving.
-     */
     setIssueCount(0);
     setValidationIssues([]);
     setSaveStatus("saving");
@@ -342,6 +410,7 @@ export default function AnnouncementEditor({
         stage: "announcement",
         data: {
           ...announcement,
+          ...values,
           media: finalMedia,
         },
       },
@@ -357,16 +426,13 @@ export default function AnnouncementEditor({
             onNext();
           } catch (error) {
             console.error("Failed to refresh announcement:", error);
-
             setSaveStatus("error");
-
             toast.error("Saved successfully, but failed to refresh the editor.");
           }
         },
 
         onError: (error: any) => {
           console.error("Announcement save failed:", error);
-
           setSaveStatus("error");
 
           const message =
@@ -380,7 +446,17 @@ export default function AnnouncementEditor({
         },
       },
     );
-  }
+  };
+
+  const handleSubmitInvalid = (errors: Record<string, any>) => {
+    const issues = getValidationIssues(errors);
+
+    setIssueCount(issues.length);
+    setValidationIssues(issues);
+    setSaveStatus("validation");
+  };
+
+  const handleSubmit = submitWithZod(handleValidatedSubmit, handleSubmitInvalid);
 
   const onHandleBack = () => {
     resetDraft();
@@ -394,65 +470,83 @@ export default function AnnouncementEditor({
         <div className="overflow-auto p-5 md:h-[calc(100dvh-125px)] md:min-h-[calc(100dvh-125px)] md:rounded-none [&::-webkit-scrollbar]:h-0 [&::-webkit-scrollbar]:w-[2px] [&::-webkit-scrollbar-thumb]:rounded-[10px] [&::-webkit-scrollbar-thumb]:bg-slate-300 [&::-webkit-scrollbar-track]:rounded-[10px] [&::-webkit-scrollbar-track]:bg-slate-100">
           <section>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-1">
-              {fieldRules.map((section) => {
-                return (
-                  <div key={section.key} className="grid grid-cols-1 gap-4 sm:grid-cols-1">
-                    {section.fields.map((field) => {
-                      if (field.type === "group" || field.type === "repeater") {
-                        return null;
-                      }
-                      const val = getNestedValue(announcement, field.key);
-                      return (
-                        <div key={field.key} className="flex flex-col gap-1">
-                          <LabelForm>
-                            {field.label}
+              {fieldRules.map((section) => (
+                <div key={section.key} className="grid grid-cols-1 gap-4 sm:grid-cols-1">
+                  {section.fields.map((field) => {
+                    if (field.type === "group" || field.type === "repeater") return null;
 
-                            {field.required && <span className="ml-0.5 text-red-500">*</span>}
-                          </LabelForm>
+                    return (
+                      <Controller
+                        key={field.key}
+                        name={field.key as any}
+                        control={control}
+                        render={({ field: formField, fieldState }) => {
+                          const value = String(formField.value ?? "");
 
-                          {field.type === "textarea" ? (
-                            <Textarea
-                              value={val}
-                              placeholder={field.placeholder ?? `Enter ${field.label.toLowerCase()}`}
-                              rows={3}
-                              onChange={(e) => handleDynamicFieldChange(field.key, e.target.value)}
-                            />
-                          ) : field.type === "radio" && field.options ? (
-                            <RadioGroup
-                              value={val}
-                              onValueChange={(value) => handleDynamicFieldChange(field.key, value)}
-                              className="flex h-[42px] gap-4"
-                            >
-                              {field.options.map((option) => (
-                                <div key={option.value} className="flex items-center gap-2">
-                                  <RadioGroupItem
-                                    className="cursor-pointer"
-                                    value={option.value}
-                                    id={`${section.key}-${field.key}-${option.value}`}
-                                  />
+                          return (
+                            <div className="flex flex-col gap-1">
+                              <LabelForm>{field.label}</LabelForm>
 
-                                  <label
-                                    htmlFor={`${section.key}-${field.key}-${option.value}`}
-                                    className="cursor-pointer text-xs font-medium"
-                                  >
-                                    {option.label}
-                                  </label>
-                                </div>
-                              ))}
-                            </RadioGroup>
-                          ) : (
-                            <Input
-                              value={val}
-                              placeholder={field.placeholder ?? `e.g. ${field.label}`}
-                              onChange={(e) => handleDynamicFieldChange(field.key, e.target.value)}
-                            />
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                );
-              })}
+                              {field.type === "textarea" ? (
+                                <Textarea
+                                  value={value}
+                                  placeholder={field.placeholder ?? `Enter ${field.label.toLowerCase()}`}
+                                  rows={3}
+                                  onChange={(event) => {
+                                    const nextValue = event.target.value;
+                                    formField.onChange(nextValue);
+                                    handleDynamicFieldChange(field.key, nextValue);
+                                  }}
+                                />
+                              ) : field.type === "radio" && field.options ? (
+                                <RadioGroup
+                                  value={value}
+                                  onValueChange={(nextValue) => {
+                                    formField.onChange(nextValue);
+                                    handleDynamicFieldChange(field.key, nextValue);
+                                  }}
+                                  className="flex h-[42px] gap-4"
+                                >
+                                  {field.options.map((option: any) => (
+                                    <div key={option.value} className="flex items-center gap-2">
+                                      <RadioGroupItem
+                                        className="cursor-pointer"
+                                        value={String(option.value)}
+                                        id={`${section.key}-${field.key}-${option.value}`}
+                                      />
+                                      <label
+                                        htmlFor={`${section.key}-${field.key}-${option.value}`}
+                                        className="cursor-pointer text-xs font-medium"
+                                      >
+                                        {option.label}
+                                      </label>
+                                    </div>
+                                  ))}
+                                </RadioGroup>
+                              ) : (
+                                <Input
+                                  type={field.type === "number" ? "number" : field.type === "date" ? "date" : "text"}
+                                  value={value}
+                                  placeholder={field.placeholder ?? `e.g. ${field.label}`}
+                                  onChange={(event) => {
+                                    const nextValue = event.target.value;
+                                    formField.onChange(nextValue);
+                                    handleDynamicFieldChange(field.key, nextValue);
+                                  }}
+                                />
+                              )}
+
+                              {fieldState.error?.message && (
+                                <p className="text-[10px] leading-4 text-red-500">{fieldState.error.message}</p>
+                              )}
+                            </div>
+                          );
+                        }}
+                      />
+                    );
+                  })}
+                </div>
+              ))}
 
               {activeImage && activeRule ? (
                 <div
@@ -650,10 +744,10 @@ export default function AnnouncementEditor({
           <button
             type="submit"
             disabled={mutation.isPending}
-            className="font-regular inline-flex h-full min-h-[34px] w-auto cursor-pointer items-center justify-between gap-3 rounded-md bg-slate-800 pr-3 pl-4 text-xs text-white/90 transition-all hover:bg-slate-900"
+            className="font-regular inline-flex h-full min-h-[34px] w-auto cursor-pointer items-center justify-between gap-1 rounded-md bg-slate-800 pr-3 pl-4 text-xs text-white/90 transition-all hover:bg-slate-900"
           >
-            {mutation.isPending ? "Saving..." : "Next"}
-            <ChevronRight strokeWidth={1.5} size={14} />
+            {mutation.isPending ? "Saving..." : entryMode === "direct" ? "Save" : isLastSection ? "Finish" : "Save & Next"}
+            {entryMode === "direct" || isLastSection ? <Save strokeWidth={1.5} size={14} /> : <ChevronRight strokeWidth={1.5} size={14} />}
           </button>
         </div>
       </form>

@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useForm, FormProvider } from "react-hook-form";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Save } from "lucide-react";
 import { usePreviewDraft } from "../PreviewDraftContext";
 import { useSaveEventSection } from "../../../../hooks/useEvents";
 import { Button } from "../../../../components/ui/button";
@@ -11,6 +11,7 @@ import { Switch } from "../../../../components/ui/switch";
 import EditorHeader from "./EditorHeader";
 import { buildShareMessage } from "../../../../utils/shareMessage";
 import { LabelForm, SubLabelForm } from "../../../../components/ui/LabelForm";
+import { EditorEntryMode } from "../EditorPanel";
 
 /* ---------------- TYPES & CONFIG ---------------- */
 
@@ -76,7 +77,21 @@ const DEFAULT_SHARING_VALUES: SharingFormValues = {
 
 /* ---------------- MAIN COMPONENT ---------------- */
 
-export default function SharingEditor({ onCancel, onPrev, onNext, eventKey }: { onCancel: () => void; onPrev: () => void; onNext: () => void; eventKey: string }) {
+export default function SharingEditor({
+  onCancel,
+  onPrev,
+  onNext,
+  eventKey,
+  isLastSection = false,
+  entryMode = "direct",
+}: {
+  onCancel: () => void;
+  onPrev: () => void;
+  onNext: () => void;
+  eventKey: string;
+  isLastSection?: boolean;
+  entryMode?: EditorEntryMode;
+}) {
   const { draft, updateSection, resetDraft, refreshEvent } = usePreviewDraft();
 
   const eventId = draft.invite.id;
@@ -124,7 +139,10 @@ export default function SharingEditor({ onCancel, onPrev, onNext, eventKey }: { 
       }).split("\n"),
     [draft, inviteUrl],
   );
-
+  async function handleSaveSuccess() {
+    await refreshEvent(eventKey);
+    onNext();
+  }
   const onSubmit = (values: SharingFormValues) => {
     mutation.mutate(
       {
@@ -133,17 +151,14 @@ export default function SharingEditor({ onCancel, onPrev, onNext, eventKey }: { 
         data: values,
       },
       {
-        onSuccess: async () => {
-          await refreshEvent(eventKey);
-          onBack();
-        },
+        onSuccess: handleSaveSuccess,
       },
     );
   };
 
-  const handleCancel = () => {
+  const onHandleBack = () => {
     resetDraft();
-    onBack();
+    onCancel();
   };
 
   const isPublished = draft.invite.status === "published";
@@ -329,25 +344,33 @@ export default function SharingEditor({ onCancel, onPrev, onNext, eventKey }: { 
               </div>
             </section>
           </div>
-          <div className="relative flex h-[50px] items-center justify-between gap-3 border-t border-slate-100 bg-white px-5 py-2">
-            <button
-              type="button"
-              onClick={() => {
-                resetDraft();
-                onPrev();
-              }}
-              className="font-regular inline-flex h-full min-h-[34px] w-auto cursor-pointer items-center justify-between gap-3 rounded-md bg-gray-100 pr-4 pl-3 text-xs text-black/70 transition-all hover:bg-gray-200"
-            >
-              <ChevronLeft strokeWidth={1.5} size={14} />
-              <span>Previous</span>
-            </button>
+          <div
+            className={`relative flex h-[50px] items-center gap-3 border-t border-slate-100 bg-white px-5 py-2 ${entryMode === "direct" ? "justify-end" : "justify-between"}`}
+          >
+            {entryMode !== "direct" && (
+              <button
+                type="button"
+                onClick={() => {
+                  resetDraft();
+                  onPrev();
+                }}
+                className="font-regular inline-flex h-full min-h-[34px] w-auto cursor-pointer items-center justify-between gap-1 rounded-md bg-gray-100 pr-4 pl-3 text-xs text-black/70 transition-all hover:bg-gray-200"
+              >
+                <ChevronLeft strokeWidth={1.5} size={14} />
+                <span>Previous</span>
+              </button>
+            )}
             <button
               type="submit"
               disabled={mutation.isPending}
-              className="font-regular inline-flex h-full min-h-[34px] w-auto cursor-pointer items-center justify-between gap-3 rounded-md bg-slate-800 pr-3 pl-4 text-xs text-white/90 transition-all hover:bg-slate-900"
+              className="font-regular inline-flex h-full min-h-[34px] w-auto cursor-pointer items-center justify-between gap-1 rounded-md bg-slate-800 pr-3 pl-4 text-xs text-white/90 transition-all hover:bg-slate-900"
             >
-              {mutation.isPending ? "Updating..." : "Next"}
-              <ChevronRight strokeWidth={1.5} size={14} />
+              {mutation.isPending ? "Updating..." : entryMode === "direct" ? "Save" : isLastSection ? "Finish" : "Save & Next"}
+              {entryMode === "direct" || isLastSection ? (
+                <Save strokeWidth={1.5} size={14} />
+              ) : (
+                <ChevronRight strokeWidth={1.5} size={14} />
+              )}
             </button>
           </div>
         </form>

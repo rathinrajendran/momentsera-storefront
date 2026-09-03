@@ -1,7 +1,7 @@
 "use client";
 
 import { useForm } from "react-hook-form";
-import { Type, Mic, Video, ChevronLeft, ChevronRight } from "lucide-react";
+import { Type, Mic, Video, ChevronLeft, ChevronRight, Save } from "lucide-react";
 import { usePreviewDraft } from "../PreviewDraftContext";
 import { useSaveEventSection } from "../../../../hooks/useEvents";
 import { cn } from "../../../../utils/utils";
@@ -14,6 +14,7 @@ import { LabelForm, SubLabelForm } from "../../../../components/ui/LabelForm";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import EditorHeader from "./EditorHeader";
+import { EditorEntryMode } from "../EditorPanel";
 
 /* ---------------- TYPES & SCHEMA ---------------- */
 
@@ -55,10 +56,21 @@ const WISH_OPTIONS = [
   },
 ] as const;
 
-/* ---------------- COMPONENT ---------------- */
-
-export default function WishesEditor({ onCancel, onPrev, onNext, eventKey }: { onCancel: () => void; onPrev: () => void; onNext: () => void; eventKey: string }) {
-  // Hooks
+export default function WishesEditor({
+  onCancel,
+  onPrev,
+  onNext,
+  eventKey,
+  isLastSection = false,
+  entryMode = "direct",
+}: {
+  onCancel: () => void;
+  onPrev: () => void;
+  onNext: () => void;
+  eventKey: string;
+  isLastSection?: boolean;
+  entryMode?: EditorEntryMode;
+}) {
   const { draft, updateSection, resetDraft, refreshEvent } = usePreviewDraft();
   const wishes = draft.wishes ?? {};
   const eventId = draft.invite.id;
@@ -110,7 +122,7 @@ export default function WishesEditor({ onCancel, onPrev, onNext, eventKey }: { o
     onNext();
   }
 
-   const onHandleBack = () => {
+  const onHandleBack = () => {
     resetDraft();
     onCancel();
   };
@@ -200,7 +212,7 @@ export default function WishesEditor({ onCancel, onPrev, onNext, eventKey }: { o
                       <LabelForm>{limits[type]}</LabelForm>
                     </div>
 
-                    <div className="h-[40px] flex items-center">
+                    <div className="flex h-[40px] items-center">
                       <Slider
                         min={1}
                         max={100}
@@ -229,25 +241,33 @@ export default function WishesEditor({ onCancel, onPrev, onNext, eventKey }: { o
             </section>
           </div>
 
-          <div className="relative flex h-[50px] items-center justify-between gap-3 border-t border-slate-100 bg-white px-5 py-2">
-            <button
-              type="button"
-              onClick={() => {
-                resetDraft();
-                onPrev();
-              }}
-              className="font-regular inline-flex h-full min-h-[34px] w-auto cursor-pointer items-center justify-between gap-3 rounded-md bg-gray-100 pr-4 pl-3 text-xs text-black/70 transition-all hover:bg-gray-200"
-            >
-              <ChevronLeft strokeWidth={1.5} size={14} />
-              <span>Previous</span>
-            </button>
+          <div
+            className={`relative flex h-[50px] items-center gap-3 border-t border-slate-100 bg-white px-5 py-2 ${entryMode === "direct" ? "justify-end" : "justify-between"}`}
+          >
+            {entryMode !== "direct" && (
+              <button
+                type="button"
+                onClick={() => {
+                  resetDraft();
+                  onPrev();
+                }}
+                className="font-regular inline-flex h-full min-h-[34px] w-auto cursor-pointer items-center justify-between gap-1 rounded-md bg-gray-100 pr-4 pl-3 text-xs text-black/70 transition-all hover:bg-gray-200"
+              >
+                <ChevronLeft strokeWidth={1.5} size={14} />
+                <span>Previous</span>
+              </button>
+            )}
             <button
               type="submit"
               disabled={mutation.isPending}
-              className="font-regular inline-flex h-full min-h-[34px] w-auto cursor-pointer items-center justify-between gap-3 rounded-md bg-slate-800 pr-3 pl-4 text-xs text-white/90 transition-all hover:bg-slate-900"
+              className="font-regular inline-flex h-full min-h-[34px] w-auto cursor-pointer items-center justify-between gap-1 rounded-md bg-slate-800 pr-3 pl-4 text-xs text-white/90 transition-all hover:bg-slate-900"
             >
-              {mutation.isPending ? "Updating..." : "Next"}
-              <ChevronRight strokeWidth={1.5} size={14} />
+              {mutation.isPending ? "Updating..." : entryMode === "direct" ? "Save" : isLastSection ? "Finish" : "Save & Next"}
+              {entryMode === "direct" || isLastSection ? (
+  <Save strokeWidth={1.5} size={14} />
+) : (
+  <ChevronRight strokeWidth={1.5} size={14} />
+)}
             </button>
           </div>
         </form>

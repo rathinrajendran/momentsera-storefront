@@ -3,24 +3,20 @@
 import { useForm, useFieldArray } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Plus, Trash2, ChevronLeft, ChevronRight } from "lucide-react";
+import { Plus, Trash2, ChevronLeft, ChevronRight, Save } from "lucide-react";
 import { toast } from "sonner";
-
 import { usePreviewDraft, ValidationIssue } from "../PreviewDraftContext";
 import { useSaveEventSection } from "../../../../hooks/useEvents";
-
 import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage } from "../../../../components/ui/form";
-
 import { Input } from "../../../../components/ui/input";
 import { Button } from "../../../../components/ui/button";
 import { Switch } from "../../../../components/ui/switch";
-
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../../../../components/ui/select";
-
 import { CustomDatePicker } from "../../../../components/ui/CustomDatePicker";
 import { Textarea } from "../../../../components/ui/textarea";
 import { LabelForm } from "../../../../components/ui/LabelForm";
 import EditorHeader from "./EditorHeader";
+import { EditorEntryMode } from "../EditorPanel";
 
 /* -------------------------------------------------------------------------- */
 /* DEFAULT QUESTIONS                                                         */
@@ -103,11 +99,15 @@ export default function RSVPEditor({
   onPrev,
   onNext,
   eventKey,
+  isLastSection = false,
+  entryMode = "direct",
 }: {
   onCancel: () => void;
   onPrev: () => void;
   onNext: () => void;
   eventKey: string;
+  isLastSection?: boolean;
+  entryMode?: EditorEntryMode;
 }) {
   /* ------------------------------------------------------------------------ */
   /* HOOKS                                                                    */
@@ -395,6 +395,12 @@ export default function RSVPEditor({
             setValidationIssues([]);
             setSaveStatus("saved");
 
+            /*
+             * EditorPanel decides where the user goes after save:
+             * - direct: Save -> Overview
+             * - next: Save & Next -> next section
+             * - next + last section: Finish -> Overview
+             */
             onNext();
           } catch (error) {
             console.error("Failed to refresh RSVP:", error);
@@ -718,29 +724,30 @@ export default function RSVPEditor({
           {/* FOOTER                                                           */}
           {/* ================================================================ */}
 
-          <div className="relative flex h-[50px] items-center justify-between gap-3 border-t border-slate-100 bg-white px-5 py-2">
-            {/* Previous */}
-
-            <button
-              type="button"
-              onClick={handlePrevious}
-              className="font-regular inline-flex h-full min-h-[34px] w-auto cursor-pointer items-center justify-between gap-3 rounded-md bg-gray-100 pr-4 pl-3 text-xs text-black/70 transition-all hover:bg-gray-200"
-            >
-              <ChevronLeft strokeWidth={1.5} size={14} />
-
-              <span>Previous</span>
-            </button>
-
-            {/* Next */}
-
+          <div
+            className={`relative flex h-[50px] items-center gap-3 border-t border-slate-100 bg-white px-5 py-2 ${entryMode === "direct" ? "justify-end" : "justify-between"}`}
+          >
+            {entryMode !== "direct" && (
+              <button
+                type="button"
+                onClick={handlePrevious}
+                className="font-regular inline-flex h-full min-h-[34px] w-auto cursor-pointer items-center justify-between gap-1 rounded-md bg-gray-100 pr-4 pl-3 text-xs text-black/70 transition-all hover:bg-gray-200"
+              >
+                <ChevronLeft strokeWidth={1.5} size={14} />
+                <span>Previous</span>
+              </button>
+            )}
             <button
               type="submit"
               disabled={mutation.isPending}
-              className="font-regular inline-flex h-full min-h-[34px] w-auto cursor-pointer items-center justify-between gap-3 rounded-md bg-slate-800 pr-3 pl-4 text-xs text-white/90 transition-all hover:bg-slate-900 disabled:cursor-not-allowed disabled:opacity-60"
+              className="font-regular inline-flex h-full min-h-[34px] w-auto cursor-pointer items-center justify-between gap-1 rounded-md bg-slate-800 pr-3 pl-4 text-xs text-white/90 transition-all hover:bg-slate-900 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {mutation.isPending ? "Saving..." : "Next"}
-
-              <ChevronRight strokeWidth={1.5} size={14} />
+              {mutation.isPending ? "Updating..." : entryMode === "direct" ? "Save" : isLastSection ? "Finish" : "Save & Next"}
+              {entryMode === "direct" || isLastSection ? (
+  <Save strokeWidth={1.5} size={14} />
+) : (
+  <ChevronRight strokeWidth={1.5} size={14} />
+)}
             </button>
           </div>
         </form>

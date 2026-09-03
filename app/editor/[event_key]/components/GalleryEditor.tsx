@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
-import { LayoutGrid, LayoutPanelLeft, GalleryHorizontal, Tally2, ChevronLeft, ChevronRight } from "lucide-react";
+import { LayoutGrid, LayoutPanelLeft, GalleryHorizontal, Tally2, ChevronLeft, ChevronRight, Save } from "lucide-react";
 import { usePreviewDraft } from "../PreviewDraftContext";
 import { useSaveEventSection } from "../../../../hooks/useEvents";
 import { cn } from "../../../../utils/utils";
@@ -15,6 +15,7 @@ import GalleryPreview from "./Gallerypreview";
 import EditorHeader from "./EditorHeader";
 import { GalleryItem } from "../../../../types/eventFunction";
 import { getAccessToken } from "../../../../lib/api/apiClient";
+import type { EditorEntryMode } from "../EditorPanel";
 
 export type LocalGalleryItem = GalleryItem & {
   _deleted?: boolean;
@@ -24,7 +25,21 @@ export type LocalGalleryItem = GalleryItem & {
 
 type GalleryLayout = "grid" | "masonry" | "carousel" | "thumbnail";
 
-export default function GalleryEditor({ onCancel, onPrev, onNext, eventKey }: { onCancel: () => void; onPrev: () => void; onNext: () => void; eventKey: string }) {
+export default function GalleryEditor({
+  onCancel,
+  onPrev,
+  onNext,
+  eventKey,
+  isLastSection = false,
+  entryMode = "direct",
+}: {
+  onCancel: () => void;
+  onPrev: () => void;
+  onNext: () => void;
+  eventKey: string;
+  isLastSection?: boolean;
+  entryMode?: EditorEntryMode;
+}) {
   const { draft, replaceSection, resetDraft, refreshEvent } = usePreviewDraft();
   const eventId = draft.invite.id;
   const saveMutation = useSaveEventSection(eventKey, eventId);
@@ -123,7 +138,7 @@ export default function GalleryEditor({ onCancel, onPrev, onNext, eventKey }: { 
     toast.success("Gallery updated");
   }
 
-   const onHandleBack = () => {
+  const onHandleBack = () => {
     resetDraft();
     onCancel();
   };
@@ -220,26 +235,34 @@ export default function GalleryEditor({ onCancel, onPrev, onNext, eventKey }: { 
           </div>
         </section>
       </div>
-      <div className="relative flex h-[50px] items-center justify-between gap-3 border-t border-slate-100 bg-white px-5 py-2">
-        <button
-          type="button"
-          onClick={() => {
-                resetDraft();
-                onPrev();
-              }}
-          className="font-regular inline-flex h-full min-h-[34px] w-auto cursor-pointer items-center justify-between gap-3 rounded-md bg-gray-100 pr-4 pl-3 text-xs text-black/70 transition-all hover:bg-gray-200"
-        >
-          <ChevronLeft strokeWidth={1.5} size={14} />
-          <span>Previous</span>
-        </button>
+      <div
+        className={`relative flex h-[50px] items-center gap-3 border-t border-slate-100 bg-white px-5 py-2 ${entryMode === "direct" ? "justify-end" : "justify-between"}`}
+      >
+        {entryMode !== "direct" && (
+          <button
+            type="button"
+            onClick={() => {
+              resetDraft();
+              onPrev();
+            }}
+            className="font-regular inline-flex h-full min-h-[34px] w-auto cursor-pointer items-center justify-between gap-1 rounded-md bg-gray-100 pr-4 pl-3 text-xs text-black/70 transition-all hover:bg-gray-200"
+          >
+            <ChevronLeft strokeWidth={1.5} size={14} />
+            <span>Previous</span>
+          </button>
+        )}
         <button
           type="submit"
           onClick={handleSaveAll}
           disabled={saveMutation.isPending}
-          className="font-regular inline-flex h-full min-h-[34px] w-auto cursor-pointer items-center justify-between gap-3 rounded-md bg-slate-800 pr-3 pl-4 text-xs text-white/90 transition-all hover:bg-slate-900"
+          className="font-regular inline-flex h-full min-h-[34px] w-auto cursor-pointer items-center justify-between gap-1 rounded-md bg-slate-800 pr-3 pl-4 text-xs text-white/90 transition-all hover:bg-slate-900"
         >
-          {saveMutation.isPending ? "Updating..." : "Next"}
-          <ChevronRight strokeWidth={1.5} size={14} />
+          {saveMutation.isPending ? "Updating..." : entryMode === "direct" ? "Save" : isLastSection ? "Finish" : "Save & Next"}
+          {entryMode === "direct" || isLastSection ? (
+  <Save strokeWidth={1.5} size={14} />
+) : (
+  <ChevronRight strokeWidth={1.5} size={14} />
+)}{" "}
         </button>
       </div>
     </div>

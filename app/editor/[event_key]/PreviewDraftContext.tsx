@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, useTransition } from "react";
 import { fetchEventByKey } from "../../../lib/api";
-import { getThemeEditorSections } from "../../../utils/editor/editor-resolver";
+import { getThemeEditorMedia, getThemeEditorSections } from "../../../utils/editor/editor-resolver";
 
 /* ---------------- TYPES ---------------- */
 
@@ -387,36 +387,50 @@ export function PreviewDraftProvider({ initialData, children }: { initialData: D
       const rules = getThemeEditorSections(themeKey, page as any);
       const section = draft?.[page as keyof Draft];
 
-      const requiredFields = rules.flatMap((rule: any) =>
-        (rule.fields ?? []).filter((field: any) => field.required && field.type !== "group" && field.type !== "repeater"),
+      // Completion is based on ALL editable fields, not only required fields.
+      // Empty fields are allowed and do not block Save / Save & Next.
+      const completionFields = rules.flatMap((rule: any) =>
+        (rule.fields ?? []).filter((field: any) => field.type !== "group" && field.type !== "repeater"),
       );
 
-      const requiredMedia = rules.flatMap((rule: any) => rule.media ?? []).filter((media: any) => media.required);
+      // Media slots are also editable fields. Include their optional
+      // descriptions as separate fields when the theme defines them.
+      const mediaRules = getThemeEditorMedia(themeKey, page as any) ?? [];
+      const mediaFields = mediaRules.flatMap((media: any) => {
+        const fields = [
+          {
+            key: `media.${media.key}`,
+            kind: "media",
+          },
+        ];
 
-      const total = requiredFields.length + requiredMedia.length;
+        if (media.descriptionKey) {
+          fields.push({
+            key: `media.${media.key}.description`,
+            kind: "text",
+          });
+        }
+
+        return fields;
+      });
+
+      const total = completionFields.length + mediaFields.length;
       const completed =
-        requiredFields.filter((field: any) => isFilled(getNestedValue(section, field.key))).length +
-        requiredMedia.filter((media: any) => {
-          const item = getNestedValue(section, `media.${media.key}`);
-          return !!item?.file_url && !item?._deleted;
+        completionFields.filter((field: any) => isFilled(getNestedValue(section, field.key))).length +
+        mediaFields.filter((field: any) => {
+          const value = getNestedValue(section, field.key);
+
+          if (field.kind === "media") {
+            return !!value?.file_url && !value?._deleted;
+          }
+
+          return isFilled(value);
         }).length;
 
-      if (total > 0) {
-        result[page] = {
-          percentage: Math.round((completed / total) * 100),
-          completed,
-          total,
-        };
-        continue;
-      }
-
-      // Sections without declared required fields are considered complete
-      // when they contain meaningful configuration/content.
-      const hasContent = isFilled(section);
       result[page] = {
-        percentage: hasContent ? 100 : 0,
-        completed: hasContent ? 1 : 0,
-        total: 1,
+        percentage: total > 0 ? Math.round((completed / total) * 100) : 0,
+        completed,
+        total,
       };
     }
 

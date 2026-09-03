@@ -13,6 +13,7 @@ import { Textarea } from "../../../../components/ui/textarea";
 import EditorHeader from "./EditorHeader";
 import { useState } from "react";
 import { HexColorPicker } from "react-colorful";
+import { EditorEntryMode } from "../EditorPanel";
 /* ---------------- SCHEMA ---------------- */
 const dressCodeItemSchema = z.object({
   id: z.string().optional(),
@@ -28,8 +29,21 @@ const schema = z.object({
 type FormValues = z.infer<typeof schema>;
 type DressCodeItem = FormValues["dressCode"][number];
 
-/* ---------------- COMPONENT ---------------- */
-export default function DressCodeEditor({ onCancel, onPrev, onNext, eventKey }: { onCancel: () => void; onPrev: () => void; onNext: () => void; eventKey: string }) {
+export default function DressCodeEditor({
+  onCancel,
+  onPrev,
+  onNext,
+  eventKey,
+  isLastSection = false,
+  entryMode = "direct",
+}: {
+  onCancel: () => void;
+  onPrev: () => void;
+  onNext: () => void;
+  eventKey: string;
+  isLastSection?: boolean;
+  entryMode?: EditorEntryMode;
+}) {
   // Hooks
   const { draft, updateSection, resetDraft, refreshEvent } = usePreviewDraft();
   const eventId = draft.invite.id;
@@ -296,18 +310,22 @@ export default function DressCodeEditor({ onCancel, onPrev, onNext, eventKey }: 
               })}
             </section>
           </div>
-          <div className="relative flex h-[50px] items-center justify-between gap-3 border-t border-slate-100 bg-white px-5 py-2">
-            <button
-              type="button"
-              onClick={() => {
-                resetDraft();
-                onPrev();
-              }}
-              className="font-regular inline-flex h-full min-h-[34px] w-auto cursor-pointer items-center justify-between gap-3 rounded-md bg-gray-100 pr-4 pl-3 text-xs text-black/70 transition-all hover:bg-gray-200"
-            >
-              <ChevronLeft strokeWidth={1.5} size={14} />
-              <span>Previous</span>
-            </button>
+          <div
+            className={`relative flex h-[50px] items-center gap-3 border-t border-slate-100 bg-white px-5 py-2 ${entryMode === "direct" ? "justify-end" : "justify-between"}`}
+          >
+            {entryMode !== "direct" && (
+              <button
+                type="button"
+                onClick={() => {
+                  resetDraft();
+                  onPrev();
+                }}
+                className="font-regular inline-flex h-full min-h-[34px] w-auto cursor-pointer items-center justify-between gap-1 rounded-md bg-gray-100 pr-4 pl-3 text-xs text-black/70 transition-all hover:bg-gray-200"
+              >
+                <ChevronLeft strokeWidth={1.5} size={14} />
+                <span>Previous</span>
+              </button>
+            )}
             <div className="flex items-center gap-2">
               <button
                 type="button"
@@ -326,10 +344,14 @@ export default function DressCodeEditor({ onCancel, onPrev, onNext, eventKey }: 
               <button
                 type="submit"
                 disabled={!formState.isValid || mutation.isPending}
-                className="font-regular inline-flex h-full min-h-[34px] w-auto cursor-pointer items-center justify-between gap-3 rounded-md bg-slate-800 pr-3 pl-4 text-xs text-white/90 transition-all hover:bg-slate-900"
+                className="font-regular inline-flex h-full min-h-[34px] w-auto cursor-pointer items-center justify-between gap-1 rounded-md bg-slate-800 pr-3 pl-4 text-xs text-white/90 transition-all hover:bg-slate-900"
               >
-                {mutation.isPending ? "Updating..." : "Next"}
-                <ChevronRight strokeWidth={1.5} size={14} />
+                {mutation.isPending ? "Updating..." : entryMode === "direct" ? "Save" : isLastSection ? "Finish" : "Save & Next"}
+                {entryMode === "direct" || isLastSection ? (
+                  <Save strokeWidth={1.5} size={14} />
+                ) : (
+                  <ChevronRight strokeWidth={1.5} size={14} />
+                )}
               </button>
             </div>
           </div>

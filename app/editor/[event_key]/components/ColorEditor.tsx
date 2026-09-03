@@ -17,31 +17,17 @@ import { FormField, FormItem, FormLabel, FormControl, FormMessage } from "../../
 import { RadioGroup, RadioGroupItem } from "../../../../components/ui/radio-group";
 import { cn } from "../../../../utils/utils";
 import { BACKGROUND_PRESETS } from "../../../../public/constants/Presets";
-import { Palette, Save, X, Sparkles, ChevronLeft, ChevronRight } from "lucide-react";
+import { Palette, X, Sparkles, ChevronLeft, ChevronRight } from "lucide-react";
 import { HorizontalScroll } from "../../../../components/ui/HorizontalScroll";
 import { Slider } from "../../../../components/ui/Slider";
 import EditorHeader from "./EditorHeader";
 import { HexColorPicker } from "react-colorful";
-
-/* -------------------------------------------------------------------------- */
-/* TYPES                                                                      */
-/* -------------------------------------------------------------------------- */
+import { EditorEntryMode } from "../EditorPanel";
 
 type BackgroundType = "solid" | "image";
 type BackgroundPosition = "center" | "top" | "bottom" | "left" | "right";
 type BackgroundSize = "cover" | "contain" | "auto";
 type BackgroundRepeat = "no-repeat" | "repeat" | "repeat-x" | "repeat-y";
-
-/**
- * Persisted color mapping:
- *
- * primary   → Primary
- * secondary   → Secondary
- * accent → Accent
- *
- * Keep these field names for compatibility with existing invitations.
- */
-
 type DesignForm = {
   theme_mode: ThemeKey;
   primary: string;
@@ -56,10 +42,6 @@ type DesignForm = {
   background_size?: BackgroundSize;
   background_repeat?: BackgroundRepeat;
 };
-
-/* -------------------------------------------------------------------------- */
-/* POSITION OPTIONS                                                            */
-/* -------------------------------------------------------------------------- */
 
 const POSITION_OPTIONS: {
   label: string;
@@ -87,10 +69,6 @@ const POSITION_OPTIONS: {
   },
 ];
 
-/* -------------------------------------------------------------------------- */
-/* SIZE OPTIONS                                                                */
-/* -------------------------------------------------------------------------- */
-
 const SIZE_OPTIONS: {
   label: string;
   value: BackgroundSize;
@@ -108,10 +86,6 @@ const SIZE_OPTIONS: {
     value: "auto",
   },
 ];
-
-/* -------------------------------------------------------------------------- */
-/* REPEAT OPTIONS                                                                */
-/* -------------------------------------------------------------------------- */
 
 const BACKGROUND_REPEAT_OPTIONS: {
   label: string;
@@ -134,10 +108,6 @@ const BACKGROUND_REPEAT_OPTIONS: {
     value: "repeat-y",
   },
 ];
-
-/* -------------------------------------------------------------------------- */
-/* THEME HELPERS                                                              */
-/* -------------------------------------------------------------------------- */
 
 function isHex(value: unknown): value is string {
   return typeof value === "string" && /^#[0-9A-Fa-f]{6}$/.test(value);
@@ -168,8 +138,6 @@ function getThemeColors(themeKey: ThemeKey) {
 }
 
 function getThemeDescription(themeKey: ThemeKey): string {
-  // Keep the description intentionally generic unless themeConfigs provides
-  // theme-specific copy. The theme key remains the primary identifier.
   return themeKey === "Rose & Cream" ? "Elegant & Warm" : "Curated color palette";
 }
 
@@ -205,14 +173,6 @@ function ThemeCard({ themeKey, active, onClick }: { themeKey: ThemeKey; active: 
     </button>
   );
 }
-
-/* -------------------------------------------------------------------------- */
-/* COMPONENT                                                                  */
-/* -------------------------------------------------------------------------- */
-
-/* -------------------------------------------------------------------------- */
-/* COLOR CONTROL                                                              */
-/* -------------------------------------------------------------------------- */
 
 function ColorControl({
   label,
@@ -308,10 +268,6 @@ function ColorControl({
   );
 }
 
-/* -------------------------------------------------------------------------- */
-/* SECTION HEADER                                                             */
-/* -------------------------------------------------------------------------- */
-
 function SectionHeader({ icon, title, description }: { icon: ReactNode; title: string; description: string }) {
   return (
     <div className="flex items-start gap-3">
@@ -349,9 +305,19 @@ function LabelSecondary({ icon, title, description }: { icon?: ReactNode; title:
   );
 }
 
-export default function ColorEditor({ onCancel, onPrev, onNext, eventKey }: { onCancel: () => void; onPrev: () => void; onNext: () => void; eventKey: string }) {
-  /* ---------------- HOOKS ---------------- */
-
+export default function ColorEditor({
+  onCancel,
+  onNext,
+  eventKey,
+  isLastSection = false,
+  entryMode = "direct",
+}: {
+  onCancel: () => void;
+  onNext: () => void;
+  eventKey: string;
+  isLastSection?: boolean;
+  entryMode?: EditorEntryMode;
+}) {
   const { draft, replaceSection, resetDraft, refreshEvent } = usePreviewDraft();
   const eventId = draft.invite.id;
   const mutation = useSaveEventSection(eventKey, eventId);
@@ -448,23 +414,8 @@ export default function ColorEditor({ onCancel, onPrev, onNext, eventKey }: { on
 
   async function handleSaveSuccess() {
     await refreshEvent(eventKey);
-
-    onBack();
+    onNext();
   }
-
-  /* ------------------------------------------------------------------------ */
-  /* CANCEL                                                                    */
-  /* ------------------------------------------------------------------------ */
-
-  function handleCancel() {
-    resetDraft();
-
-    onBack();
-  }
-
-  /* ------------------------------------------------------------------------ */
-  /* SUBMIT                                                                    */
-  /* ------------------------------------------------------------------------ */
 
   function onSubmit(values: DesignForm) {
     mutation.mutate(
@@ -479,6 +430,10 @@ export default function ColorEditor({ onCancel, onPrev, onNext, eventKey }: { on
     );
   }
 
+  const onHandleBack = () => {
+    resetDraft();
+    onCancel();
+  };
   return (
     <div className="animate-in fade-in flex h-full flex-col rounded-lg duration-500 md:rounded-none">
       {/* ------------------------------------------------------------------ */}
@@ -995,24 +950,13 @@ export default function ColorEditor({ onCancel, onPrev, onNext, eventKey }: { on
               </div>
             </section>
           </div>
-          <div className="relative flex h-[50px] items-center justify-between gap-3 border-t border-slate-100 bg-white px-5 py-2">
-            <button
-              type="button"
-              onClick={() => {
-                resetDraft();
-                onPrev();
-              }}
-              className="font-regular inline-flex h-full min-h-[34px] w-auto cursor-pointer items-center justify-between gap-3 rounded-md bg-gray-100 pr-4 pl-3 text-xs text-black/70 transition-all hover:bg-gray-200"
-            >
-              <ChevronLeft strokeWidth={1.5} size={14} />
-              <span>Previous</span>
-            </button>
+          <div className="relative flex h-[50px] items-center justify-end gap-3 border-t border-slate-100 bg-white px-5 py-2">
             <button
               type="submit"
               disabled={mutation.isPending}
-              className="font-regular inline-flex h-full min-h-[34px] w-auto cursor-pointer items-center justify-between gap-3 rounded-md bg-slate-800 pr-3 pl-4 text-xs text-white/90 transition-all hover:bg-slate-900"
+              className="font-regular inline-flex h-full min-h-[34px] w-auto cursor-pointer items-center justify-between gap-1 rounded-md bg-slate-800 pr-3 pl-4 text-xs text-white/90 transition-all hover:bg-slate-900"
             >
-              {mutation.isPending ? "Updating..." : "Next"}
+              {mutation.isPending ? "Saving..." : entryMode === "direct" ? "Save" : isLastSection ? "Finish" : "Save & Next"}
               <ChevronRight strokeWidth={1.5} size={14} />
             </button>
           </div>

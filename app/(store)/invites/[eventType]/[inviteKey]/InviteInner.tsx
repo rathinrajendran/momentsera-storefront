@@ -2,9 +2,13 @@
 
 import Image from "next/image";
 import { useEffect, useState, useMemo } from "react";
+
 import { useRouter } from "next/navigation";
+
 import { addDays, differenceInSeconds } from "date-fns";
+
 import { motion, type Variants } from "framer-motion";
+
 import {
   Sparkles,
   Languages,
@@ -22,17 +26,6 @@ import {
   CircleHelp,
   LucideIcon,
   ChevronLeftIcon,
-} from "lucide-react";
-import { Header } from "../../../../(marketing)/components/header/Header";
-import { Carousel, CarouselContent, CarouselItem } from "../../../../../components/ui/carousel";
-import { Footer } from "../../../../(marketing)/components/footer/Footer";
-import { Button } from "../../../../../components/ui/button";
-import { H2 } from "../../../../../components/ui/H2";
-import { H6 } from "../../../../../components/ui/H6";
-import { Para } from "../../../../../components/ui/Para";
-import { useSession } from "../../../../../hooks/useSession";
-import { submitOnboarding } from "./onboarding/actions";
-import {
   ShieldCheck,
   Palette,
   Rocket,
@@ -47,11 +40,25 @@ import {
   Printer,
   Timer,
 } from "lucide-react";
+
+import { Header } from "../../../../(marketing)/components/header/Header";
+
+import { Carousel, CarouselContent, CarouselItem } from "../../../../../components/ui/carousel";
+
+import { Footer } from "../../../../(marketing)/components/footer/Footer";
+
+import { Button } from "../../../../../components/ui/button";
+import { H2 } from "../../../../../components/ui/H2";
+import { H6 } from "../../../../../components/ui/H6";
+import { Para } from "../../../../../components/ui/Para";
+
+import { getAccessToken, refreshSession } from "../../../../../lib/api/apiClient";
+
+import { submitOnboarding } from "./onboarding/actions";
+
 /* ──────────────────────────────────────────
    TOKENS
 ────────────────────────────────────────── */
-
-const ease = [0.19, 1, 0.22, 1];
 
 const fadeUp: Variants = {
   hidden: {
@@ -65,7 +72,6 @@ const fadeUp: Variants = {
 
     transition: {
       duration: 0.8,
-      // ease,
     },
   },
 };
@@ -76,10 +82,18 @@ const fadeUp: Variants = {
 
 export default function InviteInner({ invite }: any) {
   const router = useRouter();
+
   const [mounted, setMounted] = useState(false);
+
   const [secondsLeft, setSecondsLeft] = useState(0);
+
+  const [checkingAuth, setCheckingAuth] = useState(false);
+
   const targetDate = useMemo(() => addDays(new Date(), 5), []);
-  const { isAuthenticated: isLoggedIn } = useSession();
+
+  /* ─────────────────────────────
+     ICON MAP
+  ───────────────────────────── */
 
   const iconMap: Record<string, LucideIcon> = {
     megaphone: Megaphone,
@@ -110,14 +124,22 @@ export default function InviteInner({ invite }: any) {
     "square-pen": SquarePen,
   };
 
+  /* ─────────────────────────────
+     COUNTDOWN
+  ───────────────────────────── */
+
   useEffect(() => {
     setMounted(true);
-    const initialDiff = differenceInSeconds(targetDate, new Date());
-    setSecondsLeft(initialDiff > 0 ? initialDiff : 0);
-    const timer = setInterval(() => {
-      const currentDiff = differenceInSeconds(targetDate, new Date());
-      setSecondsLeft(currentDiff > 0 ? currentDiff : 0);
-    }, 1000);
+
+    const updateCountdown = () => {
+      const diff = differenceInSeconds(targetDate, new Date());
+
+      setSecondsLeft(diff > 0 ? diff : 0);
+    };
+
+    updateCountdown();
+
+    const timer = setInterval(updateCountdown, 1000);
 
     return () => clearInterval(timer);
   }, [targetDate]);
@@ -125,61 +147,164 @@ export default function InviteInner({ invite }: any) {
   const timeLeft = useMemo(
     () => ({
       days: Math.floor(secondsLeft / (3600 * 24)),
+
       hours: Math.floor((secondsLeft % (3600 * 24)) / 3600),
+
       minutes: Math.floor((secondsLeft % 3600) / 60),
+
       seconds: secondsLeft % 60,
     }),
     [secondsLeft],
   );
 
-  if (!mounted) return null;
+  /* ─────────────────────────────
+     CUSTOMIZE
+  ───────────────────────────── */
 
   const handleBuy = async () => {
+    if (checkingAuth) {
+      return;
+    }
+
+    setCheckingAuth(true);
+
+    try {
+      /**
+       * Save the user's intent before
+       * any authentication redirect.
+       */
+      sessionStorage.setItem(
+        "pending_event",
+        JSON.stringify({
+          invite_key: invite.invite_key,
+
+          event_type: invite.main_category,
+
+          created_at: Date.now(),
+        }),
+      );
+
+      /**
+       * IMPORTANT:
+       *
+       * We do NOT check authentication
+       * while the public page loads.
+       *
+       * Authentication is checked only
+       * after the user clicks Customize.
+       */
+      let token = getAccessToken();
+
+      /**
+       * Memory token is missing.
+       *
+       * Now, and only now, try the
+       * HttpOnly refresh cookie.
+       */
+      if (!token) {
+        try {
+          const result = await refreshSession();
+
+          token = result?.accessToken ?? getAccessToken();
+        } catch {
+          token = null;
+        }
+      }
+
+      /**
+       * Anonymous user.
+       */
+      if (!token) {
+        router.push("/account/login");
+
+        return;
+      }
+
+      /**
+       * Authenticated user.
+       */
+      const onboarding = sessionStorage.getItem("onboarding_data");
+
+      if (onboarding) {
+        try {
+          const result = await submitOnboarding(
+            {
+              invite_key: invite.invite_key,
+
+              event_type: invite.main_category,
+            },
+            {
+              stage: "onboarding",
+
+              data: JSON.parse(onboarding),
+            },
+          );
+
+          /**
+           * Existing onboarding data
+           * can directly open the editor.
+           */
+          router.push(`/editor/${result.event_key}`);
+
+          return;
+        } catch (error) {
+          console.error("Existing onboarding submission failed:", error);
+
+          /**
+           * If the stored onboarding data
+           * is invalid/expired, continue
+           * through the normal onboarding page.
+           */
+        }
+      }
+
+      router.push(`/invites/${invite.main_category}/${invite.invite_key}/onboarding`);
+    } catch (error) {
+      console.error("Customize failed:", error);
+
+      router.push("/account/login");
+    } finally {
+      setCheckingAuth(false);
+    }
+  };
+
+  /* ─────────────────────────────
+     BUY NOW
+  ───────────────────────────── */
+
+  const handleBuyNow = () => {
     sessionStorage.setItem(
       "pending_event",
       JSON.stringify({
         invite_key: invite.invite_key,
+
         event_type: invite.main_category,
+
         created_at: Date.now(),
       }),
     );
 
-    if (!isLoggedIn) {
-      router.push("/account/login");
-      return;
-    }
-
-    const onboarding = sessionStorage.getItem("onboarding_data");
-
-    if (onboarding) {
-      try {
-        const result = await submitOnboarding(
-          {
-            invite_key: invite.invite_key,
-            event_type: invite.main_category,
-          },
-          {
-            stage: "onboarding",
-            data: JSON.parse(onboarding),
-          },
-        );
-
-        router.push(`/editor/${result.event_key}`);
-        return;
-      } catch (error) {
-        console.error(error);
-      }
-    }
-
-    router.push(`/invites/${invite.main_category}/${invite.invite_key}/onboarding`);
+    router.push("/account/checkout");
   };
+
+  /* ─────────────────────────────
+     BACK
+  ───────────────────────────── */
+
+  const handleBack = () => {
+    router.push("/invites/");
+  };
+
+  if (!mounted) {
+    return null;
+  }
 
   return (
     <main className="relative min-h-screen w-full overflow-hidden bg-[var(--background)] text-[var(--text-primary)] selection:bg-[var(--accent-primary)] selection:text-white">
       <Header />
 
       {/* ─────────────────────────────
-         ARCHITECTURE LINES
+          ARCHITECTURE LINES
       ───────────────────────────── */}
 
       <div className="fixed inset-0 z-0">
@@ -187,33 +312,40 @@ export default function InviteInner({ invite }: any) {
       </div>
 
       {/* ─────────────────────────────
-         CONTENT
+          CONTENT
       ───────────────────────────── */}
 
       <div className="relative z-10 mx-auto max-w-[1800px] px-6 pt-[20vh] pb-32 md:px-12 xl:px-20">
-        {/* ─────────────────────────────
-           HERO SECTION
-        ───────────────────────────── */}
+        {/* ─────────────────────────
+            HERO
+        ───────────────────────── */}
 
         <div className="grid grid-cols-1 items-start gap-16 md:grid-cols-12">
           {/* LEFT */}
+
           <div className="md:col-span-5 lg:col-span-5">
             <button
+              type="button"
               className="mb-2 -ml-1 flex h-8 w-auto cursor-pointer items-center justify-center text-xs"
-              onClick={() => router.push(`/invites/`)}
+              onClick={handleBack}
             >
-              <ChevronLeftIcon strokeWidth={1} className="h-5 w-5" /> Back to invites
+              <ChevronLeftIcon strokeWidth={1} className="h-5 w-5" />
+              Back to invites
             </button>
+
             <motion.div initial="hidden" animate="show" variants={fadeUp}>
               <H6>
                 {invite?.main_category}
                 {" • "}
                 {invite?.style_category}
               </H6>
+
               <H2 className="capitalize">{invite.shortname}</H2>
+
               <Para className="mt-8 max-w-[500px] text-[var(--text-secondary)]">{invite?.description}</Para>
 
               {/* Pricing */}
+
               <div className="mt-12 flex flex-col gap-6">
                 <div className="flex items-baseline gap-3">
                   <span className="text-[10px] font-medium tracking-widest text-[var(--text-muted)] uppercase">Standard License</span>
@@ -222,17 +354,21 @@ export default function InviteInner({ invite }: any) {
                 </div>
 
                 {/* Actions */}
+
                 <div className="flex flex-wrap gap-4">
                   <Button
+                    type="button"
                     onClick={handleBuy}
-                    className="premium-button rounded-full px-6 py-5 text-xs font-black tracking-[0.2em] uppercase"
+                    disabled={checkingAuth}
+                    className="premium-button rounded-full px-6 py-5 text-xs font-black tracking-[0.2em] uppercase disabled:cursor-not-allowed disabled:opacity-60"
                   >
-                    Customize
+                    {checkingAuth ? "Checking..." : "Customize"}
                   </Button>
 
                   <Button
+                    type="button"
                     className="rounded-full border border-black bg-white px-6 py-5 text-xs font-black tracking-[0.2em] text-black uppercase transition-all hover:border-[var(--accent-primary)] hover:text-white"
-                    onClick={() => router.push("/account/checkout")}
+                    onClick={handleBuyNow}
                   >
                     Buy Now
                   </Button>
@@ -240,10 +376,9 @@ export default function InviteInner({ invite }: any) {
               </div>
 
               {/* Audio */}
+
               <div className="group mt-16 flex cursor-pointer items-center gap-4">
-                <div className="flex h-14 w-14 items-center justify-center rounded-full border border-[var(--border-color)] bg-white transition-all group-hover:border-[var(--accent-primary)]">
-                  {/* <AudioPlayer src="/audio/calm.mp3" allowMute={false} inner={true} /> */}
-                </div>
+                <div className="flex h-14 w-14 items-center justify-center rounded-full border border-[var(--border-color)] bg-white transition-all group-hover:border-[var(--accent-primary)]" />
 
                 <div>
                   <p className="text-[10px] font-bold tracking-widest uppercase">Atmospheric Audio</p>
@@ -255,6 +390,7 @@ export default function InviteInner({ invite }: any) {
           </div>
 
           {/* RIGHT */}
+
           <div className="md:col-span-7 lg:col-span-7">
             <motion.div
               initial={{
@@ -267,11 +403,9 @@ export default function InviteInner({ invite }: any) {
               }}
               transition={{
                 duration: 1,
-                // ease,
               }}
               className="relative aspect-[16/10] overflow-hidden rounded-[40px] border border-[var(--border-color)] bg-white shadow-sm"
             >
-              {/* Carousel */}
               <Carousel className="h-full w-full">
                 <CarouselContent>
                   {Array.from({
@@ -281,8 +415,9 @@ export default function InviteInner({ invite }: any) {
                       <div className="relative h-[600px] w-full">
                         <Image
                           src={`https://picsum.photos/seed/${i + 100}/1600/1000`}
-                          alt="Gallery"
+                          alt={`${invite.shortname} preview ${i + 1}`}
                           fill
+                          priority={i === 0}
                           className="object-cover transition-transform duration-700 hover:scale-[1.02]"
                         />
                       </div>
@@ -292,6 +427,7 @@ export default function InviteInner({ invite }: any) {
               </Carousel>
 
               {/* Badge */}
+
               <div className="absolute right-8 bottom-8 flex items-center gap-3 rounded-full border border-[var(--border-color)] bg-white px-6 py-3 shadow-sm">
                 <Sparkles size={14} className="text-[var(--accent-primary)]" />
 
@@ -301,16 +437,16 @@ export default function InviteInner({ invite }: any) {
           </div>
         </div>
 
-        {/* ─────────────────────────────
-           COUNTDOWN
-        ───────────────────────────── */}
+        {/* ─────────────────────────
+            COUNTDOWN
+        ───────────────────────── */}
 
         <div className="mt-40 border-t border-[var(--border-color)] pt-20">
           <div className="flex flex-col items-center justify-between gap-12 md:flex-row">
-            {/* Left */}
             <div className="md:w-1/3">
               <h2 className="text-4xl leading-[0.9] font-bold tracking-tighter uppercase">
-                The Countdown <br />
+                The Countdown
+                <br />
                 <span className="text-[var(--accent-primary)]">Experience.</span>
               </h2>
 
@@ -319,7 +455,6 @@ export default function InviteInner({ invite }: any) {
               </p>
             </div>
 
-            {/* Right */}
             <div className="flex w-full max-w-2xl flex-1 justify-between">
               {Object.entries(timeLeft).map(([label, value]) => (
                 <div key={label} className="text-center">
@@ -334,28 +469,30 @@ export default function InviteInner({ invite }: any) {
           </div>
         </div>
 
-        {/* ─────────────────────────────
-           FEATURE GRID
-        ───────────────────────────── */}
+        {/* ─────────────────────────
+            HIGHLIGHTS
+        ───────────────────────── */}
 
         <div className="mt-40 grid grid-cols-1 gap-4 md:grid-cols-4">
           {invite.highlights?.map((feature: any, index: number) => {
             const Icon = iconMap[feature.icon] ?? Sparkles;
 
             const large = index % 3 === 0;
+
             return (
               <div
-                key={feature.feature_key}
+                key={feature.feature_key ?? `${feature.name}-${index}`}
                 className={`rounded-[40px] border border-[var(--border-color)] bg-white p-10 transition-all hover:border-[var(--accent-primary)] ${
                   large ? "md:col-span-2" : ""
-                }`}
+                } `}
               >
                 <div className="flex h-full flex-col justify-between">
                   <Icon size={32} className="text-[var(--accent-primary)]" />
-                  <div className="mt-20">
-                    <h3 className={`font-bold tracking-tight ${large ? "text-2xl" : "text-xl"}`}>{feature.name}</h3>
 
-                    {<p className="mt-2 text-sm text-[var(--text-secondary)]">{feature.description}</p>}
+                  <div className="mt-20">
+                    <h3 className={`font-bold tracking-tight ${large ? "text-2xl" : "text-xl"} `}>{feature.name}</h3>
+
+                    <p className="mt-2 text-sm text-[var(--text-secondary)]">{feature.description}</p>
                   </div>
                 </div>
               </div>
@@ -364,18 +501,23 @@ export default function InviteInner({ invite }: any) {
 
           <div className="my-8 h-px bg-[var(--border-color)] md:col-span-4" />
         </div>
+
+        {/* ─────────────────────────
+            FEATURES
+        ───────────────────────── */}
+
         <div className="mt-40 grid grid-cols-1 gap-4 md:grid-cols-4">
           {invite.features?.map((feature: any, index: number) => {
-            const Icon = iconMap[feature.icon as keyof typeof iconMap] ?? Sparkles;
+            const Icon = iconMap[feature.icon] ?? Sparkles;
 
             const large = index % 3 === 0;
 
             return (
               <div
-                key={feature.feature_key}
+                key={feature.feature_key ?? `${feature.name}-${index}`}
                 className={`rounded-[40px] border border-[var(--border-color)] bg-white p-10 transition-all hover:border-[var(--accent-primary)] ${
                   large ? "md:col-span-2" : ""
-                }`}
+                } `}
               >
                 <div className="flex h-full flex-col justify-between">
                   <Icon size={32} strokeWidth={1} className={large ? "text-[var(--accent-primary)]" : "text-[var(--text-muted)]"} />
@@ -393,6 +535,7 @@ export default function InviteInner({ invite }: any) {
           <div className="my-8 h-px bg-[var(--border-color)] md:col-span-4" />
         </div>
       </div>
+
       <Footer />
     </main>
   );

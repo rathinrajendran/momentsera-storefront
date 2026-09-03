@@ -17,6 +17,7 @@ import { generatePassword, isValidPassword, sanitizePassword } from "../../../..
 import EditorHeader from "./EditorHeader";
 // import { SectionHeader } from "./MotionEditor";
 import { PasswordModeType, SectionVisibilityDialog, VisibilityType } from "../SectionVisibilityDialog";
+import { EditorEntryMode } from "../EditorPanel";
 
 /* -------------------------------------------------------------------------- */
 /* TYPES                                   */
@@ -59,7 +60,21 @@ const PROTECTED_SECTIONS: ProtectedSection[] = [
   { id: "rsvp", label: "RSVP", allowPassword: true },
 ];
 
-export default function PrivacyEditor({ onCancel, onPrev, onNext, eventKey }: { onCancel: () => void; onPrev: () => void; onNext: () => void; eventKey: string }) {
+export default function PrivacyEditor({
+  onCancel,
+  onPrev,
+  onNext,
+  eventKey,
+  isLastSection = false,
+  entryMode = "direct",
+}: {
+  onCancel: () => void;
+  onPrev: () => void;
+  onNext: () => void;
+  eventKey: string;
+  isLastSection?: boolean;
+  entryMode?: EditorEntryMode;
+}) {
   const { draft, updateSection, resetDraft, refreshEvent } = usePreviewDraft();
   const settings = draft.settings ?? {};
   const eventId = draft.invite.id;
@@ -139,7 +154,7 @@ export default function PrivacyEditor({ onCancel, onPrev, onNext, eventKey }: { 
     onNext();
   }
 
-   const onHandleBack = () => {
+  const onHandleBack = () => {
     resetDraft();
     onCancel();
   };
@@ -342,24 +357,12 @@ export default function PrivacyEditor({ onCancel, onPrev, onNext, eventKey }: { 
           {/* Sticky Actions Bar */}
           <div className="sticky bottom-0 z-[99] -m-5 flex h-[60px] items-center justify-end gap-3 border-slate-100 bg-white/90 px-5 md:border-t md:backdrop-blur-md">
             <Button
-              type="button"
-              variant="ghost"
-              onClick={() => {
-                resetDraft();
-                onPrev();
-              }}
-              className="touch-manipulation text-xs font-semibold text-slate-400 transition-colors hover:text-slate-900"
-            >
-              <X strokeWidth={1} size={14} className="mr-1" />
-              <span>Discard</span>
-            </Button>
-            <Button
               type="submit"
               disabled={mutation.isPending || isFormInvalid}
               className="flex h-8 touch-manipulation items-center gap-1.5 rounded-md bg-slate-900 px-8 py-2 text-xs text-white shadow-md shadow-slate-100 transition-all hover:bg-slate-800 active:scale-95 disabled:opacity-50 sm:px-10"
             >
-              <Save strokeWidth={1.5} size={14} />
-              {mutation.isPending ? <span>Saving...</span> : <span>Save Controls</span>}
+              {mutation.isPending ? "Saving..." : entryMode === "direct" ? "Save" : isLastSection ? "Finish" : "Save & Next"}
+              <ChevronRight strokeWidth={1.5} size={14} />
             </Button>
           </div>
         </form>

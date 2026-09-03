@@ -2,16 +2,16 @@
 import { useForm, useFieldArray, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Trash2, Plus, ChevronLeft, ChevronRight } from "lucide-react";
+import { Trash2, Plus, ChevronLeft, ChevronRight, Save } from "lucide-react";
 import { usePreviewDraft } from "../PreviewDraftContext";
 import { useSaveEventSection } from "../../../../hooks/useEvents";
 import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage } from "../../../../components/ui/form";
 import { Input } from "../../../../components/ui/input";
-import { Button } from "../../../../components/ui/button";
 import { Textarea } from "../../../../components/ui/textarea";
 import { TimePicker } from "../../../../components/ui/TimePicker";
 import { CustomDatePicker } from "../../../../components/ui/CustomDatePicker";
 import EditorHeader from "./EditorHeader";
+import type { EditorEntryMode } from "../EditorPanel";
 
 /* -------------------------------------------------------------------------- */
 /* Helpers                                                                    */
@@ -119,7 +119,21 @@ type ScheduleItem = FormValues["schedule"][number];
 /* Component                                                                  */
 /* -------------------------------------------------------------------------- */
 
-export default function ScheduleEditor({ onCancel, onPrev, onNext, eventKey }: { onCancel: () => void; onPrev: () => void; onNext: () => void; eventKey: string }) {
+export default function ScheduleEditor({
+  onCancel,
+  onPrev,
+  onNext,
+  eventKey,
+  isLastSection = false,
+  entryMode = "direct",
+}: {
+  onCancel: () => void;
+  onPrev: () => void;
+  onNext: () => void;
+  eventKey: string;
+  isLastSection?: boolean;
+  entryMode?: EditorEntryMode;
+}) {
   const { draft, updateSection, resetDraft, refreshEvent } = usePreviewDraft();
   const eventId = draft.invite.id;
   const mutation = useSaveEventSection(eventKey, eventId);
@@ -815,18 +829,20 @@ export default function ScheduleEditor({ onCancel, onPrev, onNext, eventKey }: {
             </section>
           </div>
           {/* Sticky Actions Footer */}
-          <div className="relative flex h-[50px] items-center justify-between gap-3 border-t border-slate-100 bg-white px-5 py-2">
-            <button
-              type="button"
-              onClick={() => {
-                resetDraft();
-                onPrev();
-              }}
-              className="font-regular inline-flex h-full min-h-[34px] w-auto cursor-pointer items-center justify-between gap-3 rounded-md bg-gray-100 pr-4 pl-3 text-xs text-black/70 transition-all hover:bg-gray-200"
-            >
-              <ChevronLeft strokeWidth={1.5} size={14} />
-              <span>Previous</span>
-            </button>
+          <div className={`relative flex h-[50px] items-center  gap-3 border-t border-slate-100 bg-white px-5 py-2 ${entryMode === "direct" ? "justify-end":"justify-between"}`}>
+            {entryMode !== "direct" && (
+              <button
+                type="button"
+                onClick={() => {
+                  resetDraft();
+                  onPrev();
+                }}
+                className="font-regular inline-flex h-full min-h-[34px] w-auto cursor-pointer items-center justify-between gap-1 rounded-md bg-gray-100 pr-4 pl-3 text-xs text-black/70 transition-all hover:bg-gray-200"
+              >
+                <ChevronLeft strokeWidth={1.5} size={14} />
+                <span>Prev</span>
+              </button>
+            )}
             <div className="flex items-center gap-2">
               <button
                 type="button"
@@ -851,10 +867,14 @@ export default function ScheduleEditor({ onCancel, onPrev, onNext, eventKey }: {
               <button
                 type="submit"
                 disabled={!formState.isValid || mutation.isPending}
-                className="font-regular inline-flex h-full min-h-[34px] w-auto cursor-pointer items-center justify-between gap-3 rounded-md bg-slate-800 pr-3 pl-4 text-xs text-white/90 transition-all hover:bg-slate-900"
+                className="font-regular inline-flex h-full min-h-[34px] w-auto cursor-pointer items-center justify-between gap-1 rounded-md bg-slate-800 pr-3 pl-4 text-xs text-white/90 transition-all hover:bg-slate-900"
               >
-                {mutation.isPending ? "Updating..." : "Next"}
-                <ChevronRight strokeWidth={1.5} size={14} />
+                {mutation.isPending ? "Updating..." : entryMode === "direct" ? "Save" : isLastSection ? "Finish" : "Save & Next"}
+                {entryMode === "direct" || isLastSection ? (
+  <Save strokeWidth={1.5} size={14} />
+) : (
+  <ChevronRight strokeWidth={1.5} size={14} />
+)}
               </button>
             </div>
           </div>

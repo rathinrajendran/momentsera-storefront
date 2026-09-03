@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { EditorSection } from "./EditorLayout";
-import { ArrowRightIcon, Eye, EyeOff, Lock } from "lucide-react";
+import { ArrowRightIcon } from "lucide-react";
 import { SectionVisibilityDialog, VisibilityType } from "./SectionVisibilityDialog";
 import { usePreviewDraft } from "./PreviewDraftContext";
 import { useSaveEventSection } from "../../../hooks/useEvents";
@@ -25,12 +25,21 @@ type Props = {
   activeTab: string;
   currentSections: readonly SectionItem[];
   onSelect: (section: EditorSection) => void;
+  onStartGuided: () => void;
   scrollTop: number;
   onScrollChange: (value: number) => void;
   eventKey: string;
 };
 
-export default function EditorOverview({ activeTab, currentSections = [], onSelect, scrollTop, onScrollChange, eventKey }: Props) {
+export default function EditorOverview({
+  activeTab,
+  currentSections = [],
+  onSelect,
+  onStartGuided,
+  scrollTop,
+  onScrollChange,
+  eventKey,
+}: Props) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [activeSection, setActiveSection] = useState<EditorSection | null>(null);
   const [visibilityDialogOpen, setVisibilityDialogOpen] = useState(false);
@@ -115,17 +124,27 @@ export default function EditorOverview({ activeTab, currentSections = [], onSele
         <p className="text-[0.7rem] leading-relaxed tracking-wide">
           Everything you need to build, customize, and maintain a beautiful digital invitation.
         </p>
-        <div className="mt-4">
-          <div className="mb-1.5 flex items-center justify-between">
-            <span className="text-[10px] font-medium text-slate-500">Completion</span>
-            <span className="text-[10px] font-semibold text-slate-700">{pageCompletion}% completed</span>
+        <div className="mt-4 flex items-end justify-between gap-3">
+          <div className="min-w-0 flex-1">
+            <div className="mb-1.5 flex items-center justify-between">
+              <span className="text-[10px] font-medium text-slate-500">Completion</span>
+              <span className="text-[10px] font-semibold text-slate-700">{pageCompletion}% completed</span>
+            </div>
+            <div className="h-0.5 overflow-hidden rounded-full bg-slate-100">
+              <div
+                className="h-full rounded-full bg-slate-700 font-medium transition-[width] duration-500"
+                style={{ width: `${pageCompletion}%` }}
+              />
+            </div>
           </div>
-          <div className="h-0.5 overflow-hidden rounded-full bg-slate-100">
-            <div
-              className="h-full rounded-full bg-slate-700 font-medium transition-[width] duration-500"
-              style={{ width: `${pageCompletion}%` }}
-            />
-          </div>
+          {/* <button
+            type="button"
+            onClick={onStartGuided}
+            disabled={!currentSections.length}
+            className="shrink-0 rounded-md bg-slate-900 px-3 py-2 text-[10px] font-medium text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            Start Setup
+          </button> */}
         </div>
       </div>
       <div

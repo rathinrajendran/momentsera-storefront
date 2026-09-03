@@ -52,7 +52,7 @@ export async function deleteEvent(eventId: number) {
 
 export async function checkEventKeyAvailability(eventKey: string) {
   const base = process.env.NEXT_PUBLIC_API?.replace(/\/$/, "");
-  const url = `${base}/events/check-event-key/${eventKey}`;
+  const url = `${base}/events/check-event-key/${encodeURIComponent(eventKey)}`;
   const res = await fetch(url, {
     cache: "no-store",
   });

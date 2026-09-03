@@ -26,6 +26,7 @@ import {
   PictureInPicture,
   PhoneOutgoing,
   Save,
+  ChevronRight,
 } from "lucide-react";
 
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "../../../../components/ui/accordion";
@@ -37,6 +38,7 @@ import { FormControl, FormField, FormItem, FormLabel } from "../../../../compone
 
 import EditorHeader from "./EditorHeader";
 import { SectionHeader } from "./MusicEditor";
+import { EditorEntryMode } from "../EditorPanel";
 
 type PrintForm = {
   enable: boolean;
@@ -92,8 +94,21 @@ const QUALITY_OPTIONS = ["Standard", "HD", "Print", "4K"];
 
 const INCLUDE_OPTIONS = ["Banner", "Events", "Gallery", "Venue", "Couple Names", "Message"];
 
-export default function PrintEditor({ onCancel, onPrev, onNext, eventKey }: { onCancel: () => void; onPrev: () => void; onNext: () => void; eventKey: string }) {
-  const { draft, replaceSection, resetDraft } = usePreviewDraft();
+export default function PrintEditor({   onCancel,
+  onPrev,
+  onNext,
+  eventKey,
+  isLastSection = false,
+  entryMode = "direct",
+}: {
+  onCancel: () => void;
+  onPrev: () => void;
+  onNext: () => void;
+  eventKey: string;
+  isLastSection?: boolean;
+  entryMode?: EditorEntryMode;
+}) {
+  const { draft, replaceSection, resetDraft, refreshEvent } = usePreviewDraft();
 
   const exportRef = useRef<HTMLDivElement>(null);
 
@@ -160,6 +175,11 @@ export default function PrintEditor({ onCancel, onPrev, onNext, eventKey }: { on
     handleLiveChange("includes", next);
   }
 
+    async function handleSaveSuccess() {
+      await refreshEvent(eventKey);
+      onNext();
+    }
+
   /* ---------------- SAVE ---------------- */
 
   function onSubmit(values: PrintForm) {
@@ -169,9 +189,7 @@ export default function PrintEditor({ onCancel, onPrev, onNext, eventKey }: { on
         stage: "print",
         data: values,
       },
-      {
-        onSuccess: () => onBack(),
-      },
+      { onSuccess: handleSaveSuccess },
     );
   }
 
@@ -235,7 +253,7 @@ export default function PrintEditor({ onCancel, onPrev, onNext, eventKey }: { on
             /> */}
             <SectionHeader icon={PictureInPicture} label="Invitation card" />
             <div className="grid gap-1">
-              <FormLabel className="capitalize font-regular mb-0 text-[0.7rem] tracking-normal text-[#424242]">Invitation Title</FormLabel>
+              <FormLabel className="font-regular mb-0 text-[0.7rem] tracking-normal text-[#424242] capitalize">Invitation Title</FormLabel>
               <Input
                 value={customTitle}
                 onChange={(e) => {
@@ -247,7 +265,7 @@ export default function PrintEditor({ onCancel, onPrev, onNext, eventKey }: { on
               />
             </div>
             <div className="grid gap-1">
-              <FormLabel className="capitalize font-regular mb-0 text-[0.7rem] tracking-normal text-[#424242]">Export Format</FormLabel>
+              <FormLabel className="font-regular mb-0 text-[0.7rem] tracking-normal text-[#424242] capitalize">Export Format</FormLabel>
 
               <HorizontalScroll>
                 {EXPORT_FORMATS.map((item) => {
@@ -290,7 +308,7 @@ export default function PrintEditor({ onCancel, onPrev, onNext, eventKey }: { on
             </div>
             {/* CARD LAYOUT */}
             <div className="grid gap-1">
-              <span className="capitalize font-regular mb-0 text-[0.7rem] tracking-normal text-[#424242]">Card Layout</span>
+              <span className="font-regular mb-0 text-[0.7rem] tracking-normal text-[#424242] capitalize">Card Layout</span>
 
               <HorizontalScroll>
                 {CARD_SIZES.map((item) => {
@@ -334,7 +352,7 @@ export default function PrintEditor({ onCancel, onPrev, onNext, eventKey }: { on
             </div>
             {/* QUALITY */}
             <div className="grid gap-1">
-              <label className="capitalize font-regular mb-0 text-[0.7rem] tracking-normal text-[#424242]">Export Quality</label>
+              <label className="font-regular mb-0 text-[0.7rem] tracking-normal text-[#424242] capitalize">Export Quality</label>
 
               <div className="flex gap-1 rounded-md border border-slate-200 p-1">
                 {QUALITY_OPTIONS.map((q) => (
@@ -357,7 +375,7 @@ export default function PrintEditor({ onCancel, onPrev, onNext, eventKey }: { on
               </div>
             </div>
             <div className="grid gap-1">
-              <label className="capitalize font-regular mb-0 text-[0.7rem] tracking-normal text-[#424242]">Include Sections</label>
+              <label className="font-regular mb-0 text-[0.7rem] tracking-normal text-[#424242] capitalize">Include Sections</label>
 
               <div className="space-y-3">
                 {INCLUDE_OPTIONS.map((item) => {
@@ -384,8 +402,8 @@ export default function PrintEditor({ onCancel, onPrev, onNext, eventKey }: { on
             {/* PADDING */}
             <div className="grid gap-1">
               <div className="flex items-center justify-between">
-                <span className="capitalize mb-0 text-[0.7rem] font-medium tracking-normal text-[#424242]">Card Spacing</span>
-                <span className="capitalize mb-0 text-[0.7rem] font-medium tracking-normal text-[#424242]">{padding}px</span>
+                <span className="mb-0 text-[0.7rem] font-medium tracking-normal text-[#424242] capitalize">Card Spacing</span>
+                <span className="mb-0 text-[0.7rem] font-medium tracking-normal text-[#424242] capitalize">{padding}px</span>
               </div>
               <Slider
                 value={[padding]}
@@ -503,11 +521,13 @@ export default function PrintEditor({ onCancel, onPrev, onNext, eventKey }: { on
               className="hadow-slate-200 h-8 rounded-md bg-slate-900 px-10 py-2 text-xs text-white transition-all hover:bg-slate-800 active:scale-95 disabled:opacity-50"
             >
               <Save strokeWidth={1} />
-              {loading ? (
+              {/* {loading ? (
                 <span className="font-regular">Generating...</span>
               ) : (
                 <span className="font-regular">{`Download ${exportType.toUpperCase()}`}</span>
-              )}
+              )} */}
+              {mutation.isPending ? "Updating..." : entryMode === "direct" ? "Save" : isLastSection ? "Finish" : "Save & Next"}
+              {entryMode !== "direct" && <ChevronRight strokeWidth={1.5} size={14} />}
             </Button>
           </div>
         </form>
