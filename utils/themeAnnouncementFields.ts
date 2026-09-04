@@ -248,8 +248,8 @@ export const themeAnnouncementFields: Record<string, ThemeAnnouncementField[]> =
           required: true,
         },
         {
-          key: "couple.familyLabel",
-          label: "Family Label",
+          key: "couple.openingLine",
+          label: "Opening Line",
           type: "text",
           defaultValue: "Together with their families",
         },

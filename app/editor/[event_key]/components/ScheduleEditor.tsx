@@ -1,7 +1,10 @@
 "use client";
+
+import { useCallback, useEffect } from "react";
 import { useForm, useFieldArray, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { toast } from "sonner";
 import { Trash2, Plus, ChevronLeft, ChevronRight, Save } from "lucide-react";
 import { usePreviewDraft } from "../PreviewDraftContext";
 import { useSaveEventSection } from "../../../../hooks/useEvents";
@@ -10,6 +13,7 @@ import { Input } from "../../../../components/ui/input";
 import { Textarea } from "../../../../components/ui/textarea";
 import { TimePicker } from "../../../../components/ui/TimePicker";
 import { CustomDatePicker } from "../../../../components/ui/CustomDatePicker";
+import { zodErrorsToValidationIssues } from "../../validation";
 import EditorHeader from "./EditorHeader";
 import type { EditorEntryMode } from "../EditorPanel";
 
@@ -22,6 +26,10 @@ function startOfDay(date: Date) {
   result.setHours(0, 0, 0, 0);
   return result;
 }
+
+type JsonRecord = Record<string, unknown>;
+
+const isRecord = (value: unknown): value is JsonRecord => typeof value === "object" && value !== null && !Array.isArray(value);
 
 /* -------------------------------------------------------------------------- */
 /* Schema                                                                     */
@@ -134,21 +142,18 @@ export default function ScheduleEditor({
   isLastSection?: boolean;
   entryMode?: EditorEntryMode;
 }) {
-  const { draft, updateSection, resetDraft, refreshEvent } = usePreviewDraft();
-  const eventId = draft.invite.id;
-  const mutation = useSaveEventSection(eventKey, eventId);
+  const { draft, updateSection, refreshEvent, setSaveStatus, setIssueCount, setValidationIssues, resetDraft } = usePreviewDraft();
+  const eventId = draft?.invite?.id;
+
+  const mutation = useSaveEventSection(eventKey, eventId ?? 0);
+  const { isPending, mutate } = mutation;
+
   const rawSchedule = Array.isArray(draft?.schedule) ? draft.schedule : Object.values(draft?.schedule || {});
   const scheduleData: ScheduleItem[] =
     rawSchedule.length > 0
       ? rawSchedule.map((fn: any) => ({
           ...fn,
           isPrimary: !!fn.isPrimary,
-
-          /*
-           * Backward compatibility.
-           *
-           * Existing records may not have endDate.
-           */
           endDate: fn.endDate || "",
           endTime: fn.endTime || "",
         }))
@@ -173,14 +178,13 @@ export default function ScheduleEditor({
 
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
-    mode: "onChange",
-    reValidateMode: "onChange",
+    mode: "onSubmit",
     defaultValues: {
       schedule: scheduleData,
     },
   });
 
-  const { formState, control, handleSubmit } = form;
+  const { control, handleSubmit: submitWithZod } = form;
 
   /* ------------------------------------------------------------------------ */
   /* Field Array                                                              */
@@ -220,7 +224,6 @@ export default function ScheduleEditor({
 
   function handleDelete(index: number) {
     const current = form.getValues("schedule");
-
     const deletingPrimary = current[index]?.isPrimary;
 
     remove(index);
@@ -228,9 +231,6 @@ export default function ScheduleEditor({
     setTimeout(() => {
       const updated = form.getValues("schedule");
 
-      /*
-       * Always keep one primary function.
-       */
       if (deletingPrimary && updated.length && !updated.some((item) => item.isPrimary)) {
         form.setValue("schedule.0.isPrimary", true, {
           shouldDirty: true,
@@ -246,55 +246,94 @@ export default function ScheduleEditor({
   /* Submit                                                                   */
   /* ------------------------------------------------------------------------ */
 
-  function onSubmit(values: FormValues) {
-    mutation.mutate(
-      {
-        path: "schedule",
-        stage: "schedule",
-        data: values.schedule,
-      },
-      {
-        onSuccess: async () => {
-          await refreshEvent(eventKey);
-          onNext();
-        },
-      },
-    );
-  }
+  const handleValidatedSubmit = useCallback(
+    (values: FormValues) => {
+      if (isPending) return;
 
-  /* ------------------------------------------------------------------------ */
-  /* Render                                                                   */
-  /* ------------------------------------------------------------------------ */
+      if (!eventId) {
+        setSaveStatus("error");
+        toast.error("Event ID is missing. Please reload the invitation.");
+        return;
+      }
+
+      setIssueCount(0);
+      setValidationIssues([]);
+      setSaveStatus("saving");
+
+      mutate(
+        {
+          path: "schedule",
+          stage: "schedule",
+          data: values.schedule,
+        },
+        {
+          onSuccess: async () => {
+            try {
+              await refreshEvent(eventKey);
+              setIssueCount(0);
+              setValidationIssues([]);
+              setSaveStatus("saved");
+              onNext();
+            } catch (error) {
+              console.error("Failed to refresh schedule:", error);
+              setSaveStatus("error");
+              toast.error("Saved successfully, but failed to refresh the editor.");
+            }
+          },
+          onError: (error: unknown) => {
+            console.error("Schedule save failed:", error);
+            setSaveStatus("error");
+
+            const message =
+              error instanceof Error
+                ? error.message
+                : isRecord(error) && typeof error.message === "string"
+                  ? error.message
+                  : "Failed to save schedule. Please try again.";
+
+            toast.error(message);
+          },
+        },
+      );
+    },
+    [eventId, eventKey, isPending, mutate, onNext, refreshEvent, setIssueCount, setSaveStatus, setValidationIssues],
+  );
+
+  const handleSubmitInvalid = useCallback(
+    (errors: unknown) => {
+      const issues = zodErrorsToValidationIssues(errors);
+      setIssueCount(issues.length);
+      setValidationIssues(issues);
+      setSaveStatus("validation");
+    },
+    [setIssueCount, setSaveStatus, setValidationIssues],
+  );
+
+  const handleSubmit = submitWithZod(handleValidatedSubmit, handleSubmitInvalid);
+
   const onHandleBack = () => {
     resetDraft();
     onCancel();
   };
+
   return (
     <div className="animate-in fade-in flex h-full flex-col rounded-lg duration-500 md:rounded-none">
-      {/* -------------------------------------------------------------------- */}
-      {/* Header                                                               */}
-      {/* -------------------------------------------------------------------- */}
-
       <EditorHeader title="Functions" handleBack={onHandleBack} />
 
       <Form {...form}>
-        <form onSubmit={handleSubmit(onSubmit)}>
+        <form onSubmit={handleSubmit}>
           <div className="overflow-auto p-5 md:h-[calc(100dvh-125px)] md:min-h-[calc(100dvh-125px)] md:rounded-none [&::-webkit-scrollbar]:h-0 [&::-webkit-scrollbar]:w-[2px] [&::-webkit-scrollbar-thumb]:rounded-[10px] [&::-webkit-scrollbar-thumb]:bg-slate-300 [&::-webkit-scrollbar-track]:rounded-[10px] [&::-webkit-scrollbar-track]:bg-slate-100">
-            {/* ---------------------------------------------------------------- */}
-            {/* Functions                                                        */}
-            {/* ---------------------------------------------------------------- */}
-
             <section>
               {fields.map((field, index) => {
                 const currentHasEndTime = !!watchedFunctions?.[index]?.endTime;
                 const currentStartDate = watchedFunctions?.[index]?.date;
                 return (
-                  <div key={field.id} className="grid grid-cols-1 gap-4 sm:grid-cols-1">
+                  <div key={field.id} className="relative grid grid-cols-1 gap-4 sm:grid-cols-1">
                     {fields.length > 1 && (
                       <button
                         type="button"
                         onClick={() => handleDelete(index)}
-                        className="absolute top-4 right-4 rounded-full p-1.5 text-slate-300 opacity-0 transition-all group-hover:opacity-100 hover:bg-red-50 hover:text-red-500"
+                        className="absolute top-0 right-0 rounded-full p-1.5 text-slate-300 transition-all hover:bg-red-50 hover:text-red-500"
                       >
                         <Trash2 size={14} />
                       </button>
@@ -344,7 +383,6 @@ export default function ScheduleEditor({
                               placeholder="e.g. Wedding Ceremony"
                               onChange={(e) => {
                                 titleField.onChange(e);
-
                                 handleLiveChange();
                               }}
                             />
@@ -365,49 +403,31 @@ export default function ScheduleEditor({
                             <CustomDatePicker
                               disabledDates={(date) => {
                                 const today = new Date();
-
                                 today.setHours(0, 0, 0, 0);
-
                                 return date < today;
                               }}
                               value={dateField.value ? new Date(dateField.value) : undefined}
                               onChange={(selectedDate) => {
                                 if (!selectedDate) {
                                   dateField.onChange("");
-
                                   handleLiveChange();
-
                                   return;
                                 }
 
-                                /*
-                                 * Preserve existing
-                                 * start time.
-                                 */
                                 const existingStartTime = form.getValues(`schedule.${index}.startTime`);
-
                                 const updatedDate = new Date(selectedDate);
 
                                 if (existingStartTime) {
                                   const existingTime = new Date(existingStartTime);
-
                                   updatedDate.setHours(existingTime.getHours());
-
                                   updatedDate.setMinutes(existingTime.getMinutes());
-
                                   updatedDate.setSeconds(0);
-
                                   updatedDate.setMilliseconds(0);
                                 }
 
                                 const isoString = updatedDate.toISOString();
-
                                 dateField.onChange(isoString);
 
-                                /*
-                                 * Keep startTime
-                                 * synchronized.
-                                 */
                                 if (existingStartTime) {
                                   form.setValue(`schedule.${index}.startTime`, isoString, {
                                     shouldValidate: true,
@@ -415,36 +435,21 @@ export default function ScheduleEditor({
                                   });
                                 }
 
-                                /*
-                                 * If end time exists,
-                                 * preserve its time and
-                                 * move end date if the
-                                 * old end date was the
-                                 * same day as the old
-                                 * start date.
-                                 */
                                 const existingEndDate = form.getValues(`schedule.${index}.endDate`);
-
                                 const existingEndTime = form.getValues(`schedule.${index}.endTime`);
 
                                 if (existingEndDate && existingEndTime && dateField.value) {
                                   const oldStart = new Date(dateField.value);
-
                                   const oldEnd = new Date(existingEndDate);
-
                                   const wasSameDay = startOfDay(oldStart).getTime() === startOfDay(oldEnd).getTime();
 
                                   if (wasSameDay) {
                                     const updatedEnd = new Date(selectedDate);
-
                                     const endTime = new Date(existingEndTime);
 
                                     updatedEnd.setHours(endTime.getHours());
-
                                     updatedEnd.setMinutes(endTime.getMinutes());
-
                                     updatedEnd.setSeconds(0);
-
                                     updatedEnd.setMilliseconds(0);
 
                                     const endIso = updatedEnd.toISOString();
@@ -484,48 +489,27 @@ export default function ScheduleEditor({
                                 }
 
                                 const currentDate = form.getValues(`schedule.${index}.date`);
-
                                 if (!currentDate) {
                                   return;
                                 }
 
                                 const mergedDate = new Date(currentDate);
-
                                 mergedDate.setHours(selectedTime.getHours());
-
                                 mergedDate.setMinutes(selectedTime.getMinutes());
-
                                 mergedDate.setSeconds(0);
-
                                 mergedDate.setMilliseconds(0);
 
                                 const isoString = mergedDate.toISOString();
-
                                 startField.onChange(isoString);
 
-                                /*
-                                 * If an end time
-                                 * already exists, make
-                                 * sure the end datetime
-                                 * remains valid.
-                                 */
                                 const endTime = form.getValues(`schedule.${index}.endTime`);
-
                                 const endDate = form.getValues(`schedule.${index}.endDate`);
 
                                 if (endTime && endDate) {
                                   const currentEnd = new Date(endTime);
 
-                                  /*
-                                   * If changing the
-                                   * start time causes
-                                   * end <= start,
-                                   * move end to
-                                   * +30 minutes.
-                                   */
                                   if (currentEnd <= mergedDate) {
                                     const newEnd = new Date(mergedDate);
-
                                     newEnd.setMinutes(newEnd.getMinutes() + 30);
 
                                     const newEndIso = newEnd.toISOString();
@@ -567,9 +551,7 @@ export default function ScheduleEditor({
                                   }
 
                                   const start = new Date(currentStartDate);
-
                                   start.setHours(0, 0, 0, 0);
-
                                   return date < start;
                                 }}
                                 value={endDateField.value ? new Date(endDateField.value) : undefined}
@@ -583,39 +565,24 @@ export default function ScheduleEditor({
                                     });
 
                                     handleLiveChange();
-
                                     return;
                                   }
 
                                   const currentEndTime = form.getValues(`schedule.${index}.endTime`);
-
                                   const updatedDate = new Date(selectedDate);
 
-                                  /*
-                                   * Preserve
-                                   * selected end
-                                   * time.
-                                   */
                                   if (currentEndTime) {
                                     const existingTime = new Date(currentEndTime);
-
                                     updatedDate.setHours(existingTime.getHours());
-
                                     updatedDate.setMinutes(existingTime.getMinutes());
                                   }
 
                                   updatedDate.setSeconds(0);
-
                                   updatedDate.setMilliseconds(0);
 
                                   const isoString = updatedDate.toISOString();
-
                                   endDateField.onChange(isoString);
 
-                                  /*
-                                   * Synchronize
-                                   * endTime.
-                                   */
                                   form.setValue(`schedule.${index}.endTime`, isoString, {
                                     shouldValidate: true,
                                     shouldDirty: true,
@@ -645,6 +612,7 @@ export default function ScheduleEditor({
                             baseDate.setSeconds(0);
                             baseDate.setMilliseconds(0);
                             const endIso = baseDate.toISOString();
+
                             form.setValue(`schedule.${index}.endDate`, endIso, {
                               shouldValidate: true,
                               shouldDirty: true,
@@ -672,9 +640,6 @@ export default function ScheduleEditor({
                                 <button
                                   type="button"
                                   onClick={() => {
-                                    /*
-                                     * Clear both.
-                                     */
                                     form.setValue(`schedule.${index}.endTime`, "", {
                                       shouldValidate: true,
                                       shouldDirty: true,
@@ -701,23 +666,17 @@ export default function ScheduleEditor({
                                   }
 
                                   const currentEndDate = form.getValues(`schedule.${index}.endDate`);
-
                                   if (!currentEndDate) {
                                     return;
                                   }
 
                                   const mergedDate = new Date(currentEndDate);
-
                                   mergedDate.setHours(selectedTime.getHours());
-
                                   mergedDate.setMinutes(selectedTime.getMinutes());
-
                                   mergedDate.setSeconds(0);
-
                                   mergedDate.setMilliseconds(0);
 
                                   const isoString = mergedDate.toISOString();
-
                                   endField.onChange(isoString);
 
                                   handleLiveChange();
@@ -740,10 +699,9 @@ export default function ScheduleEditor({
                           <FormControl>
                             <Input
                               {...locNameField}
-                              placeholder="https://maps.google.com/..."
+                              placeholder="e.g. The Grand Ballroom"
                               onChange={(e) => {
                                 locNameField.onChange(e);
-
                                 handleLiveChange();
                               }}
                             />
@@ -756,17 +714,16 @@ export default function ScheduleEditor({
                     <FormField
                       control={control}
                       name={`schedule.${index}.locationAddress`}
-                      render={({ field: locNameField }) => (
+                      render={({ field: locAddressField }) => (
                         <FormItem>
                           <FormLabel>Venue Address</FormLabel>
 
                           <FormControl>
                             <Textarea
-                              {...locNameField}
-                              placeholder="e.g. The Grand Ballroom"
+                              {...locAddressField}
+                              placeholder="e.g. 123 Main St, New York, NY"
                               onChange={(e) => {
-                                locNameField.onChange(e);
-
+                                locAddressField.onChange(e);
                                 handleLiveChange();
                               }}
                             />
@@ -789,7 +746,6 @@ export default function ScheduleEditor({
                               placeholder="https://maps.google.com/..."
                               onChange={(e) => {
                                 locUrlField.onChange(e);
-
                                 handleLiveChange();
                               }}
                             />
@@ -812,7 +768,6 @@ export default function ScheduleEditor({
                               placeholder="Optional information for guests..."
                               onChange={(e) => {
                                 noteField.onChange(e);
-
                                 handleLiveChange();
                               }}
                             />
@@ -829,7 +784,11 @@ export default function ScheduleEditor({
             </section>
           </div>
           {/* Sticky Actions Footer */}
-          <div className={`relative flex h-[50px] items-center  gap-3 border-t border-slate-100 bg-white px-5 py-2 ${entryMode === "direct" ? "justify-end":"justify-between"}`}>
+          <div
+            className={`relative flex h-[50px] items-center gap-3 border-t border-slate-100 bg-white px-5 py-2 ${
+              entryMode === "direct" ? "justify-end" : "justify-between"
+            }`}
+          >
             {entryMode !== "direct" && (
               <button
                 type="button"
@@ -855,6 +814,7 @@ export default function ScheduleEditor({
                     endDate: "",
                     endTime: "",
                     locationName: "",
+                    locationAddress: "",
                     locationUrl: "",
                     note: "",
                     isPrimary: fields.length === 0,
@@ -866,15 +826,15 @@ export default function ScheduleEditor({
               </button>
               <button
                 type="submit"
-                disabled={!formState.isValid || mutation.isPending}
-                className="font-regular inline-flex h-full min-h-[34px] w-auto cursor-pointer items-center justify-between gap-1 rounded-md bg-slate-800 pr-3 pl-4 text-xs text-white/90 transition-all hover:bg-slate-900"
+                disabled={isPending}
+                className="font-regular inline-flex h-full min-h-[34px] w-auto cursor-pointer items-center justify-between gap-1 rounded-md bg-slate-800 pr-3 pl-4 text-xs text-white/90 transition-all hover:bg-slate-900 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {mutation.isPending ? "Updating..." : entryMode === "direct" ? "Save" : isLastSection ? "Finish" : "Save & Next"}
+                {isPending ? "Saving..." : entryMode === "direct" ? "Save" : isLastSection ? "Finish" : "Save & Next"}
                 {entryMode === "direct" || isLastSection ? (
-  <Save strokeWidth={1.5} size={14} />
-) : (
-  <ChevronRight strokeWidth={1.5} size={14} />
-)}
+                  <Save strokeWidth={1.5} size={14} />
+                ) : (
+                  <ChevronRight strokeWidth={1.5} size={14} />
+                )}
               </button>
             </div>
           </div>

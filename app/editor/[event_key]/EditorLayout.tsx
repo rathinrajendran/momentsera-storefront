@@ -589,9 +589,9 @@ export default function EditorLayout({ eventKey, eventId, KeyInvite, typeEvent, 
             <PreviewPanel device={device} splitScreen={showMenuLayer && isMobile} eventKey={eventKey} />
           </div>
           <div
-            className={`${isFullscreen ? "fixed top-0 left-0 h-full rounded-none" : ""} mob-view flex w-full flex-col justify-center overflow-hidden p-3 md:w-[350px] md:max-w-[330px] md:min-w-[330px] md:p-0 lg:w-[380px] lg:max-w-[380px] lg:min-w-[380px]`}
+            className={`${isFullscreen ? "fixed top-0 left-0 h-full rounded-none" : ""} mob-view flex w-full flex-col justify-center overflow-hidden px-3 md:w-[350px] md:max-w-[330px] md:min-w-[330px] md:p-0 md:px-3 md:py-3 lg:w-[380px] lg:max-w-[380px] lg:min-w-[380px]`}
           >
-            <div className="rounded-2xl bg-white md:rounded-none md:bg-transparent">
+            <div className="rounded-t-2xl bg-white md:rounded-2xl md:rounded-none md:bg-transparent">
               {isMobile && showMenuLayer && !splitScreen ? (
                 <div className="flex h-[45px] items-center justify-between rounded-none border-b border-slate-100 px-4 md:hidden md:rounded-t-3xl md:border">
                   <div className="flex items-center gap-4">
@@ -651,7 +651,7 @@ export default function EditorLayout({ eventKey, eventId, KeyInvite, typeEvent, 
               )}
               <div className="flex h-full w-full p-0 md:pr-3">
                 <div
-                  className={`${isFullscreen ? "h-[calc(100dvh-50px)]" : "h-[calc(55dvh-62px)] md:h-auto"} ${
+                  className={`${isFullscreen ? "h-[calc(100dvh-50px)]" : "h-[calc(55dvh-46px)] md:h-auto"} ${
                     showMenuLayer && !splitScreen ? "block w-[60px] sm:w-[70px]" : "hidden md:block"
                   } mob-160px z-10 flex flex-col overflow-auto border-r border-slate-100 p-2 text-zinc-400 md:hidden md:h-full md:p-4 [&::-webkit-scrollbar]:h-[0px] [&::-webkit-scrollbar]:w-0 [&::-webkit-scrollbar-thumb]:rounded-md [&::-webkit-scrollbar-thumb]:bg-[#c1c1c1] [&::-webkit-scrollbar-track]:rounded-md [&::-webkit-scrollbar-track]:bg-[#78909C]`}
                 >
@@ -705,7 +705,7 @@ export default function EditorLayout({ eventKey, eventId, KeyInvite, typeEvent, 
                 </div>
 
                 <div
-                  className={`${isFullscreen ? "h-[calc(100dvh-50px)]" : "h-[calc(55dvh-62px)] md:h-auto"} ${
+                  className={`${isFullscreen ? "h-[calc(100dvh-50px)]" : "h-[calc(55dvh-46px)] md:h-auto"} ${
                     showMenuLayer ? "block" : "hidden md:block"
                   } ${menuHeight} ${
                     splitScreen ? "w-full" : "w-full"

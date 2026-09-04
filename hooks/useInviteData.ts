@@ -62,7 +62,9 @@ function transformName(name: string, transform?: string) {
 ───────────────────────────────────────────── */
 
 function resolveAnnouncementFields(announcement: any, themeKey?: string) {
-  const fields: AnnouncementField[] = themeKey && themeAnnouncementFields[themeKey] ? themeAnnouncementFields[themeKey] : [];
+  const themeFields = themeKey ? themeAnnouncementFields[themeKey] : undefined;
+
+  const fields = (themeFields ?? []).filter((field): field is AnnouncementField => field.type !== "group");
 
   const result: Record<string, any> = {};
 
@@ -88,13 +90,16 @@ export function useInviteData(data: any) {
         announcementFields: {},
 
         message: "",
+        openingLine: "",
+        invitationMessage: "",
+        monogram: "",
 
         brideName: "",
         groomName: "",
         firstName: "",
         secondName: "",
 
-        coupleOrder: "bride_first",
+        coupleOrder: "bride-first",
         nameTransform: undefined,
 
         heroImage: FALLBACK_IMAGE,
@@ -111,6 +116,9 @@ export function useInviteData(data: any) {
         wishesEnabled: false,
         wishesTitle: "Collected Wishes",
         wishesRaw: {},
+
+        schedule: [],
+        wishes: {},
       };
     }
 
@@ -120,7 +128,7 @@ export function useInviteData(data: any) {
 
     const announcement = data.announcement ?? {};
 
-    const schedule = data.schedule ?? {};
+    const schedule = data.schedule ?? [];
 
     const gallery = data.gallery ?? {};
 
@@ -128,8 +136,6 @@ export function useInviteData(data: any) {
 
     /* ─────────────────────────────────────────
        THEME KEY
-       
-       Supports different possible structures.
     ───────────────────────────────────────── */
 
     const themeKey =
@@ -140,7 +146,8 @@ export function useInviteData(data: any) {
       data.template?.slug ??
       data.template?.theme_key ??
       data.themeKey ??
-      data.templateKey;
+      data.templateKey ??
+      data.template?.invite_key;
 
     /* ─────────────────────────────────────────
        DYNAMIC ANNOUNCEMENT FIELDS
@@ -180,22 +187,38 @@ export function useInviteData(data: any) {
 
     /* ─────────────────────────────────────────
        COUPLE NAMES
-       
-       These remain convenience values.
-       They don't restrict the dynamic data.
+    ─────────────────────────────────────────
+
+       DB:
+
+       announcement.couple.nameTransform
+       announcement.couple.displayOrder
+
+       announcement.groom.name
+       announcement.bride.name
     ───────────────────────────────────────── */
 
-    const nameTransform = announcement?.nameTransform;
+    const nameTransform = announcement?.couple?.nameTransform;
 
     const brideName = transformName(announcement?.bride?.name ?? "", nameTransform);
 
     const groomName = transformName(announcement?.groom?.name ?? "", nameTransform);
 
-    const coupleOrder = announcement?.coupleOrder ?? "bride_first";
+    const coupleOrder = announcement?.couple?.displayOrder ?? "bride-first";
 
-    const firstName = coupleOrder === "groom_first" ? groomName : brideName;
+    const firstName = coupleOrder === "groom-first" ? groomName : brideName;
 
-    const secondName = coupleOrder === "groom_first" ? brideName : groomName;
+    const secondName = coupleOrder === "groom-first" ? brideName : groomName;
+
+    /* ─────────────────────────────────────────
+       ANNOUNCEMENT CONTENT
+    ───────────────────────────────────────── */
+
+    const openingLine = announcement?.openingLine ?? "";
+
+    const invitationMessage = announcement?.invitationMessage ?? "";
+
+    const monogram = announcement?.monogram ?? "";
 
     /* ─────────────────────────────────────────
        GALLERY
@@ -210,11 +233,6 @@ export function useInviteData(data: any) {
 
     /* ─────────────────────────────────────────
        RETURN
-       
-       IMPORTANT:
-       `raw` preserves EVERYTHING from API.
-       Nothing gets lost just because a theme
-       has additional fields.
     ───────────────────────────────────────── */
 
     return {
@@ -222,7 +240,7 @@ export function useInviteData(data: any) {
          COMPLETE RAW DATA
       ───────────────────────────────────── */
 
-      raw: data,
+      // raw: data,
 
       /* ─────────────────────────────────────
          COMPLETE ANNOUNCEMENT
@@ -230,49 +248,16 @@ export function useInviteData(data: any) {
 
       announcement,
 
-      /*
-       * Only fields defined by the current
-       * theme configuration.
-       *
-       * Example Luna:
-       *
-       * announcementFields.couple.monogram
-       * announcementFields.couple.familyLabel
-       * announcementFields.announcement.title
-       * announcementFields.bride.name
-       * announcementFields.groom.name
-       * announcementFields.announcement.message
-       */
-      announcementFields,
+      /* ─────────────────────────────────────
+         THEME-SPECIFIC ANNOUNCEMENT FIELDS
+      ───────────────────────────────────── */
 
       /* Current theme */
       themeKey,
 
       /* ─────────────────────────────────────
-         MESSAGE
-         
-         Supports both:
-         announcement.message
-         announcement.announcement.message
+         ANNOUNCEMENT CONTENT
       ───────────────────────────────────── */
-
-      message: announcement?.message ?? announcement?.announcement?.message ?? "",
-
-      /* ─────────────────────────────────────
-         COMMON COUPLE VALUES
-      ───────────────────────────────────── */
-
-      brideName,
-
-      groomName,
-
-      firstName,
-
-      secondName,
-
-      coupleOrder,
-
-      nameTransform,
 
       /* ─────────────────────────────────────
          HERO
@@ -302,7 +287,6 @@ export function useInviteData(data: any) {
          GALLERY
       ───────────────────────────────────── */
 
-      galleryLayout: gallery?.layout ?? "grid",
 
       galleryUrls,
 
@@ -320,9 +304,6 @@ export function useInviteData(data: any) {
 
       /* ─────────────────────────────────────
          COMPLETE SECTIONS
-         
-         Useful when themes have additional
-         sections later.
       ───────────────────────────────────── */
 
       schedule,
@@ -331,9 +312,6 @@ export function useInviteData(data: any) {
 
       /* ─────────────────────────────────────
          EVERYTHING ELSE
-         
-         Keeps future dynamic sections/data
-         accessible without changing this hook.
       ───────────────────────────────────── */
 
       ...data,

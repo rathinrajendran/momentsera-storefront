@@ -1,52 +1,50 @@
-# Momentsera editor configuration — final
+# Momentsera editor configuration
+
+## Confirmed announcement DB shape
+
+The current announcement data is:
+
+```ts
+{
+  bride: {
+    name: "Test 2",
+  },
+  couple: {
+    nameTransform: "capitalize",
+    displayOrder: "groom-first",
+  },
+  groom: {
+    name: "Test 1",
+  },
+  invitationMessage: "We are getting married and would love to celebrate this new chapter with you.",
+  openingLine: "Together with their families",
+}
+```
+
+The paths are therefore:
+
+| Editor field | DB path |
+|---|---|
+| Groom Name | `groom.name` |
+| Bride Name | `bride.name` |
+| Opening Line | `openingLine` |
+| Display Order | `couple.displayOrder` |
+| Name Style | `couple.nameTransform` |
+| Opening Message | `invitationMessage` |
+
+There is no `monogram` property in this DB shape, so the Nuvo announcement config does not render a Monogram field.
+
+## Important React Hook Form behavior
+
+`AnnouncementEditor` receives `draft.announcement` asynchronously. React Hook Form only reads `defaultValues` during initialization, so the editor uses `reset(announcement)` while the form is still clean. Once the user edits a field, context refreshes must not overwrite the user's input.
 
 ## Architecture
 
-```text
-momentsera-editor-config/
-├── editor-schema.ts
-├── field-catalog.ts
-├── media-catalog.ts
-├── theme-editor-config.ts
-├── editor-resolver.ts
-├── AnnouncementEditor.tsx
-└── README.md
-```
+- `editor-schema.ts` — editor types and builders.
+- `field-catalog.ts` — reusable semantic field definitions.
+- `media-catalog.ts` — reusable media definitions.
+- `theme-editor-config.ts` — theme-specific field/media selection.
+- `editor-resolver.ts` — resolves sections and media.
+- `AnnouncementEditor.tsx` — renders the resolved config against `draft.announcement`.
 
-`theme-editor-config.ts` is the single source of truth for fields and section-owned media. `editor-resolver.ts` collects media directly from `section.media`; there is no separate `theme-media-config.ts`.
-
-## Image description
-
-Each media rule can have both:
-
-- `description`: helper text/instructions shown to the editor.
-- `descriptionKey`, `descriptionLabel`, `descriptionPlaceholder`, `descriptionRequired`: configuration for an editable image-description field.
-
-The actual description is stored with the media item:
-
-```ts
-announcement.media.main.description
-```
-
-Replacing an image preserves the existing description.
-
-## Example
-
-```ts
-media("main", {
-  type: "image",
-  label: "Main Couple Image",
-  description: "Upload the main portrait photograph of the couple.",
-  descriptionKey: "media.main.description",
-  descriptionLabel: "Image Description",
-  descriptionPlaceholder: "Describe this photograph...",
-  required: true,
-  width: 480,
-  height: 770,
-  aspectRatio: 480 / 770,
-})
-```
-
-Media keys are open-ended, so every invitation can define its own image slots.
-
-Display Order is also schema-driven through `FIELDS.coupleDisplayOrder()` and is not hard-coded into `AnnouncementEditor`.
+Field keys are relative to the current editor page. Do not prefix announcement fields with `announcement.`.

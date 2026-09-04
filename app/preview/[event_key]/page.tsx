@@ -6,6 +6,7 @@ export default async function EventPage({ params }: { params: { event_key: strin
   const { event_key } = await params;
 
   const data = await fetchEventByKey(event_key);
+console.log("data values", data);
 
   if (!data) notFound();
 

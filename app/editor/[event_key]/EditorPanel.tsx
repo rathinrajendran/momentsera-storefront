@@ -131,28 +131,24 @@ export default function EditorPanel({
 
   /*
    * User clicked a section card directly.
+   * The first available section in each tab starts the guided flow:
+   * Invitation -> Announcement
+   * Design -> Color
+   * Settings -> Privacy (or the first currently available section)
+   *
+   * This stays dynamic, so if sections are hidden/disabled the first
+   * available section automatically becomes the guided entry point.
    */
- const handleDirectSectionSelect = (section: EditorSection) => {
-   const firstSection = currentSections[0]?.id;
-
-   setEntryMode(section === firstSection ? "next" : "direct");
-   onSectionChange(section);
- };
+  const handleDirectSectionSelect = (section: EditorSection) => {
+    const firstSection = currentSections[0]?.id;
+    setEntryMode(section === firstSection ? "next" : "direct");
+    onSectionChange(section);
+  };
 
   const onCancelSection = (currentSection: EditorSection) => {
     onHandleChangeBack(currentSection);
   };
-const handleStartGuidedFlow = () => {
-  const firstSection = currentSections[0]?.id;
 
-  if (!firstSection) {
-    onSectionChange("overview");
-    return;
-  }
-
-  setEntryMode("next");
-  onSectionChange(firstSection);
-};
   const currentIsLastSection = activeSection !== "overview" && isLastSection(activeSection);
 
   return (
@@ -162,7 +158,6 @@ const handleStartGuidedFlow = () => {
           activeTab={activeTab}
           currentSections={currentSections}
           onSelect={handleDirectSectionSelect}
-          onStartGuided={handleStartGuidedFlow}
           scrollTop={overviewScrollTop}
           onScrollChange={onOverviewScrollChange}
           eventKey={eventKey}

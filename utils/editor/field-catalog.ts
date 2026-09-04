@@ -1,12 +1,16 @@
 import { field, type EditorField } from "./editor-schema";
 
 /**
- * Shared semantic field definitions.
+ * Shared semantic fields. Keys are relative to the current editor page.
  *
- * IMPORTANT:
- * These are defaults only. A theme can override label, placeholder,
- * required state, default value, or even use a completely different
- * field id/path when its design/content is genuinely different.
+ * Current announcement DB shape:
+ * {
+ *   bride: { name },
+ *   groom: { name },
+ *   couple: { nameTransform, displayOrder },
+ *   openingLine,
+ *   invitationMessage
+ * }
  */
 export const FIELDS = {
   groomName: () =>
@@ -35,45 +39,53 @@ export const FIELDS = {
       placeholder: "Enter bride details",
     }),
 
+  openingLine: () =>
+    field("openingLine", "openingLine", "text", {
+      label: "Opening Line",
+      placeholder: "Together with their families",
+    }),
+
   familyLabel: () =>
-    field("familyLabel", "couple.familyLabel", "text", {
+    field("familyLabel", "openingLine", "text", {
       label: "Family Invitation Label",
       placeholder: "Together with their families",
     }),
 
   monogram: () =>
-    field("monogram", "couple.monogram", "text", {
+    field("monogram", "monogram", "text", {
       label: "Couple Monogram",
-      placeholder: "A | E",
+      placeholder: "A & E",
     }),
 
   coupleDisplayOrder: () =>
     field("coupleDisplayOrder", "couple.displayOrder", "radio", {
       label: "Display Order",
-      defaultValue: "bride-first",
       options: [
-        {
-          label: "Bride & Groom",
-          value: "bride-first",
-        },
-        {
-          label: "Groom & Bride",
-          value: "groom-first",
-        },
+        { label: "Bride & Groom", value: "bride-first" },
+        { label: "Groom & Bride", value: "groom-first" },
+      ],
+    }),
+
+  nameTransform: () =>
+    field("nameTransform", "couple.nameTransform", "radio", {
+      label: "Name Style",
+      options: [
+        { label: "Capitalize", value: "capitalize" },
+        { label: "Uppercase", value: "uppercase" },
+        { label: "Lowercase", value: "lowercase" },
       ],
     }),
 
   invitationTitle: () =>
-    field("invitationTitle", "announcement.title", "text", {
+    field("invitationTitle", "title", "text", {
       label: "Invitation Title",
       placeholder: "We're getting married",
     }),
 
   invitationMessage: () =>
-    field("invitationMessage", "announcement.message", "textarea", {
-      label: "Invitation Message",
-      placeholder:
-        "We are getting married and would love to celebrate this new chapter with you.",
+    field("invitationMessage", "invitationMessage", "textarea", {
+      label: "Opening Message",
+      placeholder: "We are getting married and would love to celebrate this new chapter with you.",
     }),
 
   eventTitle: () =>
@@ -89,16 +101,13 @@ export const FIELDS = {
 } satisfies Record<string, () => EditorField>;
 
 /**
- * Clone + override a shared field for a particular invitation.
- * This is the key to supporting different labels/placeholders without
- * duplicating the whole field definition.
+ * Clone a semantic field and override UI or data-path properties for a
+ * specific theme. The default semantic id remains stable, but key/id/type
+ * may also be overridden when a theme genuinely uses a different schema.
  */
 export function customizeField(
   create: () => EditorField,
-  overrides: Partial<Omit<EditorField, "id" | "key" | "type">> = {},
+  overrides: Partial<EditorField> = {},
 ): EditorField {
-  return {
-    ...create(),
-    ...overrides,
-  };
+  return { ...create(), ...overrides };
 }

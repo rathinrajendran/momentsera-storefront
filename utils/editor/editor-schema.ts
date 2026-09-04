@@ -1,7 +1,24 @@
 export type EditorPage =
-  "announcement" | "wedding-details" | "story" | "functions" | "gallery" | "dress-code" | "music" | "wishes" | "rsvp";
+  | "announcement"
+  | "wedding-details"
+  | "story"
+  | "functions"
+  | "gallery"
+  | "dress-code"
+  | "music"
+  | "wishes"
+  | "rsvp";
 
-export type EditorFieldType = "text" | "textarea" | "radio" | "date" | "time" | "image" | "image-list" | "audio" | "color-list";
+export type EditorFieldType =
+  | "text"
+  | "textarea"
+  | "radio"
+  | "date"
+  | "time"
+  | "image"
+  | "image-list"
+  | "audio"
+  | "color-list";
 
 export type EditorOption = {
   label: string;
@@ -12,7 +29,16 @@ export type EditorField = {
   /** Stable semantic id. Never use the UI label as an id. */
   id: string;
 
-  /** Path into the announcement/event data object. */
+  /**
+   * Dot-path relative to the current editor page root.
+   *
+   * Announcement examples:
+   *   groom.name
+   *   bride.name
+   *   couple.displayOrder
+   *   openingLine
+   *   invitationMessage
+   */
   key: string;
 
   type: EditorFieldType;
@@ -38,29 +64,18 @@ export type EditorRepeater = {
   fields: EditorField[];
 };
 
-/**
- * Media keys are intentionally open-ended.
- * Different invitations can use different image keys.
- */
 export type EditorMediaKey = string;
 export type AnnouncementImageKey = EditorMediaKey;
 
 export type EditorMediaRule = {
   key: EditorMediaKey;
   type: "image";
-
-  /** Label displayed above the upload control. */
   label: string;
-
-  /** Helper/instruction shown to the editor. */
   description?: string;
-
-  /** Enables an editable description field for the uploaded image. */
   descriptionKey?: string;
   descriptionLabel?: string;
   descriptionPlaceholder?: string;
   descriptionRequired?: boolean;
-
   required?: boolean;
   width: number;
   height: number;
@@ -72,50 +87,28 @@ export type EditorSection = {
   label: string;
   type: "section";
   editorPage: EditorPage;
-
   fields: (EditorField | EditorGroup | EditorRepeater)[];
-
-  /**
-   * Optional media belonging to this section.
-   * Example: Couple -> couple image, Hero -> hero image.
-   */
   media?: EditorMediaRule[];
 };
 
 export type ThemeEditorConfig = Partial<Record<EditorPage, EditorSection[]>>;
-
 export type ThemeEditorRegistry = Record<string, ThemeEditorConfig>;
 
-
-/**
- * Creates a normal editor field.
- *
- * `label` is intentionally required. Every rendered editor field
- * must have a label, so the options argument cannot default to `{}`.
- */
-export function field(id: string, key: string, type: EditorFieldType, options: Omit<EditorField, "id" | "key" | "type">): EditorField {
-  return {
-    id,
-    key,
-    type,
-    ...options,
-  };
+export function field(
+  id: string,
+  key: string,
+  type: EditorFieldType,
+  options: Omit<EditorField, "id" | "key" | "type">,
+): EditorField {
+  return { id, key, type, ...options };
 }
 
-/**
- * Creates an editor section.
- *
- * `key` -> EditorSection.key
- * `page` -> EditorSection.editorPage
- */
 export function section(
   key: string,
   label: string,
   page: EditorPage,
   fields: (EditorField | EditorGroup | EditorRepeater)[],
-  options: {
-    media?: EditorMediaRule[];
-  } = {},
+  options: { media?: EditorMediaRule[] } = {},
 ): EditorSection {
   return {
     key,
@@ -128,30 +121,21 @@ export function section(
 }
 
 export function group(key: string, label: string, fields: EditorField[]): EditorGroup {
-  return {
-    key,
-    label,
-    type: "group",
-    fields,
-  };
+  return { key, label, type: "group", fields };
 }
 
-export function repeater(key: string, label: string, fields: EditorField[], itemLabel?: string): EditorRepeater {
-  return {
-    key,
-    label,
-    type: "repeater",
-    itemLabel,
-    fields,
-  };
+export function repeater(
+  key: string,
+  label: string,
+  fields: EditorField[],
+  itemLabel?: string,
+): EditorRepeater {
+  return { key, label, type: "repeater", itemLabel, fields };
 }
 
-/**
- * Convenience helper for image/media definitions.
- */
-export function media(key: EditorMediaKey, options: Omit<EditorMediaRule, "key">): EditorMediaRule {
-  return {
-    key,
-    ...options,
-  };
+export function media(
+  key: EditorMediaKey,
+  options: Omit<EditorMediaRule, "key">,
+): EditorMediaRule {
+  return { key, ...options };
 }

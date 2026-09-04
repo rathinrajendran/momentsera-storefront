@@ -196,7 +196,7 @@ export default function DressCodeEditor({
                           Select up to 5 palette suggestions for guests to reference.
                         </FormDescription>
                       </div>
-                      <div className="flex h-[40px] items-end gap-1">
+                      <div className="flex min-h-[40px] items-end gap-1 flex-wrap">
                         {colors.map((color, colorIdx) => (
                           <FormField
                             key={colorIdx}

@@ -25,7 +25,6 @@ type Props = {
   activeTab: string;
   currentSections: readonly SectionItem[];
   onSelect: (section: EditorSection) => void;
-  onStartGuided: () => void;
   scrollTop: number;
   onScrollChange: (value: number) => void;
   eventKey: string;
@@ -35,7 +34,6 @@ export default function EditorOverview({
   activeTab,
   currentSections = [],
   onSelect,
-  onStartGuided,
   scrollTop,
   onScrollChange,
   eventKey,
@@ -56,7 +54,6 @@ export default function EditorOverview({
     return Math.round(values.reduce((sum, value) => sum + value, 0) / values.length);
   }, [completion, currentSections]);
 
-  console.log("currentSections", currentSections);
 
   // ⚡ OPTIMIZED INTERACTION HANDLER: Capture current position right before switching views
   const handleCardSelect = (id: EditorSection) => {

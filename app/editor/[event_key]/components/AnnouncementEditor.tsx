@@ -1,10 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Controller, useForm } from "react-hook-form";
-import { z } from "zod";
+import { Controller, useForm, type FieldValues, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import ReactCrop, { Crop, PixelCrop, centerCrop, makeAspectCrop } from "react-image-crop";
+import ReactCrop, { centerCrop, makeAspectCrop, type Crop, type PixelCrop } from "react-image-crop";
 import "react-image-crop/dist/ReactCrop.css";
 import { toast } from "sonner";
 import { Trash2, X, Upload, Camera, Check, ChevronRight, Save } from "lucide-react";
@@ -16,6 +15,7 @@ import { RadioGroup, RadioGroupItem } from "../../../../components/ui/radio-grou
 import { resolveMediaUrl } from "../../../../utils/media";
 import { getCroppedImg } from "../../../../utils/imageUtils";
 import { getThemeEditorSections, getThemeEditorMedia } from "../../../../utils/editor/editor-resolver";
+import { createDynamicEditorSchema, zodErrorsToValidationIssues } from "../../validation";
 import type { AnnouncementImageKey, EditorSection } from "../../../../utils/editor/editor-schema";
 import { cn } from "../../../../utils/utils";
 import { LabelForm } from "../../../../components/ui/LabelForm";
@@ -23,33 +23,31 @@ import EditorHeader from "./EditorHeader";
 import { getAccessToken } from "../../../../lib/api/apiClient";
 import { Textarea } from "../../../../components/ui/textarea";
 import type { EditorEntryMode } from "../EditorPanel";
+import type { ZodType } from "zod";
 
-/* ---------------- HELPERS FOR NESTED OBJECT ACCESS ---------------- */
+/* ---------------- HELPERS ---------------- */
 
-const getNestedValue = (obj: Record<string, any>, path: string): string => {
-  const value = path.split(".").reduce<any>((acc, part) => acc?.[part], obj);
-
-  if (value == null) return "";
-  return typeof value === "string" ? value : String(value);
-};
-
-const setNestedValue = (obj: Record<string, any>, path: string, value: any): Record<string, any> => {
-  const keys = path.split(".");
-  const lastKey = keys.pop()!;
-  const deepCopy = JSON.parse(JSON.stringify(obj || {}));
-
-  let current = deepCopy;
-  for (const key of keys) {
-    if (!current[key] || typeof current[key] !== "object") {
-      current[key] = {};
-    }
-    current = current[key];
+type JsonRecord = Record<string, unknown>;
+const isRecord = (value: unknown): value is JsonRecord => typeof value === "object" && value !== null && !Array.isArray(value);
+const setNestedValue = (obj: unknown, path: string, value: unknown): JsonRecord => {
+  const keys = path.split(".").filter(Boolean);
+  if (keys.length === 0) {
+    return isRecord(obj) ? { ...obj } : {};
   }
-  current[lastKey] = value;
-  return deepCopy;
+  const source = isRecord(obj) ? obj : {};
+  const result: JsonRecord = { ...source };
+  let current = result;
+  let sourceNode: JsonRecord = source;
+  keys.slice(0, -1).forEach((key) => {
+    const sourceChild = isRecord(sourceNode[key]) ? sourceNode[key] : {};
+    const nextNode: JsonRecord = { ...sourceChild };
+    current[key] = nextNode;
+    current = nextNode;
+    sourceNode = sourceChild;
+  });
+  current[keys[keys.length - 1]] = value;
+  return result;
 };
-
-/* ---------------- TYPES ---------------- */
 
 type AnnouncementMediaItem = {
   file_url?: string;
@@ -59,19 +57,28 @@ type AnnouncementMediaItem = {
   description?: string;
   _deleted?: boolean;
 };
-
 type AnnouncementMedia = Partial<Record<AnnouncementImageKey, AnnouncementMediaItem>>;
-
-type Announcement = {
-  bride?: { name?: string; parents?: string };
-  groom?: { name?: string; parents?: string };
-  familyName?: string;
-  coupleOrder?: "bride_first" | "groom_first";
-  nameTransform?: "none" | "capitalize" | "uppercase";
-  message?: string;
+type Announcement = FieldValues & {
+  bride?: { name?: string; details?: string };
+  groom?: { name?: string; details?: string };
+  couple?: {
+    displayOrder?: "bride-first" | "groom-first";
+    nameTransform?: "none" | "capitalize" | "uppercase";
+    [key: string]: unknown;
+  };
+  openingLine?: string;
+  invitationMessage?: string;
+  title?: string;
   media?: AnnouncementMedia;
-  [key: string]: any;
+  [key: string]: unknown;
 };
+interface AnnouncementEditorProps {
+  onCancel: () => void;
+  onNext: () => void;
+  eventKey: string;
+  isLastSection?: boolean;
+  entryMode?: EditorEntryMode;
+}
 
 export default function AnnouncementEditor({
   onCancel,
@@ -79,20 +86,12 @@ export default function AnnouncementEditor({
   eventKey,
   isLastSection = false,
   entryMode = "direct",
-}: {
-  onCancel: () => void;
-  onNext: () => void;
-  eventKey: string;
-  isLastSection?: boolean;
-  entryMode?: EditorEntryMode;
-}) {
-  // Hooks
+}: AnnouncementEditorProps) {
   const { draft, updateSection, refreshEvent, setSaveStatus, setIssueCount, setValidationIssues, resetDraft } = usePreviewDraft();
   const eventId = draft?.invite?.id;
 
-  // React hooks must be called unconditionally. Use 0 as a safe placeholder
-  // until the event is loaded; handleSubmit prevents any real save with 0.
   const mutation = useSaveEventSection(eventKey, eventId ?? 0);
+  const { isPending, mutate } = mutation;
 
   // Derived Values
   const themeKey = draft?.invite?.invite_key ?? "aura";
@@ -101,9 +100,6 @@ export default function AnnouncementEditor({
 
   // Dynamic Rule Resolution
   const mediaRules = useMemo(() => getThemeEditorMedia(themeKey, "announcement"), [themeKey]);
-
-  // Only resolve fields belonging to this editor page.
-  // For example, Nuvo/Announcement returns Couple + Hero only.
   const fieldRules = useMemo<EditorSection[]>(() => getThemeEditorSections(themeKey, "announcement"), [themeKey]);
 
   // Image Cropping States
@@ -119,16 +115,24 @@ export default function AnnouncementEditor({
   const [completedCrop, setCompletedCrop] = useState<PixelCrop | null>(null);
   const imgRef = useRef<HTMLImageElement | null>(null);
 
+  useEffect(() => {
+    return () => {
+      if (activeImage) URL.revokeObjectURL(activeImage);
+    };
+  }, [activeImage]);
+
   const activeRule = useMemo(() => {
     if (!activeKey) return null;
     return mediaRules.find((r) => r.key === activeKey) ?? null;
   }, [activeKey, mediaRules]);
 
   // Handlers
-  function handleDynamicFieldChange(keyPath: string, value: string) {
-    const updatedAnnouncement = setNestedValue(announcement, keyPath, value);
-    updateSection("announcement", updatedAnnouncement);
-  }
+  const handleDynamicFieldChange = useCallback(
+    (keyPath: string, value: string) => {
+      updateSection("announcement", setNestedValue(announcement, keyPath, value));
+    },
+    [announcement, updateSection],
+  );
 
   const onPickFile = useCallback((key: AnnouncementImageKey, file: File) => {
     if (!file.type.startsWith("image/")) {
@@ -141,7 +145,7 @@ export default function AnnouncementEditor({
     setActiveImage(url);
   }, []);
 
-  async function handleUploadCropped() {
+  const handleUploadCropped = useCallback(async () => {
     if (!activeKey || !activeImage || !activeRule || !imgRef.current) {
       toast.error("Please select an image first");
       return;
@@ -192,7 +196,7 @@ export default function AnnouncementEditor({
           const body = await res.json();
           message = body?.message || body?.error || message;
         } catch {
-          // Keep the default message when the API does not return JSON.
+          // Fallback if endpoint does not return JSON
         }
 
         URL.revokeObjectURL(tempUrl);
@@ -225,6 +229,7 @@ export default function AnnouncementEditor({
       });
 
       toast.success(`${activeRule.label} updated`);
+      URL.revokeObjectURL(activeImage);
       setActiveKey(null);
       setActiveImage(null);
       setCompletedCrop(null);
@@ -232,229 +237,147 @@ export default function AnnouncementEditor({
       console.error("Announcement image upload failed:", error);
       toast.error(error instanceof Error ? error.message : "Failed to upload image. Please try again.");
     }
-  }
+  }, [activeImage, activeKey, activeRule, announcement, announcementMedia, completedCrop, crop, updateSection]);
 
-  function removeAnnouncementImage(key: AnnouncementImageKey) {
-    const nextMedia = { ...announcementMedia };
-    if (!nextMedia[key]) return;
+  const removeAnnouncementImage = useCallback(
+    (key: AnnouncementImageKey) => {
+      const nextMedia = { ...announcementMedia };
+      if (!nextMedia[key]) return;
 
-    nextMedia[key] = {
-      ...nextMedia[key],
-      _deleted: true,
-      file_url: undefined,
-      temp_url: undefined,
-    };
+      nextMedia[key] = {
+        ...nextMedia[key],
+        _deleted: true,
+        file_url: undefined,
+        temp_url: undefined,
+      };
 
-    updateSection("announcement", {
-      ...announcement,
-      media: nextMedia,
-    });
-  }
-  /* ---------------- ZOD VALIDATION ---------------- */
+      updateSection("announcement", {
+        ...announcement,
+        media: nextMedia,
+      });
+    },
+    [announcement, announcementMedia, updateSection],
+  );
 
-  /**
-   * Dynamic schema generated from the active theme's editor definition.
-   *
-   * Required validation is intentionally disabled. Empty values are valid;
-   * Zod only validates values that the user has actually entered.
-   */
-  const announcementSchema = useMemo(() => {
-    type SchemaNode = {
-      validator?: z.ZodTypeAny;
-      children: Record<string, SchemaNode>;
-    };
+  /* ---------------- VALIDATION ---------------- */
 
-    const root: SchemaNode = { children: {} };
+  const announcementSchema = useMemo(() => createDynamicEditorSchema(fieldRules) as ZodType<Announcement>, [fieldRules]);
 
-    const setSchemaAtPath = (path: string, validator: z.ZodTypeAny) => {
-      const keys = path.split(".").filter(Boolean);
-      if (!keys.length) return;
-
-      let node = root;
-
-      for (const [index, key] of keys.entries()) {
-        node.children[key] ??= { children: {} };
-        node = node.children[key];
-
-        if (index === keys.length - 1) {
-          node.validator = validator;
-        }
-      }
-    };
-
-    const optionalString = (validator: z.ZodTypeAny = z.string()) =>
-      z.preprocess((value) => (value === null || value === undefined ? "" : String(value)), validator.optional());
-
-    const getFieldSchema = (field: any): z.ZodTypeAny => {
-      switch (field.type) {
-        case "url":
-          return optionalString(z.string().url(`${field.label} must be a valid URL`).or(z.literal("")));
-
-        case "email":
-          return optionalString(z.string().email(`${field.label} must be a valid email address`).or(z.literal("")));
-
-        case "number":
-          return optionalString(
-            z.string().refine((value) => value === "" || Number.isFinite(Number(value)), `${field.label} must be a valid number`),
-          );
-
-        case "date":
-          return optionalString(
-            z.string().refine((value) => value === "" || !Number.isNaN(new Date(value).getTime()), `${field.label} must be a valid date`),
-          );
-
-        case "radio": {
-          const validValues = (field.options ?? []).map((option: any) => String(option.value));
-
-          if (!validValues.length) return optionalString();
-
-          return optionalString(
-            z.string().refine((value) => value === "" || validValues.includes(value), `Please select a valid ${field.label.toLowerCase()}`),
-          );
-        }
-
-        default:
-          return optionalString();
-      }
-    };
-
-    for (const section of fieldRules) {
-      for (const field of section.fields ?? []) {
-        if (field.type === "group" || field.type === "repeater") continue;
-        setSchemaAtPath(field.key, getFieldSchema(field));
-      }
-    }
-
-    const buildSchema = (node: SchemaNode): z.ZodTypeAny => {
-      const shape: Record<string, z.ZodTypeAny> = {};
-
-      for (const [key, child] of Object.entries(node.children)) {
-        shape[key] = Object.keys(child.children).length ? buildSchema(child) : (child.validator ?? z.any().optional());
-      }
-
-      return z.object(shape).passthrough();
-    };
-
-    return buildSchema(root);
-  }, [fieldRules]);
-
-  const { control, handleSubmit: submitWithZod } = useForm<Announcement>({
-    resolver: zodResolver(announcementSchema),
-    defaultValues: announcement,
+  const {
+    control,
+    handleSubmit: submitWithZod,
+    reset,
+    formState: { isDirty },
+  } = useForm<Announcement>({
+    resolver: zodResolver(announcementSchema as any) as Resolver<Announcement>,
+    defaultValues: {},
     mode: "onSubmit",
   });
 
-  const getValidationIssues = useCallback((errors: Record<string, any>) => {
-    const issues: { key: string; label: string }[] = [];
-
-    const visit = (value: any, path = "") => {
-      if (!value || typeof value !== "object") return;
-
-      if (value.message && path) {
-        issues.push({
-          key: path,
-          label: String(value.message),
-        });
+  /**
+   * `draft.announcement` is loaded asynchronously.
+   *
+   * React Hook Form only uses `defaultValues` during the initial mount,
+   * so passing `announcement` directly there leaves the controllers empty
+   * when the draft arrives later.
+   *
+   * Reset only while the form is clean. Once the user starts editing,
+   * updates coming from PreviewDraftContext must not wipe their changes.
+   */
+  useEffect(() => {
+    if (!isDirty) {
+      reset(announcement);
+    }
+  }, [announcement, isDirty, reset]);
+  const handleValidatedSubmit = useCallback(
+    (values: Announcement) => {
+      if (isPending) return;
+      if (!eventId) {
+        setSaveStatus("error");
+        toast.error("Event ID is missing. Please reload the invitation.");
         return;
       }
-
-      for (const [key, child] of Object.entries(value)) {
-        if (key === "ref" || key === "types") continue;
-        visit(child, path ? `${path}.${key}` : key);
-      }
-    };
-
-    visit(errors);
-    return issues;
-  }, []);
-
-  const handleValidatedSubmit = (values: Announcement) => {
-    if (mutation.isPending) return;
-
-    if (!eventId) {
-      setSaveStatus("error");
-      toast.error("Event ID is missing. Please reload the invitation.");
-      return;
-    }
-
-    setIssueCount(0);
-    setValidationIssues([]);
-    setSaveStatus("saving");
-
-    const finalMedia: Record<string, any> = {};
-
-    for (const rule of mediaRules) {
-      const item = announcementMedia?.[rule.key];
-
-      if (item?._deleted) {
-        finalMedia[rule.key] = null;
-        continue;
-      }
-
-      if (item?.file_url) {
-        finalMedia[rule.key] = {
-          file_url: item.file_url,
-          media_type: "image",
-          ...(item.description?.trim()
-            ? {
-                description: item.description.trim(),
-              }
-            : {}),
-        };
-      }
-    }
-
-    mutation.mutate(
-      {
-        path: "announcement",
-        stage: "announcement",
-        data: {
-          ...announcement,
-          ...values,
-          media: finalMedia,
+      setIssueCount(0);
+      setValidationIssues([]);
+      setSaveStatus("saving");
+      const finalMedia: Partial<Record<AnnouncementImageKey, AnnouncementMediaItem | null>> = {};
+      mediaRules.forEach((rule) => {
+        const item = announcementMedia[rule.key];
+        if (item?._deleted) {
+          finalMedia[rule.key] = null;
+          return;
+        }
+        if (item?.file_url) {
+          finalMedia[rule.key] = {
+            file_url: item.file_url,
+            media_type: "image",
+            ...(item.description?.trim() ? { description: item.description.trim() } : {}),
+          };
+        }
+      });
+      mutate(
+        {
+          path: "announcement",
+          stage: "announcement",
+          data: {
+            ...announcement,
+            ...values,
+            media: finalMedia,
+          },
         },
-      },
-      {
-        onSuccess: async () => {
-          try {
-            await refreshEvent(eventKey);
-
-            setIssueCount(0);
-            setValidationIssues([]);
-            setSaveStatus("saved");
-
-            onNext();
-          } catch (error) {
-            console.error("Failed to refresh announcement:", error);
+        {
+          onSuccess: async () => {
+            try {
+              await refreshEvent(eventKey);
+              setIssueCount(0);
+              setValidationIssues([]);
+              setSaveStatus("saved");
+              onNext();
+            } catch (error) {
+              console.error("Failed to refresh announcement:", error);
+              setSaveStatus("error");
+              toast.error("Saved successfully, but failed to refresh the editor.");
+            }
+          },
+          onError: (error: unknown) => {
+            console.error("Announcement save failed:", error);
             setSaveStatus("error");
-            toast.error("Saved successfully, but failed to refresh the editor.");
-          }
+            const message =
+              error instanceof Error
+                ? error.message
+                : isRecord(error) && typeof error.message === "string"
+                  ? error.message
+                  : "Failed to save announcement. Please try again.";
+            toast.error(message);
+          },
         },
+      );
+    },
+    [
+      announcement,
+      announcementMedia,
+      eventId,
+      eventKey,
+      mediaRules,
+      isPending,
+      mutate,
+      onNext,
+      refreshEvent,
+      setIssueCount,
+      setSaveStatus,
+      setValidationIssues,
+    ],
+  );
 
-        onError: (error: any) => {
-          console.error("Announcement save failed:", error);
-          setSaveStatus("error");
-
-          const message =
-            error?.message ||
-            error?.error ||
-            error?.response?.data?.message ||
-            error?.response?.data?.error ||
-            "Failed to save announcement. Please try again.";
-
-          toast.error(message);
-        },
-      },
-    );
-  };
-
-  const handleSubmitInvalid = (errors: Record<string, any>) => {
-    const issues = getValidationIssues(errors);
-
-    setIssueCount(issues.length);
-    setValidationIssues(issues);
-    setSaveStatus("validation");
-  };
+  const handleSubmitInvalid = useCallback(
+    (errors: unknown) => {
+      const issues = zodErrorsToValidationIssues(errors);
+      setIssueCount(issues.length);
+      setValidationIssues(issues);
+      setSaveStatus("validation");
+    },
+    [setIssueCount, setSaveStatus, setValidationIssues],
+  );
 
   const handleSubmit = submitWithZod(handleValidatedSubmit, handleSubmitInvalid);
 
@@ -463,22 +386,24 @@ export default function AnnouncementEditor({
     onCancel();
   };
 
+  console.log("fieldRules", fieldRules, draft.announcement);
+
   return (
     <div className="animate-in fade-in flex h-full flex-col rounded-xl bg-white duration-500 md:rounded-none">
       <EditorHeader title="Announcement" handleBack={onHandleBack} />
       <form onSubmit={handleSubmit}>
-        <div className="overflow-auto p-5 md:h-[calc(100dvh-125px)] md:min-h-[calc(100dvh-125px)] md:rounded-none [&::-webkit-scrollbar]:h-0 [&::-webkit-scrollbar]:w-[2px] [&::-webkit-scrollbar-thumb]:rounded-[10px] [&::-webkit-scrollbar-thumb]:bg-slate-300 [&::-webkit-scrollbar-track]:rounded-[10px] [&::-webkit-scrollbar-track]:bg-slate-100">
+        <div className="h-[calc(calc(55dvh-96px))] overflow-auto p-5 md:h-[calc(100dvh-125px)] md:min-h-[calc(100dvh-125px)] md:rounded-none [&::-webkit-scrollbar]:h-0 [&::-webkit-scrollbar]:w-[2px] [&::-webkit-scrollbar-thumb]:rounded-[10px] [&::-webkit-scrollbar-thumb]:bg-slate-300 [&::-webkit-scrollbar-track]:rounded-[10px] [&::-webkit-scrollbar-track]:bg-slate-100">
           <section>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-1">
+            <div className="grid grid-cols-1 gap-4">
               {fieldRules.map((section) => (
-                <div key={section.key} className="grid grid-cols-1 gap-4 sm:grid-cols-1">
+                <div key={section.key} className="grid grid-cols-1 gap-4">
                   {section.fields.map((field) => {
                     if (field.type === "group" || field.type === "repeater") return null;
 
                     return (
                       <Controller
                         key={field.key}
-                        name={field.key as any}
+                        name={field.key as keyof Announcement & string}
                         control={control}
                         render={({ field: formField, fieldState }) => {
                           const value = String(formField.value ?? "");
@@ -507,15 +432,15 @@ export default function AnnouncementEditor({
                                   }}
                                   className="flex h-[42px] gap-4"
                                 >
-                                  {field.options.map((option: any) => (
+                                  {field.options.map((option) => (
                                     <div key={option.value} className="flex items-center gap-2">
                                       <RadioGroupItem
                                         className="cursor-pointer"
                                         value={String(option.value)}
-                                        id={`${section.key}-${field.key}-${option.value}`}
+                                        id={`${section.key}-${field.key}-${String(option.value)}`}
                                       />
                                       <label
-                                        htmlFor={`${section.key}-${field.key}-${option.value}`}
+                                        htmlFor={`${section.key}-${field.key}-${String(option.value)}`}
                                         className="cursor-pointer text-xs font-medium"
                                       >
                                         {option.label}
@@ -525,7 +450,9 @@ export default function AnnouncementEditor({
                                 </RadioGroup>
                               ) : (
                                 <Input
-                                  type={field.type === "number" ? "number" : field.type === "date" ? "date" : "text"}
+                                  type={
+                                    (field.type as string) === "number" ? "number" : (field.type as string) === "date" ? "date" : "text"
+                                  }
                                   value={value}
                                   placeholder={field.placeholder ?? `e.g. ${field.label}`}
                                   onChange={(event) => {
@@ -573,7 +500,7 @@ export default function AnnouncementEditor({
                           <img
                             ref={imgRef}
                             src={activeImage}
-                            alt="Crop Target"
+                            alt={`Crop ${activeRule.label}`}
                             className="rounded-md"
                             style={{
                               width: "auto",
@@ -638,11 +565,10 @@ export default function AnnouncementEditor({
                     const previewUrl = item?._deleted ? null : item?.temp_url || (item?.file_url ? resolveMediaUrl(item.file_url) : null);
 
                     return (
-                      <div key={rule.key} className="grid grid-cols-1 gap-4 sm:grid-cols-1">
-                        <div className="flex flex-col gap-1">
-                          <div>
+                      <div key={rule.key} className="grid grid-cols-1 gap-4">
+                        <div className="group flex flex-col gap-1">
+                          <div className="flex items-center justify-between">
                             <LabelForm>{rule.label}</LabelForm>
-                            {rule.description && <p className="text-[10px] leading-4 text-slate-400">{rule.description}</p>}
                             {previewUrl && (
                               <button
                                 type="button"
@@ -653,12 +579,13 @@ export default function AnnouncementEditor({
                               </button>
                             )}
                           </div>
+                          {rule.description && <p className="text-[10px] leading-4 text-slate-400">{rule.description}</p>}
 
                           {previewUrl ? (
-                            <div className="relative overflow-hidden rounded-xl border border-slate-100 shadow-sm transition-all">
+                            <div className="relative overflow-hidden rounded-xl border border-slate-100 transition-all">
                               <img
                                 src={previewUrl}
-                                alt=""
+                                alt={rule.label}
                                 className="w-full object-cover transition-transform duration-700 group-hover:scale-[1.01]"
                                 style={{ aspectRatio: rule.aspectRatio }}
                               />
@@ -715,7 +642,6 @@ export default function AnnouncementEditor({
                               value={item?.description ?? ""}
                               placeholder={rule.descriptionPlaceholder ?? "Describe this photograph..."}
                               rows={3}
-
                               onChange={(e) => {
                                 const value = e.target.value;
                                 updateSection("announcement", {
@@ -743,10 +669,10 @@ export default function AnnouncementEditor({
         <div className="relative flex h-[50px] items-center justify-end gap-3 border-t border-slate-100 bg-white px-5 py-2">
           <button
             type="submit"
-            disabled={mutation.isPending}
-            className="font-regular inline-flex h-full min-h-[34px] w-auto cursor-pointer items-center justify-between gap-1 rounded-md bg-slate-800 pr-3 pl-4 text-xs text-white/90 transition-all hover:bg-slate-900"
+            disabled={isPending}
+            className="font-regular inline-flex h-full min-h-[34px] w-auto cursor-pointer items-center justify-between gap-1 rounded-md bg-slate-800 pr-3 pl-4 text-xs text-white/90 transition-all hover:bg-slate-900 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {mutation.isPending ? "Saving..." : entryMode === "direct" ? "Save" : isLastSection ? "Finish" : "Save & Next"}
+            {isPending ? "Saving..." : entryMode === "direct" ? "Save" : isLastSection ? "Finish" : "Save & Next"}
             {entryMode === "direct" || isLastSection ? <Save strokeWidth={1.5} size={14} /> : <ChevronRight strokeWidth={1.5} size={14} />}
           </button>
         </div>
