@@ -1,54 +1,87 @@
 "use client";
 
 import {
-  /* ─────────────────────────────────────────
-     Body / UI
-  ───────────────────────────────────────── */
   Inter,
   Poppins,
   DM_Sans,
   Josefin_Sans,
   Nunito,
   Work_Sans,
-
-  /* ─────────────────────────────────────────
-     Serif / Royal / Luxury
-  ───────────────────────────────────────── */
+  Plus_Jakarta_Sans,
+  Montserrat,
+  Manrope,
+  Outfit,
+  Urbanist,
+  Raleway,
+  Lato,
+  Open_Sans,
+  Rubik,
+  Mulish,
+  Quicksand,
+  Jost,
+  Sora,
+  League_Spartan,
+  Archivo,
+  Space_Grotesk,
+  Albert_Sans,
+  Source_Sans_3,
+  Noto_Sans,
   Playfair_Display,
   Cormorant_Garamond,
+  Cormorant,
   Lora,
   EB_Garamond,
   Cinzel,
-  Tenor_Sans,
-  Source_Serif_4,
-
-  /* NEW PREMIUM SERIF */
   Bodoni_Moda,
   Prata,
   Marcellus,
   Forum,
   Vidaloka,
   Libre_Baskerville,
-  Cormorant_Unicase,
   Gloock,
   Bellefair,
-
-  /* ─────────────────────────────────────────
-     Script / Calligraphy
-  ───────────────────────────────────────── */
+  Source_Serif_4,
+  DM_Serif_Display,
+  DM_Serif_Text,
+  Crimson_Text,
+  Spectral,
+  Cardo,
+  Vollkorn,
+  Fraunces,
+  Newsreader,
+  Italiana,
+  Young_Serif,
+  Instrument_Serif,
+  Libre_Caslon_Display,
+  Libre_Caslon_Text,
+  Old_Standard_TT,
+  Alegreya,
+  Merriweather,
+  Tenor_Sans,
+  Cormorant_Unicase,
+  Cormorant_SC,
+  Abril_Fatface,
+  Yeseva_One,
+  Poiret_One,
+  Righteous,
+  Staatliches,
+  Bebas_Neue,
+  Oswald,
+  Anton,
+  Archivo_Black,
+  Bungee,
+  Syne,
   Great_Vibes,
-  Sacramento,
   Pinyon_Script,
-  Alex_Brush,
+  Sacramento,
   Allura,
+  Alex_Brush,
   Parisienne,
   Dancing_Script,
   Qwitcher_Grypen,
   WindSong,
   Ms_Madi,
   Imperial_Script,
-
-  /* NEW LUXURY SCRIPT */
   Ballet,
   Italianno,
   Mea_Culpa,
@@ -62,475 +95,874 @@ import {
   Yellowtail,
   Petit_Formal_Script,
   Norican,
-
-  /* Handwritten */
+  Clicker_Script,
+  Style_Script,
+  Euphoria_Script,
+  Waterfall,
+  Bonheur_Royale,
+  Birthstone,
+  Luxurious_Script,
   Caveat,
   La_Belle_Aurore,
   Whisper,
-
-  /* Mono */
+  Kalam,
+  Patrick_Hand,
+  Indie_Flower,
+  Gochi_Hand,
+  Amatic_SC,
+  Nothing_You_Could_Do,
+  Reenie_Beanie,
+  Handlee,
   JetBrains_Mono,
-  Plus_Jakarta_Sans,
 } from "next/font/google";
 
 import StyledComponentsRegistry from "./(store)/invites/[eventType]/[inviteKey]/onboarding/styled-registry";
 import QueryProvider from "../providers/QueryProvider";
 import "./globals.css";
-import { AuthProvider } from "../providers/AuthProvider";
 /* ─────────────────────────────────────────
-   BODY / UI
+   GOOGLE FONT LIBRARY
+   Heading + Accent: all fonts
+   Body: serif + sans only (filtered in FontEditor)
 ───────────────────────────────────────── */
 
 const inter = Inter({
   subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
   variable: "--font-inter",
-  display: "swap",
 });
 
 const poppins = Poppins({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
+  weight: ["300", "400", "500", "600", "700"],
   variable: "--font-poppins",
-  display: "swap",
 });
 
-const dmSans = DM_Sans({
+const dMSans = DM_Sans({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
+  weight: ["300", "400", "500", "600", "700"],
   variable: "--font-dm-sans",
-  display: "swap",
 });
 
 const josefinSans = Josefin_Sans({
   subsets: ["latin"],
-  weight: ["300", "400", "600"],
+  weight: ["300", "400", "500", "600", "700"],
   variable: "--font-josefin",
-  display: "swap",
 });
 
 const nunito = Nunito({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
+  weight: ["300", "400", "500", "600", "700"],
   variable: "--font-nunito",
-  display: "swap",
 });
 
 const workSans = Work_Sans({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
-  variable: "--font-work-sans",
-  display: "swap",
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-work_sans",
 });
 
-/* ─────────────────────────────────────────
-   ROYAL / SERIF
-───────────────────────────────────────── */
-
-const playfair = Playfair_Display({
+const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-plus-jakarta",
+});
+
+const montserrat = Montserrat({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-montserrat",
+});
+
+const manrope = Manrope({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-manrope",
+});
+
+const outfit = Outfit({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-outfit",
+});
+
+const urbanist = Urbanist({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-urbanist",
+});
+
+const raleway = Raleway({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-raleway",
+});
+
+const lato = Lato({
+  subsets: ["latin"],
+  weight: ["300", "400"],
+  variable: "--font-lato",
+});
+
+const openSans = Open_Sans({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-open_sans",
+});
+
+const rubik = Rubik({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-rubik",
+});
+
+const mulish = Mulish({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-mulish",
+});
+
+const quicksand = Quicksand({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-quicksand",
+});
+
+const jost = Jost({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-jost",
+});
+
+const sora = Sora({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-sora",
+});
+
+const leagueSpartan = League_Spartan({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-league_spartan",
+});
+
+const archivo = Archivo({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-archivo",
+});
+
+const spaceGrotesk = Space_Grotesk({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-space_grotesk",
+});
+
+const albertSans = Albert_Sans({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-albert_sans",
+});
+
+const sourceSans3 = Source_Sans_3({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-source_sans_3",
+});
+
+const notoSans = Noto_Sans({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-noto_sans",
+});
+
+const playfairDisplay = Playfair_Display({
+  subsets: ["latin"],
+  weight: [ "400", "500", "600", "700"],
   style: ["normal", "italic"],
   variable: "--font-playfair",
-  display: "swap",
 });
 
-const cormorant = Cormorant_Garamond({
+const cormorantGaramond = Cormorant_Garamond({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
+  weight: ["300", "400", "500", "600", "700"],
   style: ["normal", "italic"],
   variable: "--font-cormorant",
-  display: "swap",
+});
+
+const cormorant = Cormorant({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-cormorant-original",
 });
 
 const lora = Lora({
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
   variable: "--font-lora",
-  display: "swap",
 });
 
-const plusJakarta = Plus_Jakarta_Sans({
+const eBGaramond = EB_Garamond({
   subsets: ["latin"],
-  variable: "--font-plus-jakarta",
-  display: "swap",
-});
-
-const ebGaramond = EB_Garamond({
-  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
   variable: "--font-eb-garamond",
-  display: "swap",
 });
 
 const cinzel = Cinzel({
   subsets: ["latin"],
-  weight: ["400", "600", "700"],
+  weight: [ "400", "500", "600", "700"],
+  style: ["normal"],
   variable: "--font-cinzel",
-  display: "swap",
+});
+
+const bodoniModa = Bodoni_Moda({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-bodoni",
+});
+
+const prata = Prata({
+  subsets: ["latin"],
+  weight: [ "400"],
+  style: ["normal"],
+  variable: "--font-prata",
+});
+
+const marcellus = Marcellus({
+  subsets: ["latin"],
+  weight: ["400"],
+  style: ["normal"],
+  variable: "--font-marcellus",
+});
+
+const forum = Forum({
+  subsets: ["latin"],
+  weight: [ "400"],
+  style: ["normal"],
+  variable: "--font-forum",
+});
+
+const vidaloka = Vidaloka({
+  subsets: ["latin"],
+  weight: [ "400"],
+  style: ["normal"],
+  variable: "--font-vidaloka",
+});
+
+const libreBaskerville = Libre_Baskerville({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-libre-baskerville",
+});
+
+const gloock = Gloock({
+  subsets: ["latin"],
+  weight: ["400"],
+  style: ["normal"],
+  variable: "--font-gloock",
+});
+
+const bellefair = Bellefair({
+  subsets: ["latin"],
+  weight: ["400"],
+  style: ["normal"],
+  variable: "--font-bellefair",
+});
+
+const sourceSerif4 = Source_Serif_4({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-source-serif",
+});
+
+const dMSerifDisplay = DM_Serif_Display({
+  subsets: ["latin"],
+  weight: ["400"],
+  style: ["normal", "italic"],
+  variable: "--font-dm_serif_display",
+});
+
+const dMSerifText = DM_Serif_Text({
+  subsets: ["latin"],
+  weight: ["400"],
+  style: ["normal", "italic"],
+  variable: "--font-dm_serif_text",
+});
+
+const crimsonText = Crimson_Text({
+  subsets: ["latin"],
+  weight: ["400", "600"],
+  style: ["normal", "italic"],
+  variable: "--font-crimson_text",
+});
+
+const spectral = Spectral({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-spectral",
+});
+
+const cardo = Cardo({
+  subsets: ["latin"],
+  weight: [ "400",  "700"],
+  style: ["normal", "italic"],
+  variable: "--font-cardo",
+});
+
+const vollkorn = Vollkorn({
+  subsets: ["latin"],
+  weight: [ "400", "500", "600", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-vollkorn",
+});
+
+const fraunces = Fraunces({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-fraunces",
+});
+
+const newsreader = Newsreader({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-newsreader",
+});
+
+const italiana = Italiana({
+  subsets: ["latin"],
+  weight: [ "400"],
+  style: ["normal"],
+  variable: "--font-italiana",
+});
+
+const youngSerif = Young_Serif({
+  subsets: ["latin"],
+  weight: ["400"],
+  style: ["normal"],
+  variable: "--font-young_serif",
+});
+
+const instrumentSerif = Instrument_Serif({
+  subsets: ["latin"],
+  weight: ["400"],
+  style: ["normal", "italic"],
+  variable: "--font-instrument_serif",
+});
+
+const libreCaslonDisplay = Libre_Caslon_Display({
+  subsets: ["latin"],
+  weight: ["400"],
+  style: ["normal"],
+  variable: "--font-libre_caslon_display",
+});
+
+const libreCaslonText = Libre_Caslon_Text({
+  subsets: ["latin"],
+  weight: ["400",  "700"],
+  style: ["normal", "italic"],
+  variable: "--font-libre_caslon_text",
+});
+
+const oldStandardTt = Old_Standard_TT({
+  subsets: ["latin"],
+  weight: [ "400", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-old_standard_tt",
+});
+
+const alegreya = Alegreya({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-alegreya",
+});
+
+const merriweather = Merriweather({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-merriweather",
 });
 
 const tenorSans = Tenor_Sans({
   subsets: ["latin"],
   weight: "400",
   variable: "--font-tenor",
-  display: "swap",
-});
-
-const sourceSerif = Source_Serif_4({
-  subsets: ["latin"],
-  variable: "--font-source-serif",
-  display: "swap",
-});
-
-const bodoni = Bodoni_Moda({
-  subsets: ["latin"],
-  variable: "--font-bodoni",
-  display: "swap",
-});
-
-const prata = Prata({
-  subsets: ["latin"],
-  weight: "400",
-  variable: "--font-prata",
-  display: "swap",
-});
-
-const marcellus = Marcellus({
-  subsets: ["latin"],
-  weight: "400",
-  variable: "--font-marcellus",
-  display: "swap",
-});
-
-const forum = Forum({
-  subsets: ["latin"],
-  weight: "400",
-  variable: "--font-forum",
-  display: "swap",
-});
-
-const vidaloka = Vidaloka({
-  subsets: ["latin"],
-  weight: "400",
-  variable: "--font-vidaloka",
-  display: "swap",
-});
-
-const libreBaskerville = Libre_Baskerville({
-  subsets: ["latin"],
-  weight: ["400", "700"],
-  variable: "--font-libre-baskerville",
-  display: "swap",
 });
 
 const cormorantUnicase = Cormorant_Unicase({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  weight: "400",
   variable: "--font-cormorant-unicase",
-  display: "swap",
 });
 
-const gloock = Gloock({
+const cormorantSc = Cormorant_SC({
   subsets: ["latin"],
   weight: "400",
-  variable: "--font-gloock",
-  display: "swap",
+  variable: "--font-cormorant-sc",
 });
 
-const bellefair = Bellefair({
+const abrilFatface = Abril_Fatface({
   subsets: ["latin"],
   weight: "400",
-  variable: "--font-bellefair",
-  display: "swap",
+  variable: "--font-abril_fatface",
 });
 
-/* ─────────────────────────────────────────
-   SCRIPT / CALLIGRAPHY
-───────────────────────────────────────── */
+const yesevaOne = Yeseva_One({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-yeseva_one",
+});
+
+const poiretOne = Poiret_One({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-poiret_one",
+});
+
+const righteous = Righteous({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-righteous",
+});
+
+const staatliches = Staatliches({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-staatliches",
+});
+
+const bebasNeue = Bebas_Neue({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-bebas_neue",
+});
+
+const oswald = Oswald({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-oswald",
+});
+
+const anton = Anton({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-anton",
+});
+
+const archivoBlack = Archivo_Black({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-archivo_black",
+});
+
+const bungee = Bungee({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-bungee",
+});
+
+const syne = Syne({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-syne",
+});
 
 const greatVibes = Great_Vibes({
   subsets: ["latin"],
   weight: "400",
   variable: "--font-great-vibes",
-  display: "swap",
+});
+
+const pinyonScript = Pinyon_Script({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-pinyon",
 });
 
 const sacramento = Sacramento({
   subsets: ["latin"],
   weight: "400",
   variable: "--font-sacramento",
-  display: "swap",
-});
-
-const pinyon = Pinyon_Script({
-  subsets: ["latin"],
-  weight: "400",
-  variable: "--font-pinyon",
-  display: "swap",
-});
-
-const alexBrush = Alex_Brush({
-  subsets: ["latin"],
-  weight: "400",
-  variable: "--font-alex-brush",
-  display: "swap",
 });
 
 const allura = Allura({
   subsets: ["latin"],
   weight: "400",
   variable: "--font-allura",
-  display: "swap",
+});
+
+const alexBrush = Alex_Brush({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-alex-brush",
 });
 
 const parisienne = Parisienne({
   subsets: ["latin"],
   weight: "400",
   variable: "--font-parisienne",
-  display: "swap",
 });
 
 const dancingScript = Dancing_Script({
   subsets: ["latin"],
-  variable: "--font-dancing-script",
-  display: "swap",
+  weight: "400",
+  variable: "--font-dancing_script",
 });
 
-const qwitcher = Qwitcher_Grypen({
+const qwitcherGrypen = Qwitcher_Grypen({
   subsets: ["latin"],
   weight: "400",
   variable: "--font-qwitcher",
-  display: "swap",
 });
 
-const windsong = WindSong({
+const windSong = WindSong({
   subsets: ["latin"],
-  weight: ["400", "500"],
+  weight: "400",
   variable: "--font-windsong",
-  display: "swap",
 });
 
 const msMadi = Ms_Madi({
   subsets: ["latin"],
   weight: "400",
   variable: "--font-ms-madi",
-  display: "swap",
 });
 
 const imperialScript = Imperial_Script({
   subsets: ["latin"],
   weight: "400",
   variable: "--font-imperial-script",
-  display: "swap",
 });
-
-/* NEW PREMIUM SCRIPTS */
 
 const ballet = Ballet({
   subsets: ["latin"],
+  weight: "400",
   variable: "--font-ballet",
-  display: "swap",
 });
 
 const italianno = Italianno({
   subsets: ["latin"],
   weight: "400",
   variable: "--font-italianno",
-  display: "swap",
 });
 
 const meaCulpa = Mea_Culpa({
   subsets: ["latin"],
   weight: "400",
   variable: "--font-mea-culpa",
-  display: "swap",
 });
 
-const monsieur = Monsieur_La_Doulaise({
+const monsieurLaDoulaise = Monsieur_La_Doulaise({
   subsets: ["latin"],
   weight: "400",
   variable: "--font-monsieur",
-  display: "swap",
 });
 
-const passions = Passions_Conflict({
+const passionsConflict = Passions_Conflict({
   subsets: ["latin"],
   weight: "400",
   variable: "--font-passions",
-  display: "swap",
 });
 
 const rougeScript = Rouge_Script({
   subsets: ["latin"],
   weight: "400",
   variable: "--font-rouge-script",
-  display: "swap",
 });
 
 const tangerine = Tangerine({
   subsets: ["latin"],
-  weight: ["400", "700"],
+  weight: "400",
   variable: "--font-tangerine",
-  display: "swap",
 });
 
 const niconne = Niconne({
   subsets: ["latin"],
   weight: "400",
   variable: "--font-niconne",
-  display: "swap",
 });
 
 const arizonia = Arizonia({
   subsets: ["latin"],
   weight: "400",
   variable: "--font-arizonia",
-  display: "swap",
 });
 
 const satisfy = Satisfy({
   subsets: ["latin"],
   weight: "400",
   variable: "--font-satisfy",
-  display: "swap",
 });
 
 const yellowtail = Yellowtail({
   subsets: ["latin"],
   weight: "400",
   variable: "--font-yellowtail",
-  display: "swap",
 });
 
-const petitFormal = Petit_Formal_Script({
+const petitFormalScript = Petit_Formal_Script({
   subsets: ["latin"],
   weight: "400",
   variable: "--font-petit-formal",
-  display: "swap",
 });
 
 const norican = Norican({
   subsets: ["latin"],
   weight: "400",
   variable: "--font-norican",
-  display: "swap",
 });
 
-/* HANDWRITTEN */
+const clickerScript = Clicker_Script({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-clicker_script",
+});
+
+const styleScript = Style_Script({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-style_script",
+});
+
+const euphoriaScript = Euphoria_Script({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-euphoria_script",
+});
+
+const waterfall = Waterfall({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-waterfall",
+});
+
+const bonheurRoyale = Bonheur_Royale({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-bonheur_royale",
+});
+
+const birthstone = Birthstone({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-birthstone",
+});
+
+const luxuriousScript = Luxurious_Script({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-luxurious_script",
+});
 
 const caveat = Caveat({
   subsets: ["latin"],
+  weight: "400",
   variable: "--font-caveat",
-  display: "swap",
 });
 
-const belleAurore = La_Belle_Aurore({
+const laBelleAurore = La_Belle_Aurore({
   subsets: ["latin"],
   weight: "400",
   variable: "--font-belle-aurore",
-  display: "swap",
 });
 
 const whisper = Whisper({
   subsets: ["latin"],
   weight: "400",
   variable: "--font-whisper",
-  display: "swap",
 });
 
-/* ─────────────────────────────────────────
-   MONO
-───────────────────────────────────────── */
-
-const jetbrains = JetBrains_Mono({
+const kalam = Kalam({
   subsets: ["latin"],
-  weight: ["400", "500"],
+  weight: "400",
+  variable: "--font-kalam",
+});
+
+const patrickHand = Patrick_Hand({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-patrick_hand",
+});
+
+const indieFlower = Indie_Flower({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-indie_flower",
+});
+
+const gochiHand = Gochi_Hand({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-gochi_hand",
+});
+
+const amaticSc = Amatic_SC({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-amatic_sc",
+});
+
+const nothingYouCouldDo = Nothing_You_Could_Do({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-nothing_you_could_do",
+});
+
+const reenieBeanie = Reenie_Beanie({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-reenie_beanie",
+});
+
+const handlee = Handlee({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-handlee",
+});
+
+const jetBrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: "400",
   variable: "--font-jetbrains",
-  display: "swap",
-});
-
-/* ─────────────────────────────────────────
-   DISPLAY
-───────────────────────────────────────── */
-
-const display = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["300", "400", "500"],
-  style: ["normal", "italic"],
-  variable: "--font-display",
-  display: "swap",
 });
 
 /* ─────────────────────────────────────────
    FONT CLASSES
 ───────────────────────────────────────── */
 
+const display = cormorantGaramond;
+
 const fontClasses = [
   inter.variable,
   poppins.variable,
-  dmSans.variable,
+  dMSans.variable,
   josefinSans.variable,
   nunito.variable,
   workSans.variable,
-
-  playfair.variable,
+  plusJakartaSans.variable,
+  montserrat.variable,
+  manrope.variable,
+  outfit.variable,
+  urbanist.variable,
+  raleway.variable,
+  lato.variable,
+  openSans.variable,
+  rubik.variable,
+  mulish.variable,
+  quicksand.variable,
+  jost.variable,
+  sora.variable,
+  leagueSpartan.variable,
+  archivo.variable,
+  spaceGrotesk.variable,
+  albertSans.variable,
+  sourceSans3.variable,
+  notoSans.variable,
+  playfairDisplay.variable,
+  cormorantGaramond.variable,
+  display.variable,
   cormorant.variable,
   lora.variable,
-  ebGaramond.variable,
+  eBGaramond.variable,
   cinzel.variable,
-  tenorSans.variable,
-  sourceSerif.variable,
-  bodoni.variable,
+  bodoniModa.variable,
   prata.variable,
   marcellus.variable,
   forum.variable,
   vidaloka.variable,
   libreBaskerville.variable,
-  cormorantUnicase.variable,
   gloock.variable,
   bellefair.variable,
-
+  sourceSerif4.variable,
+  dMSerifDisplay.variable,
+  dMSerifText.variable,
+  crimsonText.variable,
+  spectral.variable,
+  cardo.variable,
+  vollkorn.variable,
+  fraunces.variable,
+  newsreader.variable,
+  italiana.variable,
+  youngSerif.variable,
+  instrumentSerif.variable,
+  libreCaslonDisplay.variable,
+  libreCaslonText.variable,
+  oldStandardTt.variable,
+  alegreya.variable,
+  merriweather.variable,
+  tenorSans.variable,
+  cormorantUnicase.variable,
+  cormorantSc.variable,
+  abrilFatface.variable,
+  yesevaOne.variable,
+  poiretOne.variable,
+  righteous.variable,
+  staatliches.variable,
+  bebasNeue.variable,
+  oswald.variable,
+  anton.variable,
+  archivoBlack.variable,
+  bungee.variable,
+  syne.variable,
   greatVibes.variable,
+  pinyonScript.variable,
   sacramento.variable,
-  pinyon.variable,
-  alexBrush.variable,
   allura.variable,
+  alexBrush.variable,
   parisienne.variable,
   dancingScript.variable,
-  qwitcher.variable,
-  windsong.variable,
+  qwitcherGrypen.variable,
+  windSong.variable,
   msMadi.variable,
   imperialScript.variable,
-
   ballet.variable,
   italianno.variable,
   meaCulpa.variable,
-  monsieur.variable,
-  passions.variable,
+  monsieurLaDoulaise.variable,
+  passionsConflict.variable,
   rougeScript.variable,
   tangerine.variable,
   niconne.variable,
   arizonia.variable,
   satisfy.variable,
   yellowtail.variable,
-  petitFormal.variable,
+  petitFormalScript.variable,
   norican.variable,
-
+  clickerScript.variable,
+  styleScript.variable,
+  euphoriaScript.variable,
+  waterfall.variable,
+  bonheurRoyale.variable,
+  birthstone.variable,
+  luxuriousScript.variable,
   caveat.variable,
-  belleAurore.variable,
+  laBelleAurore.variable,
   whisper.variable,
-
-  jetbrains.variable,
-  display.variable,
-  plusJakarta.variable,
+  kalam.variable,
+  patrickHand.variable,
+  indieFlower.variable,
+  gochiHand.variable,
+  amaticSc.variable,
+  nothingYouCouldDo.variable,
+  reenieBeanie.variable,
+  handlee.variable,
+  jetBrainsMono.variable,
 ].join(" ");
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-scroll-behavior="smooth">
+    <html lang="en" data-qb-installed="true" data-scroll-behavior="smooth">
       <body className={`${fontClasses} antialiased`}>
         <StyledComponentsRegistry>
-          <QueryProvider>
-            <AuthProvider>{children}</AuthProvider>
-          </QueryProvider>
+          <QueryProvider>{children}</QueryProvider>
         </StyledComponentsRegistry>
       </body>
     </html>

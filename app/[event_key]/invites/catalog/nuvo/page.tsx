@@ -43,6 +43,9 @@ const navItems = [
 
 export default function Nuvo({ data, eventKey, design, settings }: NuvoProps) {
   const invite = useInviteData(data);
+
+  console.log("invite data", invite);
+  
   const { getMotionProps } = useThemeAnimation(design?.motion);
   const animationKey = useMemo(() => getAnimationKey(design?.motion), [design?.motion]);
 
@@ -51,8 +54,8 @@ export default function Nuvo({ data, eventKey, design, settings }: NuvoProps) {
   const [wishRefreshKey, setWishRefreshKey] = useState(0);
   const wishesContainerRef = useRef<HTMLElement | null>(null);
 
-  const firstName = invite.firstName || invite.brideName || "Ananya";
-  const secondName = invite.secondName || invite.groomName || "Ritvik";
+  const firstName = invite.firstName || invite.announcement.bride.name || "Bride";
+  const secondName = invite.secondName || invite.announcement.groom.name || "Groom";
   const heroImage = invite.heroImage || DUMMY_HERO;
 
   const gallery = getSectionConfig(settings?.section_visibility, "gallery");
@@ -169,9 +172,7 @@ export default function Nuvo({ data, eventKey, design, settings }: NuvoProps) {
           <div className="mx-auto flex h-16 max-w-[1240px] items-center justify-between px-5 md:h-[74px] md:px-8">
             <button onClick={() => scrollTo("top")} className="text-left" aria-label="Back to top">
               <span className="mt-0.5 block" style={{ ...THEME_TYPOGRAPHY.body, color: THEME_COLORS.text }}>
-                <span style={{ ...THEME_TYPOGRAPHY.accent, color: THEME_COLORS.burgundy }}>{firstName}</span>
-                <span style={{ ...THEME_TYPOGRAPHY.body, color: THEME_COLORS.muted }}> &amp; </span>
-                <span style={{ ...THEME_TYPOGRAPHY.accent, color: THEME_COLORS.burgundy }}>{secondName}</span>
+                <span style={{ ...THEME_TYPOGRAPHY.accent, color: THEME_COLORS.burgundy }}>{invite?.announcement?.monogram}</span>
               </span>
             </button>
 
@@ -207,7 +208,7 @@ export default function Nuvo({ data, eventKey, design, settings }: NuvoProps) {
             <motion.div {...motionFor(0)} className="flex flex-col justify-between px-6 pt-12 pb-10 md:px-12 md:pt-20 md:pb-14">
               <div>
                 <p className="max-w-[360px]" style={{ ...THEME_TYPOGRAPHY.body, color: THEME_COLORS.muted }}>
-                  {invite.announcement?.couple?.familyLabel || "Together with their families"}
+                  {invite.announcement?.openingLine || "Together with their families"}
                 </p>
 
                 <h1 className="mt-6" style={{ ...THEME_TYPOGRAPHY.heading, color: THEME_COLORS.text }}>
@@ -221,7 +222,7 @@ export default function Nuvo({ data, eventKey, design, settings }: NuvoProps) {
                 </h1>
 
                 <p className="mt-9 max-w-[330px]" style={{ ...THEME_TYPOGRAPHY.body, color: THEME_COLORS.muted }}>
-                  {invite.announcement?.announcement?.message ||
+                  {invite.announcement?.invitationMessage ||
                     "We are getting married and would love to celebrate this new chapter with you."}
                 </p>
               </div>
@@ -238,7 +239,11 @@ export default function Nuvo({ data, eventKey, design, settings }: NuvoProps) {
             </motion.div>
 
             <motion.div {...motionFor(0.12)} className="relative min-h-[510px] overflow-hidden md:min-h-0">
-              <img src={heroImage} alt={`${firstName} and ${secondName}`} className="absolute inset-0 h-full w-full object-cover" />
+              <img
+                src={invite?.media?.main?.file_url ?? ""}
+                alt={`${firstName} and ${secondName}`}
+                className="absolute inset-0 h-full w-full object-cover"
+              />
 
               <div
                 className="absolute inset-x-0 bottom-0 h-1/3"
@@ -253,10 +258,7 @@ export default function Nuvo({ data, eventKey, design, settings }: NuvoProps) {
               >
                 <div>
                   <span className="block opacity-75" style={{ ...THEME_TYPOGRAPHY.body, color: THEME_COLORS.paper }}>
-                    A new chapter
-                  </span>
-                  <span className="mt-1 block" style={{ ...THEME_TYPOGRAPHY.body, color: THEME_COLORS.paper }}>
-                    begins here
+                    {invite?.media?.main?.description}
                   </span>
                 </div>
                 <span style={{ ...THEME_TYPOGRAPHY.body, color: THEME_COLORS.paper }}>Scroll ↓</span>

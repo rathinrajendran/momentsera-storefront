@@ -393,7 +393,7 @@ export default function SettingsEditor({
                 className="font-regular inline-flex h-full min-h-[34px] w-auto cursor-pointer items-center justify-between gap-1 rounded-md bg-gray-100 pr-4 pl-3 text-xs text-black/70 transition-all hover:bg-gray-200"
               >
                 <ChevronLeft strokeWidth={1.5} size={14} />
-                <span>Previous</span>
+                <span>Prev</span>
               </button>
             )}
             <button

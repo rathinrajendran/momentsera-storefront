@@ -11,10 +11,7 @@ import { CircularPercentage } from "../../../components/ui/CircularPercentage";
 type SectionItem = {
   id: string;
   title: string;
-  desc: string;
   icon: React.ReactNode;
-  iconBg: string;
-  iconColor: string;
   visibilityCheck: boolean;
   visibilityLabel?: "Visible" | "Hidden" | "Protected";
   visibilityIcon?: React.ReactNode;
@@ -158,10 +155,7 @@ export default function EditorOverview({
               <EditorCard
                 key={section.id}
                 title={section.title}
-                desc={section.desc}
                 icon={section.icon}
-                iconBg={section.iconBg}
-                iconColor={section.iconColor}
                 visibility={section.visibility}
                 visibilityLabel={section.visibilityLabel}
                 visibilityIcon={section.visibilityIcon}
@@ -191,11 +185,8 @@ export default function EditorOverview({
 
 function EditorCard({
   title,
-  desc,
   icon,
   onClick,
-  iconBg,
-  iconColor,
   visibility,
   visibilityLabel,
   visibilityIcon,
@@ -204,11 +195,8 @@ function EditorCard({
   completion,
 }: {
   title: string;
-  desc: string;
   icon: React.ReactNode;
   onClick: () => void;
-  iconBg: string;
-  iconColor: string;
   visibility?: "visible" | "hidden" | "protected";
   visibilityLabel?: "Visible" | "Hidden" | "Protected";
   visibilityIcon?: React.ReactNode;
@@ -217,18 +205,6 @@ function EditorCard({
   onVisibilityClick?: () => void;
 }) {
   const showVisibility = visibilityCheck;
-
-  const fallbackVisibilityIcon =
-    visibility === "hidden" ? (
-      <>
-        {/* <EyeOff size={14} strokeWidth={0.8} /> */}
-        Hidden
-      </>
-    ) : visibility === "protected" ? (
-      <>{/* <Lock size={14} strokeWidth={0.8} /> Protected */}</>
-    ) : (
-      <>{/* <Eye size={14} strokeWidth={0.8} /> Visible */}</>
-    );
 
   const visibilityButtonClass =
     visibility === "hidden"
@@ -262,7 +238,7 @@ function EditorCard({
                 }}
                 className={`hidden shrink-0 cursor-pointer items-center justify-center rounded-[4px] px-2 py-1 transition sm:flex ${visibilityButtonClass} gap-1 text-[10px]`}
               >
-                {visibilityIcon ?? fallbackVisibilityIcon}
+                {visibilityIcon}
               </button>
             )}
           </div>

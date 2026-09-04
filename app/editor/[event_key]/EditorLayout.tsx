@@ -425,15 +425,15 @@ export default function EditorLayout({ eventKey, eventId, KeyInvite, typeEvent, 
       const visibilityIcon: React.ReactNode =
         visibility === "visible" ? (
           <>
-            <Eye className="h-3.5 w-3.5 text-emerald-500" strokeWidth={0.8} /> Visible
+            <Eye className="h-3.5 w-3.5 text-emerald-500" strokeWidth={0.8} /> <span className="hidden lg:block">Visible</span>
           </>
         ) : visibility === "hidden" ? (
           <>
-            <EyeOff className="h-3.5 w-3.5 text-slate-400" strokeWidth={0.8} /> Hidden
+            <EyeOff className="h-3.5 w-3.5 text-slate-400" strokeWidth={0.8} /> <span className="hidden lg:block">Hidden</span>
           </>
         ) : (
           <>
-            <Lock className="h-3.5 w-3.5 text-amber-500" strokeWidth={0.8} /> Locked
+            <Lock className="h-3.5 w-3.5 text-amber-500" strokeWidth={0.8} /> <span className="hidden lg:block">Locked</span>
           </>
         );
 
