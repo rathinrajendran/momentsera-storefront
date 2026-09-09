@@ -64,18 +64,18 @@ type RoleConfig = {
 
 const TYPOGRAPHY_ROLE_CONFIGS: RoleConfig[] = [
   {
-    role: "heading",
-    label: "Heading",
-    description: "Main titles and section headings",
-    defaultSize: 28,
-    fontCategory: "typography",
-  },
-  {
     role: "accent",
     label: "Accent",
     description: "Decorative and signature text",
     defaultSize: 24,
     fontCategory: "accent",
+  },
+  {
+    role: "heading",
+    label: "Heading",
+    description: "Main titles and section headings",
+    defaultSize: 28,
+    fontCategory: "typography",
   },
   {
     role: "body",
@@ -219,19 +219,17 @@ function TypographyOptionSelector({ namePrefix, value, options, onChange, ariaLa
               key={String(option.value)}
               htmlFor={elementId}
               className={cn(
-                "relative min-w-[78px] shrink-0 cursor-pointer rounded-lg border px-2.5 py-2.5 text-center transition-all duration-300 md:min-w-[90px]",
+                "relative min-w-[78px] shrink-0 cursor-pointer rounded-lg border px-2.5 py-2.5 transition-all duration-300 md:min-w-[90px]",
                 active
                   ? "border-slate-900 bg-slate-900 text-white shadow-lg shadow-slate-200"
                   : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50",
               )}
             >
               <RadioGroupItem value={option.value} id={elementId} className="hidden" />
-
               <div className={cn("text-xs font-medium", active ? "text-white" : "text-slate-700")}>{option.label}</div>
-
-              {option.description && (
+              {/* {option.description && (
                 <div className={cn("mt-0.5 text-[10px]", active ? "text-white/70" : "text-slate-400")}>{option.description}</div>
-              )}
+              )} */}
             </label>
           );
         })}
@@ -263,7 +261,7 @@ function FontSizeSelector({ namePrefix, value, onChange }: FontSizeSelectorProps
               key={option.value}
               htmlFor={elementId}
               className={cn(
-                "relative min-w-[70px] shrink-0 cursor-pointer rounded-lg border p-2.5 text-center transition-all duration-300 md:min-w-[85px] md:p-3",
+                "relative min-w-[70px] shrink-0 cursor-pointer rounded-lg border p-2.5 transition-all duration-300 md:min-w-[85px] md:p-3",
                 active
                   ? "border-slate-900 bg-slate-900 text-white shadow-lg shadow-slate-200"
                   : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50",
@@ -273,7 +271,7 @@ function FontSizeSelector({ namePrefix, value, onChange }: FontSizeSelectorProps
 
               <div className={cn("text-xs font-medium", active ? "text-white" : "text-slate-700")}>{option.label}</div>
 
-              <div className={cn("mt-0.5 text-[10px]", active ? "text-white/70" : "text-slate-400")}>{option.value}px</div>
+              {/* <div className={cn("mt-0.5 text-[10px]", active ? "text-white/70" : "text-slate-400")}>{option.value}px</div> */}
             </label>
           );
         })}
@@ -465,7 +463,7 @@ export default function FontEditor({
                   <div key={cfg.role} className="grid grid-cols-1 gap-4 sm:grid-cols-1">
                     <div>
                       <h3 className="text-base font-semibold text-slate-900">{cfg.label}</h3>
-                      <p className="mt-0.5 text-xs text-slate-400">{cfg.description}</p>
+                      {/* <p className="mt-0.5 text-xs text-slate-400">{cfg.description}</p> */}
                     </div>
                     <FormField
                       control={form.control}
@@ -670,10 +668,10 @@ export default function FontEditor({
             >
               {mutation.isPending ? "Updating..." : entryMode === "direct" ? "Save" : isLastSection ? "Finish" : "Save & Next"}
               {entryMode === "direct" || isLastSection ? (
-  <Save strokeWidth={1.5} size={14} />
-) : (
-  <ChevronRight strokeWidth={1.5} size={14} />
-)}
+                <Save strokeWidth={1.5} size={14} />
+              ) : (
+                <ChevronRight strokeWidth={1.5} size={14} />
+              )}
             </button>
           </div>
         </form>

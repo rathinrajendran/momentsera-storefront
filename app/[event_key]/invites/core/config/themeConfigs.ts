@@ -1,4 +1,8 @@
-/* =========================================================   THEMES   Backgrounds + Surfaces only========================================================= */
+/* =========================================================
+   THEMES
+   Backgrounds + Surfaces only
+========================================================= */
+
 export const THEMES = {
   "Rose & Cream": {
     bg: {
@@ -13,6 +17,7 @@ export const THEMES = {
       border: "#e8e2d8",
     },
   },
+
   "Navy & Gold": {
     bg: {
       page: "#0f172a",
@@ -26,6 +31,7 @@ export const THEMES = {
       border: "#334155",
     },
   },
+
   "Sky Blue": {
     bg: {
       page: "#f0f7ff",
@@ -39,6 +45,7 @@ export const THEMES = {
       border: "#dbeafe",
     },
   },
+
   "Blush Pink": {
     bg: {
       page: "#fdf5f5",
@@ -52,6 +59,7 @@ export const THEMES = {
       border: "#f3d6d6",
     },
   },
+
   "Mint Green": {
     bg: {
       page: "#f4f7f4",
@@ -65,6 +73,7 @@ export const THEMES = {
       border: "#dbe8df",
     },
   },
+
   "Warm Ivory": {
     bg: {
       page: "#f2ede4",
@@ -246,16 +255,183 @@ export const THEMES = {
       border: "#3f3f46",
     },
   },
+  "Sage & Ivory": {
+    bg: {
+      page: "#f4f7f2",
+      section1: "#e9efe5",
+      section2: "#fffefa",
+      section3: "#f0f4ed",
+    },
+    surfaceTokens: {
+      card: "#fffefa",
+      overlay: "rgba(255,255,255,0.78)",
+      border: "#d5dfd0",
+    },
+  },
+
+  "Dusty Blue": {
+    bg: {
+      page: "#f3f7fa",
+      section1: "#e7eff4",
+      section2: "#ffffff",
+      section3: "#edf4f8",
+    },
+    surfaceTokens: {
+      card: "#ffffff",
+      overlay: "rgba(255,255,255,0.8)",
+      border: "#d1dfe8",
+    },
+  },
+
+  "Mauve Romance": {
+    bg: {
+      page: "#f8f3f6",
+      section1: "#efe5eb",
+      section2: "#fffafd",
+      section3: "#f5edf2",
+    },
+    surfaceTokens: {
+      card: "#fffafd",
+      overlay: "rgba(255,255,255,0.78)",
+      border: "#dfccd7",
+    },
+  },
+
+  "Peach Blossom": {
+    bg: {
+      page: "#fff5ef",
+      section1: "#fbe8dc",
+      section2: "#fffdf9",
+      section3: "#fdf0e8",
+    },
+    surfaceTokens: {
+      card: "#fffdf9",
+      overlay: "rgba(255,253,249,0.8)",
+      border: "#ebd0bf",
+    },
+  },
+
+  "Sapphire Night": {
+    bg: {
+      page: "#0c1a33",
+      section1: "#102342",
+      section2: "#162b4d",
+      section3: "#09152a",
+    },
+    surfaceTokens: {
+      card: "#182f53",
+      overlay: "rgba(12,26,51,0.76)",
+      border: "#29466b",
+    },
+  },
+
+  "Burgundy Luxe": {
+    bg: {
+      page: "#241316",
+      section1: "#32191d",
+      section2: "#3d2025",
+      section3: "#1c0e11",
+    },
+    surfaceTokens: {
+      card: "#43252b",
+      overlay: "rgba(36,19,22,0.78)",
+      border: "#633a42",
+    },
+  },
+
+  "Olive Garden": {
+    bg: {
+      page: "#f5f5ec",
+      section1: "#ebebdc",
+      section2: "#fffef8",
+      section3: "#f1f2e4",
+    },
+    surfaceTokens: {
+      card: "#fffef8",
+      overlay: "rgba(255,255,248,0.8)",
+      border: "#d9dac4",
+    },
+  },
+
+  Sandstone: {
+    bg: {
+      page: "#f7f1e7",
+      section1: "#ede2d1",
+      section2: "#fffaf2",
+      section3: "#f3e8d8",
+    },
+    surfaceTokens: {
+      card: "#fffaf2",
+      overlay: "rgba(255,250,242,0.78)",
+      border: "#ddcdb5",
+    },
+  },
+
+  "Coastal Teal": {
+    bg: {
+      page: "#eff7f6",
+      section1: "#e0efed",
+      section2: "#ffffff",
+      section3: "#e9f4f2",
+    },
+    surfaceTokens: {
+      card: "#ffffff",
+      overlay: "rgba(255,255,255,0.8)",
+      border: "#c9dfdc",
+    },
+  },
+
+  Rosewood: {
+    bg: {
+      page: "#f7f0f1",
+      section1: "#ecdee0",
+      section2: "#fffafa",
+      section3: "#f3e7e8",
+    },
+    surfaceTokens: {
+      card: "#fffafa",
+      overlay: "rgba(255,255,255,0.78)",
+      border: "#dcc5c8",
+    },
+  },
+
+  "Black & Champagne": {
+    bg: {
+      page: "#121212",
+      section1: "#1b1b1b",
+      section2: "#242424",
+      section3: "#0d0d0d",
+    },
+    surfaceTokens: {
+      card: "#272727",
+      overlay: "rgba(18,18,18,0.78)",
+      border: "#3d3a34",
+    },
+  },
+
+  "Ivory & Olive": {
+    bg: {
+      page: "#faf9f1",
+      section1: "#f0efe2",
+      section2: "#fffef9",
+      section3: "#f5f4e9",
+    },
+    surfaceTokens: {
+      card: "#fffef9",
+      overlay: "rgba(255,254,249,0.8)",
+      border: "#dcdac5",
+    },
+  },
 } as const;
-/* =========================================================   ACCENT FONTS========================================================= */
+
 /* =========================================================
-   ACCENT / SCRIPT FONTS
+   ACCENT FONTS
 ========================================================= */
 
 export const ACCENT_FONTS = {
-  /* ─────────────────────────────────────────
+  /* =======================================================
      CLASSIC SCRIPT
-  ───────────────────────────────────────── */
+  ======================================================= */
 
   "Pinyon Script": {
     accent: "var(--font-pinyon), cursive",
@@ -273,12 +449,12 @@ export const ACCENT_FONTS = {
     accent: "var(--font-great-vibes), cursive",
   },
 
-  /* ─────────────────────────────────────────
+  /* =======================================================
      MODERN LUXURY SCRIPT
-  ───────────────────────────────────────── */
+  ======================================================= */
 
   "Dancing Script": {
-    accent: "var(--font-dancing-script), cursive",
+    accent: "var(--font-dancing_script), cursive",
   },
 
   Allura: {
@@ -357,9 +533,137 @@ export const ACCENT_FONTS = {
     accent: "var(--font-norican), cursive",
   },
 
-  /* ─────────────────────────────────────────
+  "Clicker Script": {
+    accent: "var(--font-clicker_script), cursive",
+  },
+
+  "Style Script": {
+    accent: "var(--font-style_script), cursive",
+  },
+
+  "Euphoria Script": {
+    accent: "var(--font-euphoria_script), cursive",
+  },
+
+  Waterfall: {
+    accent: "var(--font-waterfall), cursive",
+  },
+
+  "Bonheur Royale": {
+    accent: "var(--font-bonheur_royale), cursive",
+  },
+
+  Birthstone: {
+    accent: "var(--font-birthstone), cursive",
+  },
+
+  "Luxurious Script": {
+    accent: "var(--font-luxurious_script), cursive",
+  },
+
+  /* =======================================================
+     ADDITIONAL SCRIPT / HANDWRITTEN
+  ======================================================= */
+
+  "League Script": {
+    accent: "var(--font-league_script), cursive",
+  },
+
+  "Send Flowers": {
+    accent: "var(--font-send_flowers), cursive",
+  },
+
+  Stalemate: {
+    accent: "var(--font-stalemate), cursive",
+  },
+
+  "Meow Script": {
+    accent: "var(--font-meow_script), cursive",
+  },
+
+  Inspiration: {
+    accent: "var(--font-inspiration), cursive",
+  },
+
+  "Sassy Frass": {
+    accent: "var(--font-sassy_frass), cursive",
+  },
+
+  Neonderthaw: {
+    accent: "var(--font-neonderthaw), cursive",
+  },
+
+  Meddon: {
+    accent: "var(--font-meddon), cursive",
+  },
+
+  Cherish: {
+    accent: "var(--font-cherish), cursive",
+  },
+
+  "Grandiflora One": {
+    accent: "var(--font-grandiflora_one), cursive",
+  },
+
+  "Mrs Saint Delafield": {
+    accent: "var(--font-mrs_saint_delafield), cursive",
+  },
+
+  Srisakdi: {
+    accent: "var(--font-srisakdi), cursive",
+  },
+
+  /* =======================================================
+     ADDITIONAL SERIF / DISPLAY
+  ======================================================= */
+
+  "Crete Round": {
+    accent: "var(--font-crete_round), serif",
+  },
+
+  Arvo: {
+    accent: "var(--font-arvo), serif",
+  },
+
+  "Rozha One": {
+    accent: "var(--font-rozha_one), serif",
+  },
+
+  "Fugaz One": {
+    accent: "var(--font-fugaz_one), sans-serif",
+  },
+
+  Bangers: {
+    accent: "var(--font-bangers), sans-serif",
+  },
+
+  "Climate Crisis": {
+    accent: "var(--font-climate_crisis), sans-serif",
+  },
+
+  Shrikhand: {
+    accent: "var(--font-shrikhand), serif",
+  },
+
+  "Playwrite USA Traditional": {
+    accent: "var(--font-playwrite_usa_traditional), cursive",
+  },
+
+  "Playwrite Hrvatska": {
+    accent: "var(--font-playwrite_hrvatska), cursive",
+  },
+
+  "Playwrite Deutschland Lateinische Ausgangsschrift": {
+    accent: "var(--font-playwrite_deutschland_lateinische_ausgangsschrift), cursive",
+  },
+
+  "Edu NSW ACT Hand Cursive": {
+    accent: "var(--font-edu_nsw_act_hand_cursive), cursive",
+  },
+
+  /* =======================================================
      HANDWRITTEN / SIGNATURE
-  ───────────────────────────────────────── */
+  ======================================================= */
 
   Caveat: {
     accent: "var(--font-caveat), cursive",
@@ -373,9 +677,41 @@ export const ACCENT_FONTS = {
     accent: "var(--font-whisper), cursive",
   },
 
-  /* ─────────────────────────────────────────
+  Kalam: {
+    accent: "var(--font-kalam), cursive",
+  },
+
+  "Patrick Hand": {
+    accent: "var(--font-patrick_hand), cursive",
+  },
+
+  "Indie Flower": {
+    accent: "var(--font-indie_flower), cursive",
+  },
+
+  "Gochi Hand": {
+    accent: "var(--font-gochi_hand), cursive",
+  },
+
+  "Amatic SC": {
+    accent: "var(--font-amatic_sc), cursive",
+  },
+
+  "Nothing You Could Do": {
+    accent: "var(--font-nothing_you_could_do), cursive",
+  },
+
+  "Reenie Beanie": {
+    accent: "var(--font-reenie_beanie), cursive",
+  },
+
+  Handlee: {
+    accent: "var(--font-handlee), cursive",
+  },
+
+  /* =======================================================
      ROYAL / ELEGANT SERIF
-  ───────────────────────────────────────── */
+  ======================================================= */
 
   "Playfair Display": {
     accent: "var(--font-playfair), serif",
@@ -383,6 +719,10 @@ export const ACCENT_FONTS = {
 
   "Cormorant Garamond": {
     accent: "var(--font-cormorant), serif",
+  },
+
+  Cormorant: {
+    accent: "var(--font-cormorant-original), serif",
   },
 
   Lora: {
@@ -421,10 +761,6 @@ export const ACCENT_FONTS = {
     accent: "var(--font-libre-baskerville), serif",
   },
 
-  "Cormorant Unicase": {
-    accent: "var(--font-cormorant-unicase), serif",
-  },
-
   Gloock: {
     accent: "var(--font-gloock), serif",
   },
@@ -433,9 +769,85 @@ export const ACCENT_FONTS = {
     accent: "var(--font-bellefair), serif",
   },
 
-  /* ─────────────────────────────────────────
+  "Source Serif 4": {
+    accent: "var(--font-source-serif), serif",
+  },
+
+  "DM Serif Display": {
+    accent: "var(--font-dm_serif_display), serif",
+  },
+
+  "DM Serif Text": {
+    accent: "var(--font-dm_serif_text), serif",
+  },
+
+  "Crimson Text": {
+    accent: "var(--font-crimson_text), serif",
+  },
+
+  Spectral: {
+    accent: "var(--font-spectral), serif",
+  },
+
+  Cardo: {
+    accent: "var(--font-cardo), serif",
+  },
+
+  Vollkorn: {
+    accent: "var(--font-vollkorn), serif",
+  },
+
+  Fraunces: {
+    accent: "var(--font-fraunces), serif",
+  },
+
+  Newsreader: {
+    accent: "var(--font-newsreader), serif",
+  },
+
+  Italiana: {
+    accent: "var(--font-italiana), serif",
+  },
+
+  "Young Serif": {
+    accent: "var(--font-young_serif), serif",
+  },
+
+  "Instrument Serif": {
+    accent: "var(--font-instrument_serif), serif",
+  },
+
+  "Libre Caslon Display": {
+    accent: "var(--font-libre_caslon_display), serif",
+  },
+
+  "Libre Caslon Text": {
+    accent: "var(--font-libre_caslon_text), serif",
+  },
+
+  "Old Standard TT": {
+    accent: "var(--font-old_standard_tt), serif",
+  },
+
+  Alegreya: {
+    accent: "var(--font-alegreya), serif",
+  },
+
+  Merriweather: {
+    accent: "var(--font-merriweather), serif",
+  },
+
+  "Cormorant Unicase": {
+    accent: "var(--font-cormorant-unicase), serif",
+  },
+
+  "Cormorant SC": {
+    accent: "var(--font-cormorant-sc), serif",
+  },
+
+  /* =======================================================
      MODERN / UI
-  ───────────────────────────────────────── */
+  ======================================================= */
 
   Poppins: {
     accent: "var(--font-poppins), sans-serif",
@@ -458,38 +870,155 @@ export const ACCENT_FONTS = {
   },
 
   "Work Sans": {
-    accent: "var(--font-work-sans), sans-serif",
+    accent: "var(--font-work_sans), sans-serif",
   },
 
-  /* ─────────────────────────────────────────
+  "Plus Jakarta Sans": {
+    accent: "var(--font-plus-jakarta), sans-serif",
+  },
+
+  Montserrat: {
+    accent: "var(--font-montserrat), sans-serif",
+  },
+
+  Manrope: {
+    accent: "var(--font-manrope), sans-serif",
+  },
+
+  Outfit: {
+    accent: "var(--font-outfit), sans-serif",
+  },
+
+  Urbanist: {
+    accent: "var(--font-urbanist), sans-serif",
+  },
+
+  Raleway: {
+    accent: "var(--font-raleway), sans-serif",
+  },
+
+  Lato: {
+    accent: "var(--font-lato), sans-serif",
+  },
+
+  "Open Sans": {
+    accent: "var(--font-open_sans), sans-serif",
+  },
+
+  Rubik: {
+    accent: "var(--font-rubik), sans-serif",
+  },
+
+  Mulish: {
+    accent: "var(--font-mulish), sans-serif",
+  },
+
+  Quicksand: {
+    accent: "var(--font-quicksand), sans-serif",
+  },
+
+  Jost: {
+    accent: "var(--font-jost), sans-serif",
+  },
+
+  Sora: {
+    accent: "var(--font-sora), sans-serif",
+  },
+
+  "League Spartan": {
+    accent: "var(--font-league_spartan), sans-serif",
+  },
+
+  Archivo: {
+    accent: "var(--font-archivo), sans-serif",
+  },
+
+  "Space Grotesk": {
+    accent: "var(--font-space_grotesk), sans-serif",
+  },
+
+  "Albert Sans": {
+    accent: "var(--font-albert_sans), sans-serif",
+  },
+
+  "Source Sans 3": {
+    accent: "var(--font-source_sans_3), sans-serif",
+  },
+
+  "Noto Sans": {
+    accent: "var(--font-noto_sans), sans-serif",
+  },
+
+  /* =======================================================
+     DISPLAY
+  ======================================================= */
+
+  "Abril Fatface": {
+    accent: "var(--font-abril_fatface), serif",
+  },
+
+  "Yeseva One": {
+    accent: "var(--font-yeseva_one), serif",
+  },
+
+  "Poiret One": {
+    accent: "var(--font-poiret_one), sans-serif",
+  },
+
+  Righteous: {
+    accent: "var(--font-righteous), sans-serif",
+  },
+
+  Staatliches: {
+    accent: "var(--font-staatliches), sans-serif",
+  },
+
+  "Bebas Neue": {
+    accent: "var(--font-bebas_neue), sans-serif",
+  },
+
+  Oswald: {
+    accent: "var(--font-oswald), sans-serif",
+  },
+
+  Anton: {
+    accent: "var(--font-anton), sans-serif",
+  },
+
+  "Archivo Black": {
+    accent: "var(--font-archivo_black), sans-serif",
+  },
+
+  Bungee: {
+    accent: "var(--font-bungee), sans-serif",
+  },
+
+  Syne: {
+    accent: "var(--font-syne), sans-serif",
+  },
+
+  "Tenor Sans": {
+    accent: "var(--font-tenor), sans-serif",
+  },
+
+  /* =======================================================
      MONO
-  ───────────────────────────────────────── */
+  ======================================================= */
 
   "JetBrains Mono": {
     accent: "var(--font-jetbrains), monospace",
-  },
-
-  /* ─────────────────────────────────────────
-     DISPLAY
-  ───────────────────────────────────────── */
-
-  "Tenor Sans": {
-    accent: "var(--font-tenor), serif",
-  },
-
-  "Cormorant Display": {
-    accent: "var(--font-display), serif",
   },
 } as const;
 
 /* =========================================================
    TYPOGRAPHY FONTS
+   Curated primary + secondary combinations
 ========================================================= */
 
 export const TYPOGRAPHY_FONTS = {
-  /* ─────────────────────────────────────────
+  /* =======================================================
      CLASSIC ELEGANT
-  ───────────────────────────────────────── */
+  ======================================================= */
 
   "Playfair Display": {
     primary: "var(--font-playfair), serif",
@@ -498,6 +1027,11 @@ export const TYPOGRAPHY_FONTS = {
 
   "Cormorant Garamond": {
     primary: "var(--font-cormorant), serif",
+    secondary: "var(--font-poppins), sans-serif",
+  },
+
+  Cormorant: {
+    primary: "var(--font-cormorant-original), serif",
     secondary: "var(--font-poppins), sans-serif",
   },
 
@@ -516,9 +1050,94 @@ export const TYPOGRAPHY_FONTS = {
     secondary: "var(--font-eb-garamond), serif",
   },
 
-  /* ─────────────────────────────────────────
+  "Source Serif 4": {
+    primary: "var(--font-source-serif), serif",
+    secondary: "var(--font-inter), sans-serif",
+  },
+
+  "DM Serif Display": {
+    primary: "var(--font-dm_serif_display), serif",
+    secondary: "var(--font-poppins), sans-serif",
+  },
+
+  "DM Serif Text": {
+    primary: "var(--font-dm_serif_text), serif",
+    secondary: "var(--font-inter), sans-serif",
+  },
+
+  "Crimson Text": {
+    primary: "var(--font-crimson_text), serif",
+    secondary: "var(--font-inter), sans-serif",
+  },
+
+  Spectral: {
+    primary: "var(--font-spectral), serif",
+    secondary: "var(--font-inter), sans-serif",
+  },
+
+  Cardo: {
+    primary: "var(--font-cardo), serif",
+    secondary: "var(--font-inter), sans-serif",
+  },
+
+  Vollkorn: {
+    primary: "var(--font-vollkorn), serif",
+    secondary: "var(--font-inter), sans-serif",
+  },
+
+  Fraunces: {
+    primary: "var(--font-fraunces), serif",
+    secondary: "var(--font-inter), sans-serif",
+  },
+
+  Newsreader: {
+    primary: "var(--font-newsreader), serif",
+    secondary: "var(--font-inter), sans-serif",
+  },
+
+  Italiana: {
+    primary: "var(--font-italiana), serif",
+    secondary: "var(--font-poppins), sans-serif",
+  },
+
+  "Young Serif": {
+    primary: "var(--font-young_serif), serif",
+    secondary: "var(--font-inter), sans-serif",
+  },
+
+  "Instrument Serif": {
+    primary: "var(--font-instrument_serif), serif",
+    secondary: "var(--font-inter), sans-serif",
+  },
+
+  "Libre Caslon Display": {
+    primary: "var(--font-libre_caslon_display), serif",
+    secondary: "var(--font-inter), sans-serif",
+  },
+
+  "Libre Caslon Text": {
+    primary: "var(--font-libre_caslon_text), serif",
+    secondary: "var(--font-inter), sans-serif",
+  },
+
+  "Old Standard TT": {
+    primary: "var(--font-old_standard_tt), serif",
+    secondary: "var(--font-inter), sans-serif",
+  },
+
+  Alegreya: {
+    primary: "var(--font-alegreya), serif",
+    secondary: "var(--font-inter), sans-serif",
+  },
+
+  Merriweather: {
+    primary: "var(--font-merriweather), serif",
+    secondary: "var(--font-inter), sans-serif",
+  },
+
+  /* =======================================================
      ROYAL / PREMIUM
-  ───────────────────────────────────────── */
+  ======================================================= */
 
   "Bodoni Moda": {
     primary: "var(--font-bodoni), serif",
@@ -555,6 +1174,11 @@ export const TYPOGRAPHY_FONTS = {
     secondary: "var(--font-inter), sans-serif",
   },
 
+  "Cormorant SC": {
+    primary: "var(--font-cormorant-sc), serif",
+    secondary: "var(--font-inter), sans-serif",
+  },
+
   Gloock: {
     primary: "var(--font-gloock), serif",
     secondary: "var(--font-poppins), sans-serif",
@@ -565,9 +1189,19 @@ export const TYPOGRAPHY_FONTS = {
     secondary: "var(--font-inter), sans-serif",
   },
 
-  /* ─────────────────────────────────────────
+  "Abril Fatface": {
+    primary: "var(--font-abril_fatface), serif",
+    secondary: "var(--font-inter), sans-serif",
+  },
+
+  "Yeseva One": {
+    primary: "var(--font-yeseva_one), serif",
+    secondary: "var(--font-inter), sans-serif",
+  },
+
+  /* =======================================================
      MODERN
-  ───────────────────────────────────────── */
+  ======================================================= */
 
   Poppins: {
     primary: "var(--font-poppins), sans-serif",
@@ -595,36 +1229,297 @@ export const TYPOGRAPHY_FONTS = {
   },
 
   "Work Sans": {
-    primary: "var(--font-work-sans), sans-serif",
+    primary: "var(--font-work_sans), sans-serif",
     secondary: "var(--font-inter), sans-serif",
   },
 
-  /* ─────────────────────────────────────────
+  "Plus Jakarta Sans": {
+    primary: "var(--font-plus-jakarta), sans-serif",
+    secondary: "var(--font-inter), sans-serif",
+  },
+
+  Montserrat: {
+    primary: "var(--font-montserrat), sans-serif",
+    secondary: "var(--font-inter), sans-serif",
+  },
+
+  Manrope: {
+    primary: "var(--font-manrope), sans-serif",
+    secondary: "var(--font-inter), sans-serif",
+  },
+
+  Outfit: {
+    primary: "var(--font-outfit), sans-serif",
+    secondary: "var(--font-inter), sans-serif",
+  },
+
+  Urbanist: {
+    primary: "var(--font-urbanist), sans-serif",
+    secondary: "var(--font-inter), sans-serif",
+  },
+
+  Raleway: {
+    primary: "var(--font-raleway), sans-serif",
+    secondary: "var(--font-inter), sans-serif",
+  },
+
+  Lato: {
+    primary: "var(--font-lato), sans-serif",
+    secondary: "var(--font-inter), sans-serif",
+  },
+
+  "Open Sans": {
+    primary: "var(--font-open_sans), sans-serif",
+    secondary: "var(--font-inter), sans-serif",
+  },
+
+  Rubik: {
+    primary: "var(--font-rubik), sans-serif",
+    secondary: "var(--font-inter), sans-serif",
+  },
+
+  Mulish: {
+    primary: "var(--font-mulish), sans-serif",
+    secondary: "var(--font-inter), sans-serif",
+  },
+
+  Quicksand: {
+    primary: "var(--font-quicksand), sans-serif",
+    secondary: "var(--font-inter), sans-serif",
+  },
+
+  Jost: {
+    primary: "var(--font-jost), sans-serif",
+    secondary: "var(--font-inter), sans-serif",
+  },
+
+  Sora: {
+    primary: "var(--font-sora), sans-serif",
+    secondary: "var(--font-inter), sans-serif",
+  },
+
+  "League Spartan": {
+    primary: "var(--font-league_spartan), sans-serif",
+    secondary: "var(--font-inter), sans-serif",
+  },
+
+  Archivo: {
+    primary: "var(--font-archivo), sans-serif",
+    secondary: "var(--font-inter), sans-serif",
+  },
+
+  "Space Grotesk": {
+    primary: "var(--font-space_grotesk), sans-serif",
+    secondary: "var(--font-inter), sans-serif",
+  },
+
+  "Albert Sans": {
+    primary: "var(--font-albert_sans), sans-serif",
+    secondary: "var(--font-inter), sans-serif",
+  },
+
+  "Source Sans 3": {
+    primary: "var(--font-source_sans_3), sans-serif",
+    secondary: "var(--font-inter), sans-serif",
+  },
+
+  "Noto Sans": {
+    primary: "var(--font-noto_sans), sans-serif",
+    secondary: "var(--font-inter), sans-serif",
+  },
+
+  /* =======================================================
      DISPLAY / EDITORIAL
-  ───────────────────────────────────────── */
+  ======================================================= */
 
   "Tenor Sans": {
-    primary: "var(--font-tenor), serif",
+    primary: "var(--font-tenor), sans-serif",
     secondary: "var(--font-poppins), sans-serif",
   },
 
   Display: {
-    primary: "var(--font-display), serif",
+    primary: "var(--font-cormorant), serif",
     secondary: "var(--font-poppins), sans-serif",
   },
 
-  /* ─────────────────────────────────────────
+  "Poiret One": {
+    primary: "var(--font-poiret_one), sans-serif",
+    secondary: "var(--font-inter), sans-serif",
+  },
+
+  Righteous: {
+    primary: "var(--font-righteous), sans-serif",
+    secondary: "var(--font-inter), sans-serif",
+  },
+
+  Staatliches: {
+    primary: "var(--font-staatliches), sans-serif",
+    secondary: "var(--font-inter), sans-serif",
+  },
+
+  "Bebas Neue": {
+    primary: "var(--font-bebas_neue), sans-serif",
+    secondary: "var(--font-inter), sans-serif",
+  },
+
+  Oswald: {
+    primary: "var(--font-oswald), sans-serif",
+    secondary: "var(--font-inter), sans-serif",
+  },
+
+  Anton: {
+    primary: "var(--font-anton), sans-serif",
+    secondary: "var(--font-inter), sans-serif",
+  },
+
+  "Archivo Black": {
+    primary: "var(--font-archivo_black), sans-serif",
+    secondary: "var(--font-inter), sans-serif",
+  },
+
+  Bungee: {
+    primary: "var(--font-bungee), sans-serif",
+    secondary: "var(--font-inter), sans-serif",
+  },
+
+  Syne: {
+    primary: "var(--font-syne), sans-serif",
+    secondary: "var(--font-inter), sans-serif",
+  },
+
+  /* =======================================================
+     ADDITIONAL SCRIPT / HANDWRITTEN
+  ======================================================= */
+
+  "League Script": {
+    primary: "var(--font-league_script), cursive",
+    secondary: "var(--font-poppins), sans-serif",
+  },
+
+  "Send Flowers": {
+    primary: "var(--font-send_flowers), cursive",
+    secondary: "var(--font-inter), sans-serif",
+  },
+
+  Stalemate: {
+    primary: "var(--font-stalemate), cursive",
+    secondary: "var(--font-inter), sans-serif",
+  },
+
+  "Meow Script": {
+    primary: "var(--font-meow_script), cursive",
+    secondary: "var(--font-inter), sans-serif",
+  },
+
+  Inspiration: {
+    primary: "var(--font-inspiration), cursive",
+    secondary: "var(--font-inter), sans-serif",
+  },
+
+  "Sassy Frass": {
+    primary: "var(--font-sassy_frass), cursive",
+    secondary: "var(--font-inter), sans-serif",
+  },
+
+  Neonderthaw: {
+    primary: "var(--font-neonderthaw), cursive",
+    secondary: "var(--font-inter), sans-serif",
+  },
+
+  Meddon: {
+    primary: "var(--font-meddon), cursive",
+    secondary: "var(--font-inter), sans-serif",
+  },
+
+  Cherish: {
+    primary: "var(--font-cherish), cursive",
+    secondary: "var(--font-inter), sans-serif",
+  },
+
+  "Grandiflora One": {
+    primary: "var(--font-grandiflora_one), cursive",
+    secondary: "var(--font-inter), sans-serif",
+  },
+
+  "Mrs Saint Delafield": {
+    primary: "var(--font-mrs_saint_delafield), cursive",
+    secondary: "var(--font-inter), sans-serif",
+  },
+
+  Srisakdi: {
+    primary: "var(--font-srisakdi), cursive",
+    secondary: "var(--font-inter), sans-serif",
+  },
+
+  "Crete Round": {
+    primary: "var(--font-crete_round), serif",
+    secondary: "var(--font-inter), sans-serif",
+  },
+
+  Arvo: {
+    primary: "var(--font-arvo), serif",
+    secondary: "var(--font-inter), sans-serif",
+  },
+
+  "Rozha One": {
+    primary: "var(--font-rozha_one), serif",
+    secondary: "var(--font-inter), sans-serif",
+  },
+
+  "Fugaz One": {
+    primary: "var(--font-fugaz_one), sans-serif",
+    secondary: "var(--font-inter), sans-serif",
+  },
+
+  Bangers: {
+    primary: "var(--font-bangers), sans-serif",
+    secondary: "var(--font-inter), sans-serif",
+  },
+
+  "Climate Crisis": {
+    primary: "var(--font-climate_crisis), sans-serif",
+    secondary: "var(--font-inter), sans-serif",
+  },
+
+  Shrikhand: {
+    primary: "var(--font-shrikhand), serif",
+    secondary: "var(--font-inter), sans-serif",
+  },
+
+  "Playwrite USA Traditional": {
+    primary: "var(--font-playwrite_usa_traditional), cursive",
+    secondary: "var(--font-inter), sans-serif",
+  },
+
+  "Playwrite Hrvatska": {
+    primary: "var(--font-playwrite_hrvatska), cursive",
+    secondary: "var(--font-inter), sans-serif",
+  },
+
+  "Playwrite Deutschland Lateinische Ausgangsschrift": {
+    primary: "var(--font-playwrite_deutschland_lateinische_ausgangsschrift), cursive",
+    secondary: "var(--font-inter), sans-serif",
+  },
+
+  "Edu NSW ACT Hand Cursive": {
+    primary: "var(--font-edu_nsw_act_hand_cursive), cursive",
+    secondary: "var(--font-inter), sans-serif",
+  },
+
+  /* =======================================================
      MONO
-  ───────────────────────────────────────── */
+  ======================================================= */
 
   "JetBrains Mono": {
     primary: "var(--font-jetbrains), monospace",
     secondary: "var(--font-inter), sans-serif",
   },
 } as const;
+
 /* =========================================================
    ACCENT COLORS
 ========================================================= */
+
 export const ACCENT_COLORS = {
   sage: "#6b8e6e",
   blush: "#e7a1b0",
@@ -632,8 +1527,6 @@ export const ACCENT_COLORS = {
   terracotta: "#c07a61",
   gold: "#b4975a",
   charcoal: "#2b2b2b",
-
-  /* NEW */
 
   emerald: "#1f7a5c",
   olive: "#768a52",
@@ -656,9 +1549,11 @@ export const ACCENT_COLORS = {
   amber: "#c88a04",
   teal: "#317873",
 } as const;
+
 /* =========================================================
    TEXT COLORS
 ========================================================= */
+
 export const TYPOGRAPHY_COLORS = {
   "Rose & Cream": {
     primary: "#33302c",
@@ -701,8 +1596,6 @@ export const TYPOGRAPHY_COLORS = {
     heading: "#2d2418",
     link: "#8a6f3c",
   },
-
-  /* NEW */
 
   "Midnight Luxe": {
     primary: "#e5e7eb",
@@ -787,16 +1680,105 @@ export const TYPOGRAPHY_COLORS = {
     heading: "#fafafa",
     link: "#fbbf24",
   },
+  "Sage & Ivory": {
+    primary: "#344036",
+    secondary: "#718071",
+    heading: "#243027",
+    link: "#55745a",
+  },
+
+  "Dusty Blue": {
+    primary: "#30404c",
+    secondary: "#718392",
+    heading: "#1e2d38",
+    link: "#4f7188",
+  },
+
+  "Mauve Romance": {
+    primary: "#4a3942",
+    secondary: "#8a737d",
+    heading: "#33252d",
+    link: "#9a5f78",
+  },
+
+  "Peach Blossom": {
+    primary: "#513b32",
+    secondary: "#987d6d",
+    heading: "#382820",
+    link: "#c26f4f",
+  },
+
+  "Sapphire Night": {
+    primary: "#e6edf7",
+    secondary: "#9aaec8",
+    heading: "#ffffff",
+    link: "#d7b96e",
+  },
+
+  "Burgundy Luxe": {
+    primary: "#eee2e3",
+    secondary: "#b59a9e",
+    heading: "#fffafa",
+    link: "#d7ae75",
+  },
+
+  "Olive Garden": {
+    primary: "#3d4130",
+    secondary: "#777b65",
+    heading: "#292d20",
+    link: "#697341",
+  },
+
+  Sandstone: {
+    primary: "#493c2d",
+    secondary: "#8d7b64",
+    heading: "#302519",
+    link: "#9b7048",
+  },
+
+  "Coastal Teal": {
+    primary: "#294441",
+    secondary: "#66827e",
+    heading: "#19332f",
+    link: "#317873",
+  },
+
+  Rosewood: {
+    primary: "#4b3438",
+    secondary: "#92777b",
+    heading: "#352326",
+    link: "#8c4a5b",
+  },
+
+  "Black & Champagne": {
+    primary: "#e4e1da",
+    secondary: "#aaa59b",
+    heading: "#fffdf5",
+    link: "#d6b97a",
+  },
+
+  "Ivory & Olive": {
+    primary: "#414332",
+    secondary: "#7d806b",
+    heading: "#292b20",
+    link: "#687344",
+  },
 } as const;
-/* =========================================================   TYPES========================================================= */
+
+/* =========================================================
+   TYPES
+========================================================= */
+
 export type ThemeKey = keyof typeof THEMES;
 export type AccentKey = keyof typeof ACCENT_COLORS;
 export type AccentFontKey = keyof typeof ACCENT_FONTS;
 export type TypographyFontKey = keyof typeof TYPOGRAPHY_FONTS;
 export type TypographyColorKey = keyof typeof TYPOGRAPHY_COLORS;
-/* =========================================================   
+
+/* =========================================================
    ACCENT GROUPS
 ========================================================= */
+
 const LIGHT_ACCENTS: AccentKey[] = [
   "sage",
   "blush",
@@ -814,12 +1796,17 @@ const LIGHT_ACCENTS: AccentKey[] = [
   "orchid",
   "dustyBlue",
 ];
+
 const NATURE_ACCENTS: AccentKey[] = ["sage", "olive", "forest", "emerald", "teal", "sand", "champagne"];
+
 const ROMANTIC_ACCENTS: AccentKey[] = ["blush", "rosewood", "plum", "lavender", "orchid", "champagne", "gold", "ivory"];
+
 const LUXURY_ACCENTS: AccentKey[] = ["gold", "champagne", "ivory", "charcoal", "wine", "copper", "mocha", "pearl"];
+
 /* =========================================================
    THEME ACCENT RULES
 ========================================================= */
+
 export const THEME_ACCENT_RULES: Record<ThemeKey, AccentKey[]> = {
   "Rose & Cream": ROMANTIC_ACCENTS,
 
@@ -856,10 +1843,35 @@ export const THEME_ACCENT_RULES: Record<ThemeKey, AccentKey[]> = {
   "Mocha Cream": ["mocha", "copper", "sand", "champagne", "gold"],
 
   "Charcoal Silk": LUXURY_ACCENTS,
+  "Sage & Ivory": ["sage", "olive", "forest", "ivory", "champagne"],
+
+  "Dusty Blue": ["dustyBlue", "slate", "teal", "sage", "ivory"],
+
+  "Mauve Romance": ["rosewood", "lavender", "orchid", "plum", "blush"],
+
+  "Peach Blossom": ["coral", "copper", "terracotta", "blush", "champagne"],
+
+  "Sapphire Night": ["midnight", "dustyBlue", "slate", "gold", "champagne"],
+
+  "Burgundy Luxe": ["wine", "rosewood", "copper", "champagne", "gold"],
+
+  "Olive Garden": ["olive", "sage", "forest", "sand", "champagne"],
+
+  Sandstone: ["sand", "mocha", "cocoa", "champagne", "terracotta"],
+
+  "Coastal Teal": ["teal", "dustyBlue", "sage", "ivory", "champagne"],
+
+  Rosewood: ["rosewood", "wine", "blush", "champagne", "ivory"],
+
+  "Black & Champagne": LUXURY_ACCENTS,
+
+  "Ivory & Olive": ["ivory", "olive", "sage", "sand", "champagne"],
 };
+
 /* =========================================================
    HELPERS
 ========================================================= */
+
 export function normalizeAccent(theme: ThemeKey, accent: AccentKey): AccentKey {
   const safeTheme: ThemeKey = theme in THEME_ACCENT_RULES ? theme : "Rose & Cream";
 

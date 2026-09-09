@@ -113,6 +113,29 @@ import {
   Nothing_You_Could_Do,
   Reenie_Beanie,
   Handlee,
+  League_Script,
+  Send_Flowers,
+  Stalemate,
+  Meow_Script,
+  Inspiration,
+  Sassy_Frass,
+  Neonderthaw,
+  Meddon,
+  Cherish,
+  Grandiflora_One,
+  Crete_Round,
+  Arvo,
+  Rozha_One,
+  Fugaz_One,
+  Bangers,
+  Climate_Crisis,
+  Shrikhand,
+  Playwrite_US_Trad,
+  Playwrite_HR,
+  Playwrite_DE_LA,
+  Edu_NSW_ACT_Cursive,
+  Mrs_Saint_Delafield,
+  Srisakdi,
   JetBrains_Mono,
 } from "next/font/google";
 
@@ -803,7 +826,136 @@ const gochiHand = Gochi_Hand({
   weight: "400",
   variable: "--font-gochi_hand",
 });
+const leagueScript = League_Script({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-league_script",
+});
 
+const sendFlowers = Send_Flowers({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-send_flowers",
+});
+
+const stalemate = Stalemate({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-stalemate",
+});
+
+const meowScript = Meow_Script({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-meow_script",
+});
+
+const inspiration = Inspiration({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-inspiration",
+});
+
+const sassyFrass = Sassy_Frass({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-sassy_frass",
+});
+
+const neonderthaw = Neonderthaw({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-neonderthaw",
+});
+
+const meddon = Meddon({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-meddon",
+});
+
+const cherish = Cherish({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-cherish",
+});
+
+const grandifloraOne = Grandiflora_One({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-grandiflora_one",
+});
+
+const creteRound = Crete_Round({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-crete_round",
+});
+
+const arvo = Arvo({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-arvo",
+});
+
+const rozhaOne = Rozha_One({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-rozha_one",
+});
+
+const fugazOne = Fugaz_One({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-fugaz_one",
+});
+
+const bangers = Bangers({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-bangers",
+});
+
+const climateCrisis = Climate_Crisis({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-climate_crisis",
+});
+
+const shrikhand = Shrikhand({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-shrikhand",
+});
+
+const playwriteUSATraditional = Playwrite_US_Trad({
+  variable: "--font-playwrite_usa_traditional",
+});
+
+const playwriteHrvatska = Playwrite_HR({
+  variable: "--font-playwrite_hrvatska",
+});
+
+const playwriteDeutschland = Playwrite_DE_LA({
+  variable: "--font-playwrite_deutschland_lateinische_ausgangsschrift",
+});
+
+const eduNSWACTHandCursive = Edu_NSW_ACT_Cursive({
+  weight: "400",
+  variable: "--font-edu_nsw_act_hand_cursive",
+});
+
+const mrsSaintDelafield = Mrs_Saint_Delafield({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-mrs_saint_delafield",
+});
+
+const srisakdi = Srisakdi({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-srisakdi",
+});
 const amaticSc = Amatic_SC({
   subsets: ["latin"],
   weight: "400",
@@ -954,6 +1106,29 @@ const fontClasses = [
   nothingYouCouldDo.variable,
   reenieBeanie.variable,
   handlee.variable,
+  leagueScript.variable,
+  sendFlowers.variable,
+  stalemate.variable,
+  meowScript.variable,
+  inspiration.variable,
+  sassyFrass.variable,
+  neonderthaw.variable,
+  meddon.variable,
+  cherish.variable,
+  grandifloraOne.variable,
+  creteRound.variable,
+  arvo.variable,
+  rozhaOne.variable,
+  fugazOne.variable,
+  bangers.variable,
+  climateCrisis.variable,
+  shrikhand.variable,
+  playwriteUSATraditional.variable,
+  playwriteHrvatska.variable,
+  playwriteDeutschland.variable,
+  eduNSWACTHandCursive.variable,
+  mrsSaintDelafield.variable,
+  srisakdi.variable,
   jetBrainsMono.variable,
 ].join(" ");
 
