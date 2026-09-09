@@ -1,283 +1,497 @@
 "use client";
 
 import Image from "next/image";
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { motion } from "framer-motion";
-import { ShieldCheck, Check, ArrowLeft } from "lucide-react";
-import { Header } from "../../(marketing)/components/header/Header";
-import { Footer } from "../../(marketing)/components/footer/Footer";
-import { H2 } from "../../../components/ui/H2";
-import { Para } from "../../../components/ui/Para";
+import { ArrowLeft, Check, Loader2, ShieldCheck } from "lucide-react";
 
-/* ──────────────────────────────────────────
-   TOKENS & ANIMATIONS
-────────────────────────────────────────── */
-const ease = [0.19, 1, 0.22, 1];
+declare global {
+  interface Window {
+    Razorpay: any;
+  }
+}
 
-const fadeUp = {
-  hidden: { opacity: 0, y: 20 },
-  show: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.8, ease },
-  },
+type PendingEvent = {
+  invite_key?: string;
+  event_type?: string;
+  customer?: {
+    name?: string;
+    email?: string;
+    phone?: string;
+  };
 };
 
-const staggerContainer = {
-  hidden: { opacity: 0 },
-  show: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.1,
-    },
-  },
+type Invite = {
+  id?: number;
+  invite_key?: string;
+  shortname?: string;
+  main_category?: string;
+  price?: number;
+  web_image?: string | null;
 };
 
-/* ──────────────────────────────────────────
-   COMPONENT
-────────────────────────────────────────── */
-export default function Checkout({ invite }: any) {
+export default function CheckoutPage({ invite }: { invite?: Invite }) {
   const router = useRouter();
+
   const [mounted, setMounted] = useState(false);
+  const [loading, setLoading] = useState(false);
+
   const [formData, setFormData] = useState({
     name: "",
     email: "",
     phone: "",
   });
 
+  const [pending, setPending] = useState<PendingEvent | null>(null);
+
   useEffect(() => {
     setMounted(true);
+
+    const stored = sessionStorage.getItem("pending_event");
+
+    if (stored) {
+      try {
+        setPending(JSON.parse(stored));
+      } catch {
+        sessionStorage.removeItem("pending_event");
+      }
+    }
+
+    const script = document.createElement("script");
+
+    script.src = "https://checkout.razorpay.com/v1/checkout.js";
+
+    script.async = true;
+
+    document.body.appendChild(script);
+
+    return () => {
+      script.remove();
+    };
   }, []);
 
-  if (!mounted) return null;
+  useEffect(() => {
+    const customer = pending?.customer;
 
-  // Fallback data if API wrapper is dynamic
-  const itemPrice = invite?.price || 1699;
-  const itemName = invite?.shortname || "Luna Veil";
-  const itemCategory = invite?.main_category || "Wedding";
+    if (!customer) return;
 
-  function handlePaymentSubmit(e: React.FormEvent) {
+    setFormData({
+      name: customer.name ?? "",
+      email: customer.email ?? "",
+      phone: customer.phone ?? "",
+    });
+  }, [pending]);
+
+  if (!mounted) {
+    return null;
+  }
+
+  const price = Number(invite?.price ?? 1699);
+
+  const itemName = invite?.shortname ?? "Moments Era Invitation";
+
+  const category = invite?.main_category ?? pending?.event_type ?? "Wedding";
+
+  function loadRazorpay(): Promise<void> {
+    if (typeof window !== "undefined" && window.Razorpay) {
+      return Promise.resolve();
+    }
+
+    return new Promise((resolve, reject) => {
+      const existing = document.querySelector<HTMLScriptElement>(
+        'script[src="https://checkout.razorpay.com/v1/checkout.js"]',
+      );
+
+      if (existing) {
+        existing.addEventListener("load", () => resolve(), { once: true });
+        existing.addEventListener(
+          "error",
+          () => reject(new Error("Razorpay checkout failed to load.")),
+          { once: true },
+        );
+        return;
+      }
+
+      const script = document.createElement("script");
+      script.src = "https://checkout.razorpay.com/v1/checkout.js";
+      script.async = true;
+      script.onload = () => resolve();
+      script.onerror = () =>
+        reject(new Error("Razorpay checkout failed to load."));
+      document.body.appendChild(script);
+    });
+  }
+
+  function getApiBase() {
+    const raw = process.env.NEXT_PUBLIC_API_URL?.trim();
+
+    if (!raw) {
+      throw new Error("NEXT_PUBLIC_API_URL is not configured.");
+    }
+
+    return raw.replace(/\/+$/, "").replace(/\/api$/, "");
+  }
+
+  async function parseJsonResponse(response: Response) {
+    const contentType = response.headers.get("content-type") || "";
+
+    if (!contentType.includes("application/json")) {
+      const text = await response.text();
+      throw new Error(
+        `Payment API returned ${response.status} ${response.statusText}. ` +
+          `Expected JSON but received ${contentType || "non-JSON response"}. ` +
+          text.slice(0, 200),
+      );
+    }
+
+    return response.json();
+  }
+
+  async function createOrder() {
+    const url = `${getApiBase()}/api/orders`;
+    const inviteKey = invite?.invite_key ?? pending?.invite_key;
+
+    if (!inviteKey) {
+      throw new Error("Invitation key is missing.");
+    }
+
+    const response = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+        Authorization: `Bearer ${getAccessToken()}`,
+      },
+      credentials: "include",
+      body: JSON.stringify({
+        event_key: sessionStorage.getItem("active_event_key"),
+        invite_key: inviteKey,
+        name: formData.name.trim(),
+        email: formData.email.trim(),
+        phone: formData.phone.trim(),
+      }),
+    });
+
+    const result = await parseJsonResponse(response);
+
+    if (!response.ok) {
+      throw new Error(
+        result?.error ||
+          result?.message ||
+          "Unable to create order.",
+      );
+    }
+
+    if (!result?.order_id) {
+      throw new Error("Razorpay order ID was not returned by the server.");
+    }
+
+    return result;
+  }
+
+  async function verifyPayment(response: any) {
+    const url = `${getApiBase()}/api/payments/razorpay/verify`;
+
+    const result = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+        Authorization: `Bearer ${getAccessToken()}`,
+      },
+      credentials: "include",
+      body: JSON.stringify({
+        razorpay_order_id: response.razorpay_order_id,
+        razorpay_payment_id: response.razorpay_payment_id,
+        razorpay_signature: response.razorpay_signature,
+      }),
+    });
+
+    const data = await parseJsonResponse(result);
+
+    if (!result.ok || !data?.verified) {
+      throw new Error(
+        data?.error ||
+          data?.message ||
+          "Payment verification failed.",
+      );
+    }
+
+    return data;
+  }
+
+  async function handlePayment(e: React.FormEvent) {
     e.preventDefault();
 
-    // Stage customer flow data temporarily next to invite info
-    const ongoingSession = localStorage.getItem("pending_event");
-    const parsed = ongoingSession ? JSON.parse(ongoingSession) : {};
+    if (!process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID) {
+      alert("Razorpay key is not configured.");
+      return;
+    }
 
-    localStorage.setItem(
-      "pending_event",
-      JSON.stringify({
-        ...parsed,
-        customer: formData,
-        status: "payment_intent_created",
-      }),
-    );
+    if (!formData.name.trim()) {
+      alert("Please enter your name.");
+      return;
+    }
 
-    // Push into onboarding/studio setup ecosystem
-    router.push(`/invites/${invite?.main_category || "wedding"}/${invite?.invite_key || "luna"}/onboarding`);
+    if (!formData.email.trim()) {
+      alert("Please enter your email.");
+      return;
+    }
+
+    if (!formData.phone.trim()) {
+      alert("Please enter your phone number.");
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      await loadRazorpay();
+
+      const order = await createOrder();
+
+      const options = {
+        key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
+
+        amount: order.amount_paise,
+
+        currency: order.currency || "INR",
+
+        name: "Moments Era",
+
+        description: `Invitation - ${itemName}`,
+
+        order_id: order.order_id,
+
+        prefill: {
+          name: formData.name,
+          email: formData.email,
+          contact: formData.phone,
+        },
+
+        theme: {
+          color: "var(--accent-primary)",
+        },
+
+        modal: {
+          ondismiss() {
+            setLoading(false);
+          },
+        },
+
+        handler: async (response: any) => {
+          try {
+            await verifyPayment(response);
+
+            sessionStorage.removeItem("pending_event");
+
+            router.push(`/account/payment/success?order=${encodeURIComponent(order.order_id)}`);
+          } catch (error) {
+            console.error("Payment verification failed:", error);
+
+            router.push(`/account/payment/failed?order=${encodeURIComponent(order.order_id)}`);
+          }
+        },
+      };
+
+      const razorpay = new window.Razorpay(options);
+
+      razorpay.on("payment.failed", () => {
+        router.push(`/account/payment/failed?order=${encodeURIComponent(order.order_id)}`);
+      });
+
+      razorpay.open();
+    } catch (error) {
+      console.error(error);
+
+      alert(error instanceof Error ? error.message : "Unable to start payment.");
+
+      setLoading(false);
+    }
   }
 
   return (
-    <main className="relative min-h-screen w-full overflow-hidden bg-[var(--background)] text-[var(--text-primary)] selection:bg-[var(--accent-primary)] selection:text-white">
-      <Header />
-
-      {/* ─────────────────────────────
-          ARCHITECTURE LINES
-       ───────────────────────────── */}
-      <div className="pointer-events-none fixed inset-0 z-0">
-        <div className="absolute top-0 right-1/4 hidden h-full w-px bg-[var(--border-color)] lg:block" />
-        <div className="absolute top-0 left-1/3 hidden h-full w-px bg-[var(--border-color)] xl:block" />
-      </div>
-
-      {/* ─────────────────────────────
-          CONTENT WRAPPER
-       ───────────────────────────── */}
-      <div className="relative z-10 mx-auto max-w-[1800px] px-6 pt-[18vh] pb-32 md:px-12 xl:px-20">
-        {/* Back navigation element */}
+    <main className="min-h-screen bg-[var(--background)] text-[var(--text-primary)]">
+      <div className="mx-auto max-w-[1400px] px-6 py-12 md:px-12 lg:py-20">
         <button
+          type="button"
           onClick={() => router.back()}
-          className="group mb-8 flex items-center gap-2 text-[10px] font-bold tracking-[0.3em] text-[var(--text-muted)] uppercase transition-colors hover:text-[var(--text-primary)]"
+          className="flex items-center gap-2 text-[10px] font-bold tracking-widest text-[var(--text-muted)] uppercase"
         >
-          <ArrowLeft size={12} className="transition-transform group-hover:-translate-x-1" />
-          Back to invite details
+          <ArrowLeft size={14} />
+          Back
         </button>
 
-        <div className="grid grid-cols-1 items-start gap-16 lg:grid-cols-12">
-          {/* ─────────────────────────────
-              LEFT COLUMN: CHECKOUT FORM
-           ───────────────────────────── */}
-          <div className="lg:col-span-7 xl:col-span-8">
-            <motion.div initial="hidden" animate="show" 
-            // variants={fadeUp}
-             className="max-w-[620px]">
-              <H2 className="text-black">Checkout</H2>
-              <Para>
-                Provide your basic billing identity below. Your structural timeline configurations, media files, and Malayalam copy
-                preferences will be provisioned directly inside your custom studio dashboard immediately following payment.
-              </Para>
+        <div className="mt-16 grid gap-16 lg:grid-cols-12">
+          {/* FORM */}
 
-              <form onSubmit={handlePaymentSubmit} className="mt-12 space-y-10">
-                {/* Section 01: Identity */}
-                <div className="space-y-6">
-                  <div className="flex items-center gap-3 border-b border-[var(--border-color)] pb-3">
-                    <span className="text-[10px] font-black tracking-widest text-[var(--text-muted)]">01 /</span>
-                    <h3 className="text-[11px] font-bold tracking-[0.2em] uppercase">Contact Details</h3>
-                  </div>
+          <div className="lg:col-span-7">
+            <p className="text-[10px] font-bold tracking-[0.3em] text-[var(--accent-primary)] uppercase">Secure checkout</p>
 
-                  <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-                    <div className="flex flex-col gap-2">
-                      <label className="text-[10px] font-bold tracking-widest text-[var(--text-muted)] uppercase">Full Name</label>
-                      <input
-                        type="text"
-                        required
-                        value={formData.name}
-                        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                        placeholder="E.g. Rahul Nair"
-                        className="w-full rounded-none border border-[var(--border-color)] bg-white px-5 py-4 text-sm transition-all outline-none focus:border-[var(--text-primary)]"
-                      />
-                    </div>
+            <h1 className="mt-4 text-5xl font-black tracking-[-0.06em]">
+              Finish your
+              <br />
+              invitation.
+            </h1>
 
-                    <div className="flex flex-col gap-2">
-                      <label className="text-[10px] font-bold tracking-widest text-[var(--text-muted)] uppercase">Email Address</label>
-                      <input
-                        type="email"
-                        required
-                        value={formData.email}
-                        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                        placeholder="name@domain.com"
-                        className="w-full rounded-none border border-[var(--border-color)] bg-white px-5 py-4 text-sm transition-all outline-none focus:border-[var(--text-primary)]"
-                      />
-                    </div>
-                  </div>
+            <p className="mt-6 max-w-xl text-sm leading-7 text-[var(--text-secondary)]">
+              Your invitation draft is ready. Complete payment to unlock the Moments Era Studio.
+            </p>
 
-                  <div className="flex flex-col gap-2">
-                    <label className="text-[10px] font-bold tracking-widest text-[var(--text-muted)] uppercase">
-                      Phone Number (WhatsApp Updates Line)
-                    </label>
-                    <input
-                      type="tel"
-                      required
-                      value={formData.phone}
-                      onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                      placeholder="+91 98765 43210"
-                      className="w-full rounded-none border border-[var(--border-color)] bg-white px-5 py-4 text-sm transition-all outline-none focus:border-[var(--text-primary)]"
-                    />
-                  </div>
-                </div>
+            <form onSubmit={handlePayment} className="mt-12 space-y-8">
+              <Field
+                label="Full Name"
+                value={formData.name}
+                placeholder="Rahul Nair"
+                onChange={(value) =>
+                  setFormData({
+                    ...formData,
+                    name: value,
+                  })
+                }
+              />
 
-                {/* Section 02: Native Gateways */}
-                <div className="space-y-6">
-                  <div className="flex items-center gap-3 border-b border-[var(--border-color)] pb-3">
-                    <span className="text-[10px] font-black tracking-widest text-[var(--text-muted)]">02 /</span>
-                    <h3 className="text-[11px] font-bold tracking-[0.2em] uppercase">Payment Integration</h3>
-                  </div>
+              <Field
+                label="Email Address"
+                type="email"
+                value={formData.email}
+                placeholder="name@example.com"
+                onChange={(value) =>
+                  setFormData({
+                    ...formData,
+                    email: value,
+                  })
+                }
+              />
 
-                  <div className="flex items-center justify-between border border-[var(--text-primary)] bg-white p-5">
-                    <div className="flex items-center gap-4">
-                      <div className="flex h-4 w-4 items-center justify-center rounded-full border border-[var(--text-primary)]">
-                        <div className="h-2 w-2 rounded-full bg-[var(--text-primary)]" />
-                      </div>
-                      <div>
-                        <p className="text-xs font-bold tracking-wider uppercase">Instant Secure Checkout</p>
-                        <p className="mt-0.5 text-[10px] text-[var(--text-muted)]">UPI, Cards, NetBanking, GooglePay</p>
-                      </div>
-                    </div>
+              <Field
+                label="Phone / WhatsApp"
+                type="tel"
+                value={formData.phone}
+                placeholder="+91 98765 43210"
+                onChange={(value) =>
+                  setFormData({
+                    ...formData,
+                    phone: value,
+                  })
+                }
+              />
 
-                    <div className="flex gap-1.5 opacity-60">
-                      <span className="border border-[var(--border-color)] px-1.5 py-0.5 text-[8px] font-black tracking-wider uppercase">
-                        UPI
-                      </span>
-                      <span className="border border-[var(--border-color)] px-1.5 py-0.5 text-[8px] font-black tracking-wider uppercase">
-                        CARD
-                      </span>
-                    </div>
-                  </div>
-                </div>
+              <button
+                type="submit"
+                disabled={loading}
+                className="premium-button flex w-full items-center justify-center gap-3 rounded-full px-10 py-5 text-[10px] font-black tracking-[0.2em] uppercase disabled:opacity-50 sm:w-auto"
+              >
+                {loading ? (
+                  <>
+                    <Loader2 size={15} className="animate-spin" />
+                    Processing
+                  </>
+                ) : (
+                  <>
+                    Pay ₹{price}
+                    <Check size={15} />
+                  </>
+                )}
+              </button>
 
-                {/* Submit Core Action */}
-                <div className="pt-4">
-                  <button
-                    type="submit"
-                    className="premium-button w-full rounded-full px-12 py-5 text-center text-xs font-black tracking-[0.2em] uppercase sm:w-auto"
-                  >
-                    Pay ₹{itemPrice} & Initialize Studio
-                  </button>
-
-                  <div className="mt-4 flex items-center gap-2 text-[10px] tracking-widest text-[var(--text-muted)] uppercase">
-                    <ShieldCheck size={12} className="text-[var(--accent-primary)]" />
-                    Secure encrypted 256-bit transactions natively parsed via Razorpay
-                  </div>
-                </div>
-              </form>
-            </motion.div>
+              <div className="flex items-center gap-2 text-[9px] tracking-widest text-[var(--text-muted)] uppercase">
+                <ShieldCheck size={13} className="text-[var(--accent-primary)]" />
+                Secure payment powered by Razorpay
+              </div>
+            </form>
           </div>
 
-          {/* ─────────────────────────────
-              RIGHT COLUMN: ORDER SUMMARY
-           ───────────────────────────── */}
-          <div className="lg:col-span-5 xl:col-span-4">
-            <motion.div
-              initial="hidden"
-              animate="show"
-              variants={staggerContainer}
-              className="sticky top-[15vh] rounded-[40px] border border-[var(--border-color)] bg-white p-8 shadow-sm"
-            >
-              <h2 className="text-xs font-bold tracking-[0.2em] text-[var(--text-primary)] uppercase">Order Summary</h2>
+          {/* SUMMARY */}
 
-              {/* Product Card Entity */}
-              <div className="mt-6 flex gap-4 border-b border-[var(--border-color)] pb-6">
-                <div className="relative aspect-[4/3] w-28 overflow-hidden rounded-2xl border border-[var(--border-color)] bg-[var(--background)]">
-                  <Image src={`https://picsum.photos/seed/100/400/300`} alt={itemName} fill className="object-cover" />
+          <div className="lg:col-span-5">
+            <div className="sticky top-10 border border-[var(--border-color)] bg-white p-8">
+              <p className="text-[10px] font-bold tracking-[0.25em] uppercase">Order Summary</p>
+
+              <div className="mt-8 flex gap-5 border-b border-[var(--border-color)] pb-8">
+                <div className="relative h-24 w-28 overflow-hidden bg-[var(--background)]">
+                  <Image src={invite?.web_image || "https://picsum.photos/400/300"} alt={itemName} fill className="object-cover" />
                 </div>
-                <div className="flex flex-col justify-between py-1">
-                  <div>
-                    <span className="text-[9px] font-bold tracking-widest text-[var(--accent-primary)] uppercase">{itemCategory}</span>
-                    <h4 className="mt-0.5 text-base font-bold tracking-tight text-[var(--text-primary)] uppercase">{itemName}</h4>
-                  </div>
-                  <span className="text-[10px] font-medium tracking-widest text-[var(--text-muted)] uppercase">Standard License</span>
+
+                <div>
+                  <span className="text-[9px] font-bold tracking-widest text-[var(--accent-primary)] uppercase">{category}</span>
+
+                  <h2 className="mt-2 text-xl font-bold">{itemName}</h2>
+
+                  <p className="mt-2 text-[9px] tracking-widest text-[var(--text-muted)] uppercase">Standard License</p>
                 </div>
               </div>
 
-              {/* Included Microfeatures checklist */}
-              <div className="space-y-3 border-b border-[var(--border-color)] py-6 text-[11px] font-medium tracking-wide text-[var(--text-secondary)]">
-                {[
-                  "Bilingual Toggle Architecture (English / Malayalam)",
-                  "Live Real-Time Countdown Experience Ticker",
-                  "Integrated Google Maps One-Tap Nav Modules",
-                  "Atmospheric Streamlined Background Music Support",
-                ].map((feature, idx) => (
-                  <div key={idx} className="flex items-start gap-2.5">
-                    <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[var(--accent-primary)] text-[9px] text-white">
-                      <Check size={10} strokeWidth={3} />
-                    </span>
-                    <span>{feature}</span>
-                  </div>
-                ))}
-              </div>
+              <div className="space-y-4 py-8">
+                <Row label="Invitation" value={`₹${price}.00`} />
 
-              {/* Precise Mathematical Math Total Calculation Lines */}
-              <div className="space-y-3 pt-6">
-                <div className="flex justify-between text-xs text-[var(--text-secondary)]">
-                  <span className="text-[10px] tracking-widest uppercase">Subtotal</span>
-                  <span className="font-bold">₹{itemPrice}.00</span>
-                </div>
-                <div className="flex justify-between text-xs text-[var(--text-secondary)]">
-                  <span className="text-[10px] tracking-widest uppercase">Platform Setup / GST</span>
-                  <span className="text-[10px] tracking-widest text-[var(--text-muted)] uppercase italic">Included</span>
-                </div>
+                <Row label="Platform setup" value="Included" />
 
-                <div className="my-2 h-px bg-[var(--border-color)]" />
-
-                <div className="flex items-baseline justify-between pt-1">
-                  <span className="text-xs font-black tracking-[0.15em] uppercase">Total Due</span>
-                  <span className="text-3xl font-black tracking-tighter">₹{itemPrice}</span>
+                <div className="border-t border-[var(--border-color)] pt-5">
+                  <Row label="Total" value={`₹${price}`} strong />
                 </div>
               </div>
-            </motion.div>
+
+              <div className="border-t border-[var(--border-color)] pt-6">
+                <p className="text-[10px] leading-5 text-[var(--text-muted)]">
+                  After successful payment, your invitation will be unlocked in Moments Era Studio.
+                </p>
+              </div>
+            </div>
           </div>
         </div>
       </div>
-      <Footer />
     </main>
   );
+}
+
+function Field({
+  label,
+  value,
+  placeholder,
+  type = "text",
+  onChange,
+}: {
+  label: string;
+  value: string;
+  placeholder?: string;
+  type?: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <label className="block">
+      <span className="mb-2 block text-[10px] font-bold tracking-widest text-[var(--text-muted)] uppercase">{label}</span>
+
+      <input
+        required
+        type={type}
+        value={value}
+        placeholder={placeholder}
+        onChange={(e) => onChange(e.target.value)}
+        className="w-full border border-[var(--border-color)] bg-white px-5 py-4 text-sm outline-none focus:border-[var(--text-primary)]"
+      />
+    </label>
+  );
+}
+
+function Row({ label, value, strong = false }: { label: string; value: string; strong?: boolean }) {
+  return (
+    <div className="flex items-center justify-between">
+      <span
+        className={`text-[10px] tracking-widest uppercase ${strong ? "font-black text-[var(--text-primary)]" : "text-[var(--text-muted)]"}`}
+      >
+        {label}
+      </span>
+
+      <span className={strong ? "text-3xl font-black tracking-tighter" : "text-sm font-bold"}>{value}</span>
+    </div>
+  );
+}
+
+function getAccessToken() {
+  if (typeof window === "undefined") {
+    return "";
+  }
+
+  return localStorage.getItem("access_token") || "";
 }
