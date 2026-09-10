@@ -54,7 +54,7 @@ import { Para } from "../../../../../components/ui/Para";
 
 import { getAccessToken, refreshSession } from "../../../../../lib/api/apiClient";
 
-import { submitOnboarding } from "./onboarding/actions";
+import { createBuyNowEvent, submitOnboarding } from "./onboarding/actions";
 
 /* ──────────────────────────────────────────
    TOKENS
@@ -272,19 +272,141 @@ export default function InviteInner({ invite }: any) {
      BUY NOW
   ───────────────────────────── */
 
-  const handleBuyNow = () => {
-    sessionStorage.setItem(
-      "pending_event",
-      JSON.stringify({
-        invite_key: invite.invite_key,
+  const handleBuyNow = async () => {
+    if (checkingAuth) {
+      return;
+    }
 
+    setCheckingAuth(true);
+
+    try {
+      /*
+       * ============================================================
+       * 1. SAVE BUY NOW INTENT
+       * ============================================================
+       *
+       * This MUST contain action: "buy_now".
+       *
+       * LoginPage uses this value to distinguish Buy Now
+       * from Customize.
+       */
+      const pendingEvent = {
+        invite_key: invite.invite_key,
         event_type: invite.main_category,
 
-        created_at: Date.now(),
-      }),
-    );
+        action: "buy_now" as const,
 
-    router.push("/account/checkout");
+        // Checkout display information
+        shortname: invite.shortname,
+        price: invite.price,
+        web_image: invite.web_image,
+
+        created_at: Date.now(),
+      };
+
+      sessionStorage.setItem("pending_event", JSON.stringify(pendingEvent));
+
+      /*
+       * A previous Customize event must never be reused.
+       */
+      sessionStorage.removeItem("active_event_key");
+
+      /*
+       * ============================================================
+       * 2. CHECK AUTHENTICATION
+       * ============================================================
+       */
+      let token = getAccessToken();
+
+      if (!token) {
+        try {
+          const refreshed = await refreshSession();
+
+          token = refreshed?.accessToken ?? getAccessToken();
+        } catch {
+          token = null;
+        }
+      }
+
+      /*
+       * ============================================================
+       * 3. NOT LOGGED IN
+       * ============================================================
+       *
+       * DO NOT create an event here.
+       *
+       * Login page will create the event after authentication.
+       */
+      if (!token) {
+        router.replace("/account/login");
+        return;
+      }
+
+      /*
+       * ============================================================
+       * 4. ALREADY LOGGED IN
+       * ============================================================
+       *
+       * Create dummy event immediately.
+       *
+       * IMPORTANT:
+       * Do NOT check onboarding_data here.
+       * Buy Now never uses onboarding.
+       */
+      const result = await createBuyNowEvent({
+        invite_key: invite.invite_key,
+        event_type: invite.main_category,
+
+        shortname: invite.shortname,
+        price: invite.price,
+        web_image: invite.web_image,
+
+        bride: "Bride",
+        groom: "Groom",
+        event_date: "2026-12-31",
+      } as Parameters<typeof createBuyNowEvent>[0]);
+
+      /*
+       * ============================================================
+       * 5. VERIFY EVENT
+       * ============================================================
+       */
+      if (!result?.event_key) {
+        throw new Error("Unable to create the invitation event.");
+      }
+
+      /*
+       * ============================================================
+       * 6. SAVE REAL EVENT KEY
+       * ============================================================
+       */
+      sessionStorage.setItem("active_event_key", result.event_key);
+
+      /*
+       * Keep Buy Now state.
+       */
+      sessionStorage.setItem(
+        "pending_event",
+        JSON.stringify({
+          ...pendingEvent,
+          action: "buy_now",
+          event_key: result.event_key,
+        }),
+      );
+
+      /*
+       * ============================================================
+       * 7. DIRECTLY TO CHECKOUT
+       * ============================================================
+       */
+      router.replace("/account/checkout");
+    } catch (error) {
+      console.error("Buy Now failed:", error);
+
+      alert(error instanceof Error ? error.message : "Unable to continue.");
+    } finally {
+      setCheckingAuth(false);
+    }
   };
 
   /* ─────────────────────────────
@@ -369,8 +491,9 @@ export default function InviteInner({ invite }: any) {
                     type="button"
                     className="rounded-full border border-black bg-white px-6 py-5 text-xs font-black tracking-[0.2em] text-black uppercase transition-all hover:border-[var(--accent-primary)] hover:text-white"
                     onClick={handleBuyNow}
+                    disabled={checkingAuth}
                   >
-                    Buy Now
+                    {checkingAuth ? "Preparing..." : "Buy Now"}
                   </Button>
                 </div>
               </div>

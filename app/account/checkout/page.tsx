@@ -5,6 +5,8 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Check, Loader2, ShieldCheck } from "lucide-react";
 
+import { getAccessToken, refreshSession } from "../../../lib/api/apiClient";
+
 declare global {
   interface Window {
     Razorpay: any;
@@ -14,6 +16,10 @@ declare global {
 type PendingEvent = {
   invite_key?: string;
   event_type?: string;
+  action?: "buy_now" | "customize";
+  shortname?: string;
+  price?: number;
+  web_image?: string | null;
   customer?: {
     name?: string;
     email?: string;
@@ -86,11 +92,13 @@ export default function CheckoutPage({ invite }: { invite?: Invite }) {
     return null;
   }
 
-  const price = Number(invite?.price ?? 1699);
+  const price = Number(invite?.price ?? pending?.price ?? 1699);
 
-  const itemName = invite?.shortname ?? "Moments Era Invitation";
+  const itemName = invite?.shortname ?? pending?.shortname ?? "Moments Era Invitation";
 
   const category = invite?.main_category ?? pending?.event_type ?? "Wedding";
+
+  const webImage = invite?.web_image ?? pending?.web_image ?? "https://picsum.photos/400/300";
 
   function loadRazorpay(): Promise<void> {
     if (typeof window !== "undefined" && window.Razorpay) {
@@ -98,17 +106,11 @@ export default function CheckoutPage({ invite }: { invite?: Invite }) {
     }
 
     return new Promise((resolve, reject) => {
-      const existing = document.querySelector<HTMLScriptElement>(
-        'script[src="https://checkout.razorpay.com/v1/checkout.js"]',
-      );
+      const existing = document.querySelector<HTMLScriptElement>('script[src="https://checkout.razorpay.com/v1/checkout.js"]');
 
       if (existing) {
         existing.addEventListener("load", () => resolve(), { once: true });
-        existing.addEventListener(
-          "error",
-          () => reject(new Error("Razorpay checkout failed to load.")),
-          { once: true },
-        );
+        existing.addEventListener("error", () => reject(new Error("Razorpay checkout failed to load.")), { once: true });
         return;
       }
 
@@ -116,8 +118,7 @@ export default function CheckoutPage({ invite }: { invite?: Invite }) {
       script.src = "https://checkout.razorpay.com/v1/checkout.js";
       script.async = true;
       script.onload = () => resolve();
-      script.onerror = () =>
-        reject(new Error("Razorpay checkout failed to load."));
+      script.onerror = () => reject(new Error("Razorpay checkout failed to load."));
       document.body.appendChild(script);
     });
   }
@@ -147,24 +148,81 @@ export default function CheckoutPage({ invite }: { invite?: Invite }) {
     return response.json();
   }
 
+  async function ensureAccessToken() {
+    let token = getAccessToken();
+
+    if (token) {
+      return token;
+    }
+
+    try {
+      const result = await refreshSession();
+      token = result?.accessToken ?? getAccessToken();
+
+      if (token) {
+        return token;
+      }
+    } catch (error) {
+      console.error("Session refresh failed:", error);
+    }
+
+    return null;
+  }
+
+  function getActiveEventKey() {
+    const eventKey = sessionStorage.getItem("active_event_key")?.trim();
+
+    if (!eventKey) {
+      throw new Error("Invitation event is missing. Please start again from the invitation page.");
+    }
+
+    return eventKey;
+  }
+
   async function createOrder() {
     const url = `${getApiBase()}/api/orders`;
     const inviteKey = invite?.invite_key ?? pending?.invite_key;
-
     if (!inviteKey) {
       throw new Error("Invitation key is missing.");
     }
+
+    const token = await ensureAccessToken();
+
+    if (!token) {
+      sessionStorage.setItem(
+        "pending_event",
+        JSON.stringify({
+          ...pending,
+          invite_key: inviteKey,
+          event_type: invite?.main_category ?? pending?.event_type ?? "Wedding",
+          action: "buy_now",
+          shortname: itemName,
+          price,
+          web_image: webImage,
+          customer: {
+            name: formData.name.trim(),
+            email: formData.email.trim(),
+            phone: formData.phone.trim(),
+          },
+        }),
+      );
+
+      router.push("/account/login");
+      throw new Error("Please sign in to continue.");
+    }
+
+    const eventKey = getActiveEventKey();
 
     const response = await fetch(url, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         Accept: "application/json",
-        Authorization: `Bearer ${getAccessToken()}`,
+        Authorization: `Bearer ${token}`,
       },
       credentials: "include",
       body: JSON.stringify({
-        event_key: sessionStorage.getItem("active_event_key"),
+        event_key: eventKey,
         invite_key: inviteKey,
         name: formData.name.trim(),
         email: formData.email.trim(),
@@ -175,11 +233,7 @@ export default function CheckoutPage({ invite }: { invite?: Invite }) {
     const result = await parseJsonResponse(response);
 
     if (!response.ok) {
-      throw new Error(
-        result?.error ||
-          result?.message ||
-          "Unable to create order.",
-      );
+      throw new Error(result?.error || result?.message || "Unable to create order.");
     }
 
     if (!result?.order_id) {
@@ -192,12 +246,18 @@ export default function CheckoutPage({ invite }: { invite?: Invite }) {
   async function verifyPayment(response: any) {
     const url = `${getApiBase()}/api/payments/razorpay/verify`;
 
+    const token = await ensureAccessToken();
+
+    if (!token) {
+      throw new Error("Your session has expired. Please sign in again.");
+    }
+
     const result = await fetch(url, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         Accept: "application/json",
-        Authorization: `Bearer ${getAccessToken()}`,
+        Authorization: `Bearer ${token}`,
       },
       credentials: "include",
       body: JSON.stringify({
@@ -210,11 +270,7 @@ export default function CheckoutPage({ invite }: { invite?: Invite }) {
     const data = await parseJsonResponse(result);
 
     if (!result.ok || !data?.verified) {
-      throw new Error(
-        data?.error ||
-          data?.message ||
-          "Payment verification failed.",
-      );
+      throw new Error(data?.error || data?.message || "Payment verification failed.");
     }
 
     return data;
@@ -270,7 +326,7 @@ export default function CheckoutPage({ invite }: { invite?: Invite }) {
         },
 
         theme: {
-          color: "var(--accent-primary)",
+          color: "#111111",
         },
 
         modal: {
@@ -283,11 +339,43 @@ export default function CheckoutPage({ invite }: { invite?: Invite }) {
           try {
             await verifyPayment(response);
 
+            const paymentSnapshot = {
+              orderId: response.razorpay_order_id || order.order_id,
+              paymentId: response.razorpay_payment_id || "",
+              orderKey: order.order_key || "",
+              amount: Number(order.amount ?? order.amount_paise / 100),
+              amountPaise: Number(order.amount_paise ?? 0),
+              currency: order.currency || "INR",
+              eventKey: sessionStorage.getItem("active_event_key") || "",
+              inviteKey: invite?.invite_key ?? pending?.invite_key ?? "",
+              invitationName: itemName,
+              customerName: formData.name.trim(),
+              customerEmail: formData.email.trim(),
+              customerPhone: formData.phone.trim(),
+              paidAt: new Date().toISOString(),
+            };
+
+            sessionStorage.setItem("payment_success", JSON.stringify(paymentSnapshot));
+
+            sessionStorage.removeItem("payment_pending");
             sessionStorage.removeItem("pending_event");
 
-            router.push(`/account/payment/success?order=${encodeURIComponent(order.order_id)}`);
+            router.push(`/account/payment/success?order=${encodeURIComponent(response.razorpay_order_id || order.order_id)}`);
           } catch (error) {
             console.error("Payment verification failed:", error);
+
+            sessionStorage.setItem(
+              "payment_pending",
+              JSON.stringify({
+                orderId: order.order_id,
+                orderKey: order.order_key || "",
+                amount: Number(order.amount ?? order.amount_paise / 100),
+                amountPaise: Number(order.amount_paise ?? 0),
+                currency: order.currency || "INR",
+                eventKey: sessionStorage.getItem("active_event_key") || "",
+                invitationName: itemName,
+              }),
+            );
 
             router.push(`/account/payment/failed?order=${encodeURIComponent(order.order_id)}`);
           }
@@ -296,9 +384,23 @@ export default function CheckoutPage({ invite }: { invite?: Invite }) {
 
       const razorpay = new window.Razorpay(options);
 
-      razorpay.on("payment.failed", () => {
-        router.push(`/account/payment/failed?order=${encodeURIComponent(order.order_id)}`);
-      });
+     razorpay.on("payment.failed", (response: any) => {
+       sessionStorage.setItem(
+         "payment_pending",
+         JSON.stringify({
+           orderId: order.order_id,
+           orderKey: order.order_key || "",
+           amount: Number(order.amount ?? order.amount_paise / 100),
+           amountPaise: Number(order.amount_paise ?? 0),
+           currency: order.currency || "INR",
+           eventKey: sessionStorage.getItem("active_event_key") || "",
+           invitationName: itemName,
+           failureReason: response?.error?.description || "",
+         }),
+       );
+
+       router.push(`/account/payment/failed?order=${encodeURIComponent(order.order_id)}`);
+     });
 
       razorpay.open();
     } catch (error) {
@@ -410,7 +512,7 @@ export default function CheckoutPage({ invite }: { invite?: Invite }) {
 
               <div className="mt-8 flex gap-5 border-b border-[var(--border-color)] pb-8">
                 <div className="relative h-24 w-28 overflow-hidden bg-[var(--background)]">
-                  <Image src={invite?.web_image || "https://picsum.photos/400/300"} alt={itemName} fill className="object-cover" />
+                  <Image src={webImage} alt={itemName} fill className="object-cover" />
                 </div>
 
                 <div>
@@ -486,12 +588,4 @@ function Row({ label, value, strong = false }: { label: string; value: string; s
       <span className={strong ? "text-3xl font-black tracking-tighter" : "text-sm font-bold"}>{value}</span>
     </div>
   );
-}
-
-function getAccessToken() {
-  if (typeof window === "undefined") {
-    return "";
-  }
-
-  return localStorage.getItem("access_token") || "";
 }
