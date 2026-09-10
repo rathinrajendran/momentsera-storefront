@@ -1,31 +1,31 @@
 "use client";
 import React, { useMemo } from "react";
 import { ThemeWrapper } from "../core/wrappers/ThemeWrapper";
-import Luna from "./luna/page";
-import Sora from "./sora/page";
 import { getThemeRadius } from "../core/config/themeConfigs";
 import EventCalendar from "../../../../components/ui/EventCalendar";
 import DesignedByFooter from "../../../editor/[event_key]/components/DesignedByFooter";
 import { useUnlockedSections } from "../../../../hooks/useUnlockedSections";
 import { PasswordDialog } from "../../../editor/[event_key]/components/publish/PasswordDialog";
-import Aura from "./aura/page";
 import Nuvo from "./nuvo/page";
-import Mira from "./mira/page";
-import Vibe from "./vibe/page";
-import Nexa from "./nexa/page";
-import Ziva from "./nexa/page";
-import Veda from "./veda/page";
-import Heritage from "./heritage/page";
-import Athel from "./athel/page";
-import Zora from "./zora/page";
-import Lumi from "./lumi/page";
-import Alma from "./alma/page";
-import Nora from "./nora/page";
-import Remi from "./remi/page";
-import Cleo from "./cleo/page";
-import Milo from "./milo/page";
-import Crescent from "./crescent/page";
-import Iris from "./iris/page";
+// import Aura from "./aura/page";
+// import Luna from "./luna/page";
+// import Sora from "./sora/page";
+// import Mira from "./mira/page";
+// import Vibe from "./vibe/page";
+// import Nexa from "./nexa/page";
+// import Ziva from "./nexa/page";
+// import Veda from "./veda/page";
+// import Heritage from "./heritage/page";
+// import Athel from "./athel/page";
+// import Zora from "./zora/page";
+// import Lumi from "./lumi/page";
+// import Alma from "./alma/page";
+// import Nora from "./nora/page";
+// import Remi from "./remi/page";
+// import Cleo from "./cleo/page";
+// import Milo from "./milo/page";
+// import Crescent from "./crescent/page";
+// import Iris from "./iris/page";
 
 /* ─────────────────────────────────────────────
     HELPERS & TYPES
@@ -154,29 +154,29 @@ export default function Catalog({ data, design, settings, eventKey, isLive = fal
     ───────────────────────────────────────────── */
   const ThemeComponent = useMemo(() => {
     const map: Record<string, React.ComponentType<any>> = {
-      luna: Luna,
-      sora: Sora,
-      aura: Aura,
       nuvo: Nuvo,
-      mira: Mira,
-      vibe: Vibe,
-      nexa: Nexa,
-      ziva: Ziva,
-      veda: Veda,
-      zora: Zora,
-      athel: Athel,
-      lumi: Lumi,
-      alma: Alma,
-      nora: Nora,
-      remi: Remi,
-      cleo: Cleo,
-      milo: Milo,
-      crescent: Crescent,
-      iris: Iris,
-      heritage: Heritage,
+      // luna: Luna,
+      // sora: Sora,
+      // aura: Aura,
+      // mira: Mira,
+      // vibe: Vibe,
+      // nexa: Nexa,
+      // ziva: Ziva,
+      // veda: Veda,
+      // zora: Zora,
+      // athel: Athel,
+      // lumi: Lumi,
+      // alma: Alma,
+      // nora: Nora,
+      // remi: Remi,
+      // cleo: Cleo,
+      // milo: Milo,
+      // crescent: Crescent,
+      // iris: Iris,
+      // heritage: Heritage,
     };
 
-    return map[inviteKey] || Sora;
+    return map[inviteKey] || Nuvo;
   }, [inviteKey]);
 
   /* Primary function */

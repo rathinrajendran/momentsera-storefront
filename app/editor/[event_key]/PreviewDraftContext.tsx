@@ -217,7 +217,7 @@ const collectThemeTargets = (nodes: any[], source: unknown, parentPath = ""): Co
                 });
               }
             } else {
-              nestedItems.forEach((_, nestedIndex) => {
+              for (let nestedIndex = 0; nestedIndex < nestedItems.length; nestedIndex++) {
                 for (const nestedField of field.fields ?? []) {
                   if (!nestedField?.key) continue;
                   targets.push({
@@ -225,7 +225,7 @@ const collectThemeTargets = (nodes: any[], source: unknown, parentPath = ""): Co
                     kind: nestedField.type === "image" ? "media" : "value",
                   });
                 }
-              });
+              }
             }
 
             continue;
@@ -512,13 +512,13 @@ const getRSVPCompletion = (draft: Draft): SectionCompletion => {
 
   const customQuestions = Array.isArray(rsvp.custom_questions) ? rsvp.custom_questions : [];
 
-  customQuestions.forEach((_, index) => {
+  for (let index = 0; index < customQuestions.length; index++) {
     targets.push(
       { key: `custom_questions.${index}.label`, kind: "value" },
       { key: `custom_questions.${index}.type`, kind: "value" },
       { key: `custom_questions.${index}.required`, kind: "value" },
     );
-  });
+  }
 
   return completionFromTargets(rsvp, targets);
 };
@@ -540,7 +540,7 @@ const getPrivacyCompletion = (draft: Draft): SectionCompletion => {
    */
   const visibility = Array.isArray(settings.section_visibility) ? settings.section_visibility : [];
 
-  visibility.forEach((_, index) => {
+  for (let index = 0; index < visibility.length; index++) {
     targets.push(
       { key: `section_visibility.${index}.id`, kind: "value" },
       { key: `section_visibility.${index}.visibility`, kind: "value" },
@@ -554,7 +554,7 @@ const getPrivacyCompletion = (draft: Draft): SectionCompletion => {
         { key: `section_visibility.${index}.hint`, kind: "value" },
       );
     }
-  });
+  }
 
   return completionFromTargets(settings, targets);
 };

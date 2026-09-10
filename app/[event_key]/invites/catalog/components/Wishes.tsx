@@ -154,7 +154,7 @@ export default function Wishes({
   const isTextType = type === "text";
 
   const showTabs =
-    (wishes.types?.length ?? 0) > 1;
+    (wishes?.types?.length ?? 0) > 1;
 
   const accept = useMemo(() => {
     if (type === "audio") {
@@ -324,7 +324,7 @@ export default function Wishes({
               "calc(var(--font-size-accent) * 0.8)",
           }}
         >
-          {wishes.title || "Send Your Wishes"}
+          {wishes?.title || "Send Your Wishes"}
         </h3>
 
         <p
@@ -438,7 +438,7 @@ export default function Wishes({
           {showTabs && (
             <div className="pt-2">
               <div className="flex gap-5">
-                {wishes.types.map((wishType) => {
+                {wishes?.types.map((wishType) => {
                   const active =
                     type === wishType;
 

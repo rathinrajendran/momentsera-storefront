@@ -684,7 +684,7 @@ export default function ColorEditor({
                                       >
                                         <img
                                           src={bg.url}
-                                          alt={bg.label ?? "Background"}
+                                          alt={bg?.name ?? "Background"}
                                           className="h-full w-full object-cover transition-transform duration-300"
                                         />
 

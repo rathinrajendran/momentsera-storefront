@@ -1,16 +1,14 @@
 import React from "react";
-// import "./StarBorder.css";
 
-type StarBorderProps<T extends React.ElementType> =
-  React.ComponentPropsWithoutRef<T> & {
-    as?: T;
-    className?: string;
-    children?: React.ReactNode;
-    color?: string;
-    px?: string;
-    py?: string;
-    speed?: React.CSSProperties["animationDuration"];
-  };
+type StarBorderProps<T extends React.ElementType = "button"> = {
+  as?: T;
+  className?: string;
+  children?: React.ReactNode;
+  color?: string;
+  px?: string;
+  py?: string;
+  speed?: React.CSSProperties["animationDuration"];
+} & Omit<React.ComponentPropsWithoutRef<T>, "as" | "className" | "children">;
 
 const StarBorder = <T extends React.ElementType = "button">({
   as,
@@ -24,26 +22,38 @@ const StarBorder = <T extends React.ElementType = "button">({
 }: StarBorderProps<T>) => {
   const Component = as || "button";
 
-  return (
-    <Component className={`star-border-container ${className}`} {...rest}>
+  return React.createElement(
+    Component,
+    {
+      ...rest,
+      className: `star-border-container ${className}`.trim(),
+    },
+    <>
       <div
-        className="border-gradient-bottom px-{px} py-{py}"
+        className="border-gradient-bottom"
         style={{
           background: `radial-gradient(circle, ${color}, transparent 10%)`,
           animationDuration: speed,
         }}
-      ></div>
+      />
+
       <div
         className="border-gradient-top"
         style={{
           background: `radial-gradient(circle, ${color}, transparent 10%)`,
           animationDuration: speed,
         }}
-      ></div>
-      <div className="inner-content" style={{
-    padding: `${py} ${px}`,
-  }}>{children}</div>
-    </Component>
+      />
+
+      <div
+        className="inner-content"
+        style={{
+          padding: `${py} ${px}`,
+        }}
+      >
+        {children}
+      </div>
+    </>,
   );
 };
 

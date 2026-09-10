@@ -28,7 +28,7 @@ function AuthCallbackContent() {
         const data = await refreshSession();
 
         if (!data?.accessToken) {
-          router.replace(`/account/login?error=${encodeURIComponent(data?.message || "Authentication failed")}`);
+          router.replace(`/account/login?error=${encodeURIComponent("Authentication failed")}`);
 
           return;
         }

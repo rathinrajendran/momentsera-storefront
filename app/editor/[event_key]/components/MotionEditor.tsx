@@ -76,7 +76,6 @@ const ANIMATION_PRESETS = [
 export function SectionHeader({ icon: Icon, label }: { icon: React.ElementType; label: string }) {
   return (
     <div className="flex items-center gap-2">
-      <Icon size={14} className="text-slate-400" />
       <span className="mb-0 text-[0.7rem] font-medium tracking-wider text-slate-400 uppercase">{label}</span>
     </div>
   );
