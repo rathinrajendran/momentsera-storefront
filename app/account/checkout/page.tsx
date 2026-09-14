@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, Check, Loader2, ShieldCheck } from "lucide-react";
 
 import { getAccessToken, refreshSession } from "../../../lib/api/apiClient";
+import { Header } from "../../(marketing)/components/header/Header";
 
 declare global {
   interface Window {
@@ -413,7 +414,8 @@ export default function CheckoutPage({ invite }: { invite?: Invite }) {
   }
 
   return (
-    <main className="min-h-screen bg-[var(--background)] text-[var(--text-primary)]">
+    <main className="relative min-h-screen w-full overflow-hidden bg-[var(--background)] text-[var(--text-primary)] selection:bg-[var(--accent-primary)] selection:text-white">
+      <Header />
       <div className="mx-auto max-w-[1400px] px-6 py-12 md:px-12 lg:py-20">
         <button
           type="button"

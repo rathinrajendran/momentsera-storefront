@@ -13,6 +13,7 @@ import mockup from "../../../public/images/banner/mockup.png";
 import mockup1 from "../../../public/images/banner/mockup1.png";
 import mockup2 from "../../../public/images/banner/mockup2.png";
 import grid from "../../../public/images/banner/grid.jpg";
+import tablet from "../../../public/images/banner/tablet.png";
 
 import celeb1 from "../../../public/images/celebrations/1.webp";
 import celeb2 from "../../../public/images/celebrations/2.webp";
@@ -72,7 +73,7 @@ const heroSlides: HeroSlide[] = [
     title: "Gallery",
     accent: "Edition",
     description: "A contemporary invitation where photographs, details and moments become the story.",
-    image: grid,
+    image: tablet,
   },
 ];
 
@@ -312,7 +313,7 @@ export default function Home() {
 
       {/* HERO */}
       <section ref={heroRef} className="relative h-[155vh] px-0 sm:h-[160vh] md:h-[170vh]">
-        <div className="sticky top-0 mx-2 h-[calc(100svh-64px)] min-h-[560px] overflow-hidden  md:mx-4 md:h-[calc(100svh-72px)] md:min-h-[650px] ">
+        <div className="sticky top-0 mx-2 h-[calc(100svh-64px)] min-h-[560px] overflow-hidden md:mx-4 md:h-[calc(100svh-72px)] md:min-h-[650px]">
           <div className="pointer-events-none absolute inset-0">
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_65%_42%,rgba(255,255,255,.98),transparent_30%),radial-gradient(circle_at_48%_85%,rgba(215,226,220,.30),transparent_34%)]" />
             <div className="absolute inset-0 [background-image:linear-gradient(rgba(0,0,0,.7)_1px,transparent_1px),linear-gradient(90deg,rgba(0,0,0,.7)_1px,transparent_1px)] [background-size:80px_80px] opacity-[0.035]" />
@@ -499,8 +500,8 @@ export default function Home() {
       {/* VALUE / TRUST */}
       <section className="relative z-10 mx-2 overflow-hidden rounded-[40px] border border-[#6D3A5C]/[0.05] bg-white text-[#6D3A5C] shadow-[0_24px_90px_rgba(0,0,0,.04)] sm:mx-3 sm:rounded-[48px] md:mx-4 md:rounded-[60px]">
         <div className="pointer-events-none absolute inset-0">
-          <div className="absolute -top-40 right-[-8%] h-[420px] w-[420px] rounded-full bg-[#F8EEF2] blur-[110px]" />
-          <div className="absolute bottom-[-180px] left-[-8%] h-[420px] w-[420px] rounded-full bg-[#F6F0E3] blur-[110px]" />
+          <div className="absolute -top-40 right-[-8%] h-[420px] w-[420px] blur-[110px]" />
+          <div className="absolute bottom-[-180px] left-[-8%] h-[420px] w-[420px] blur-[110px]" />
         </div>
 
         <div className="relative mx-auto max-w-[1500px] px-5 py-24 sm:px-7 md:px-10 md:py-32">
@@ -890,15 +891,15 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="relative min-h-[560px] overflow-hidden rounded-[38px] bg-[#FBF8F9]">
+          <div className="relative min-h-[560px] overflow-hidden flex justify-end">
             <motion.div
               whileInView={{ y: [20, 0], opacity: [0, 1] }}
               viewport={{ once: true }}
               transition={{ duration: 0.9, ease }}
-              className="absolute top-16 left-[7%] hidden h-[330px] w-[610px] overflow-hidden rounded-[32px] border-[6px] border-[#6D3A5C]/10 bg-white p-2 shadow-[0_35px_80px_rgba(0,0,0,.18)] sm:block"
+              className="hidden overflow-hidden sm:block pr-[5vw]"
             >
-              <div className="relative h-full w-full overflow-hidden bg-white">
-                <Image src={mockup2} alt="Desktop invitation" fill sizes="610px" className="object-contain" />
+              <div className="relative h-full w-full overflow-hidden">
+                <Image src={tablet} alt="Desktop invitation" className="w-full max-w-[550px] object-contain" />
               </div>
             </motion.div>
 
@@ -906,22 +907,12 @@ export default function Home() {
               whileInView={{ y: [30, 0], rotate: [3, 1.5] }}
               viewport={{ once: true }}
               transition={{ duration: 0.9, delay: 0.12, ease }}
-              className="absolute right-[9%] bottom-8 z-20 h-[410px] w-[205px] overflow-hidden rounded-[34px] border-[7px] border-[#6D3A5C]/10 bg-white p-2 shadow-[0_35px_80px_rgba(0,0,0,.22)]"
+              className="absolute right-0 bottom-8 z-20 h-[410px] w-[205px] overflow-hidden"
             >
-              <div className="absolute top-0 left-1/2 z-10 h-5 w-16 -translate-x-1/2 rounded-b-full bg-[#202020]" />
-              <div className="relative h-full w-full overflow-hidden bg-white">
-                <Image src={mockup} alt="Mobile invitation" fill sizes="205px" className="object-contain" />
+              <div className="relative h-full w-full overflow-hidden">
+                <Image src={mockup} alt="Mobile invitation" className="w-[50vw] object-contain" />
               </div>
             </motion.div>
-
-            <div className="absolute top-8 right-8 rounded-full border border-[#6D3A5C]/10 bg-white px-4 py-2 text-[7px] tracking-[0.22em] uppercase shadow-sm">
-              Adaptive / 01
-            </div>
-
-            <div className="absolute bottom-8 left-8 hidden rounded-r-2xl border-l border-[#6D3A5C]/20 bg-white/50 py-2 pr-4 pl-4 md:block">
-              <p className="text-[7px] tracking-[0.25em] uppercase opacity-35">Same story</p>
-              <p className="mt-1 text-xs opacity-60">Reframed for every screen.</p>
-            </div>
           </div>
         </div>
       </section>
