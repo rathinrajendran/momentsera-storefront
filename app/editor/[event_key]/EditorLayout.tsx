@@ -516,7 +516,7 @@ export default function EditorLayout({ eventKey, eventId, KeyInvite, typeEvent, 
           <div className="hidden p-3 md:flex">
             <div className="hidden flex-col overflow-auto rounded-2xl bg-white text-zinc-400 md:flex md:h-full md:w-[60px] md:p-3 lg:w-[70px] lg:p-4 [&::-webkit-scrollbar]:h-[0px] [&::-webkit-scrollbar]:w-0 [&::-webkit-scrollbar-thumb]:rounded-md [&::-webkit-scrollbar-thumb]:bg-[#c1c1c1] [&::-webkit-scrollbar-track]:rounded-md [&::-webkit-scrollbar-track]:bg-[#78909C]">
               <div className="flex justify-center">
-                <Image src={logoIcon} className="w-8" alt="" />
+                <Image src={logoIcon} className="h-8" alt="" />
               </div>
               <div className="flex h-[calc(100%-32px)] flex-col items-center justify-center gap-5">
                 <nav className="flex w-full flex-col items-start justify-start gap-2">

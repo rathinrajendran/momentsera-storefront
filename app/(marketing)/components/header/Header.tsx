@@ -16,6 +16,7 @@ import { useLogout } from "../../../../hooks/useLogout";
 import { useSession } from "../../../../hooks/useSession";
 
 import logo from "@/assets/images/logo/logo.svg";
+import EraLoader from "../../../../components/ui/EraLoader";
 
 type HeaderProps = {
   className?: string;
@@ -88,7 +89,7 @@ export function Header({ className }: HeaderProps) {
   return (
     <>
       <FullScreenMenu open={mobileMenuOpen} onClose={() => setMobileMenuOpen(false)} />
-
+     
       <nav
         className={`fixed top-0 z-[999] h-[45px] w-full bg-[rgba(255,255,255,0.95)] backdrop-blur-md transition-transform duration-300 ease-in-out md:h-[72px] ${className ?? ""} ${
           hide ? "-translate-y-full" : "translate-y-0"

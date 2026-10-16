@@ -25,6 +25,7 @@ import AudioPlayerWave from "../../[event_key]/invites/catalog/components/icons/
 import AnimatedGalleryIcon from "../../[event_key]/invites/catalog/components/icons/AnimatedGalleryIcon";
 import AnimatedLockIcon from "../../[event_key]/invites/catalog/components/icons/AnimatedLockIcon";
 import AnimatedFlipClock from "../../[event_key]/invites/catalog/components/icons/AnimatedFlipClock";
+import EraLoader from "../../../components/ui/EraLoader";
 
 const ease = [0.19, 1, 0.22, 1] as const;
 
@@ -310,7 +311,7 @@ export default function Home() {
   return (
     <main className="relative overflow-x-clip bg-[#FFFFFF] text-[#211D20] selection:bg-[#6D3A5C] selection:text-white">
       <Header />
-
+      {/* <EraLoader width={70} /> */}
       {/* HERO */}
       <section ref={heroRef} className="relative h-[155vh] px-0 sm:h-[160vh] md:h-[170vh]">
         <div className="sticky top-0 mx-2 h-[calc(100svh-64px)] min-h-[560px] overflow-hidden md:mx-4 md:h-[calc(100svh-72px)] md:min-h-[650px]">
@@ -891,12 +892,12 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="relative min-h-[560px] overflow-hidden flex justify-end">
+          <div className="relative flex min-h-[560px] justify-end overflow-hidden">
             <motion.div
               whileInView={{ y: [20, 0], opacity: [0, 1] }}
               viewport={{ once: true }}
               transition={{ duration: 0.9, ease }}
-              className="hidden overflow-hidden sm:block pr-[5vw]"
+              className="hidden overflow-hidden pr-[5vw] sm:block"
             >
               <div className="relative h-full w-full overflow-hidden">
                 <Image src={tablet} alt="Desktop invitation" className="w-full max-w-[550px] object-contain" />

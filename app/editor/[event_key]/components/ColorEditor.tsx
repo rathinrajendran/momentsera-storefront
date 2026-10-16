@@ -17,7 +17,7 @@ import { FormField, FormItem, FormLabel, FormControl, FormMessage } from "../../
 import { RadioGroup, RadioGroupItem } from "../../../../components/ui/radio-group";
 import { cn } from "../../../../utils/utils";
 import { BACKGROUND_PRESETS } from "../../../../public/constants/Presets";
-import { Palette, X, Sparkles, ChevronLeft, ChevronRight } from "lucide-react";
+import { Palette, X, Sparkles, ChevronRight } from "lucide-react";
 import { HorizontalScroll } from "../../../../components/ui/HorizontalScroll";
 import { Slider } from "../../../../components/ui/Slider";
 import EditorHeader from "./EditorHeader";
