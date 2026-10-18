@@ -4,8 +4,6 @@ import React, { useRef, useState } from "react";
 import ReactCrop, { centerCrop, makeAspectCrop, type Crop, type PixelCrop } from "react-image-crop";
 import { toast } from "sonner";
 import { X, Check } from "lucide-react";
-
-import "react-image-crop/dist/ReactCrop.css";
 import { getCroppedImg } from "../../../../utils/imageUtils";
 import { Button } from "../../../../components/ui/button";
 

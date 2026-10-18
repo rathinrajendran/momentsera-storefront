@@ -141,6 +141,7 @@ import {
 
 import StyledComponentsRegistry from "./(store)/invites/[eventType]/[inviteKey]/onboarding/styled-registry";
 import QueryProvider from "../providers/QueryProvider";
+import "react-image-crop/dist/ReactCrop.css";
 import "./globals.css";
 /* ─────────────────────────────────────────
    GOOGLE FONT LIBRARY
