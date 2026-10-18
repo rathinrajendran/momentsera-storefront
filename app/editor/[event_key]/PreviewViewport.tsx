@@ -1,6 +1,6 @@
 "use client";
 
-import Catalog from "../../[event_key]/invites/catalog/page";
+import Catalog from "../../[event_key]/invites/catalog/Catalog";
 import { DeviceType } from "./EditorLayout";
 import { usePreviewDraft } from "./PreviewDraftContext";
 

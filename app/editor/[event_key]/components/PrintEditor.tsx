@@ -33,7 +33,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "..
 
 import { HorizontalScroll } from "../../../../components/ui/HorizontalScroll";
 
-import Catalog from "../../../[event_key]/invites/catalog/page";
+import Catalog from "../../../[event_key]/invites/catalog/Catalog";
 import { FormControl, FormField, FormItem, FormLabel } from "../../../../components/ui/form";
 
 import EditorHeader from "./EditorHeader";

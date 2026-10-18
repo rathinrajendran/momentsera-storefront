@@ -23,7 +23,7 @@ import {
   League_Spartan,
   Archivo,
   Space_Grotesk,
-  // Albert_Sans,
+  Albert_Sans,
   Source_Sans_3,
   Noto_Sans,
   Playfair_Display,
@@ -133,7 +133,6 @@ import {
   Playwrite_US_Trad,
   Playwrite_HR,
   Playwrite_DE_LA,
-  Edu_NSW_ACT_Cursive,
   Mrs_Saint_Delafield,
   Srisakdi,
   JetBrains_Mono,
@@ -281,11 +280,11 @@ const spaceGrotesk = Space_Grotesk({
   variable: "--font-space_grotesk",
 });
 
-// const albertSans = Albert_Sans({
-//   subsets: ["latin"],
-//   weight: ["300", "400", "500", "600", "700"],
-//   variable: "--font-albert_sans",
-// });
+const albertSans = Albert_Sans({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-albert_sans",
+});
 
 const sourceSans3 = Source_Sans_3({
   subsets: ["latin"],
@@ -941,10 +940,6 @@ const playwriteDeutschland = Playwrite_DE_LA({
   variable: "--font-playwrite_deutschland_lateinische_ausgangsschrift",
 });
 
-const eduNSWACTHandCursive = Edu_NSW_ACT_Cursive({
-  weight: "400",
-  variable: "--font-edu_nsw_act_hand_cursive",
-});
 
 const mrsSaintDelafield = Mrs_Saint_Delafield({
   subsets: ["latin"],
@@ -1016,7 +1011,7 @@ const fontClasses = [
   leagueSpartan.variable,
   archivo.variable,
   spaceGrotesk.variable,
-  // albertSans.variable,
+  albertSans.variable,
   sourceSans3.variable,
   notoSans.variable,
   playfairDisplay.variable,
@@ -1127,7 +1122,6 @@ const fontClasses = [
   playwriteUSATraditional.variable,
   playwriteHrvatska.variable,
   playwriteDeutschland.variable,
-  eduNSWACTHandCursive.variable,
   mrsSaintDelafield.variable,
   srisakdi.variable,
   jetBrainsMono.variable,

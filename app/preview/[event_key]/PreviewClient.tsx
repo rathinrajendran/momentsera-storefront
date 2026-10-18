@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState, useRef } from "react";
-import Catalog from "../../[event_key]/invites/catalog/page";
+import Catalog from "../../[event_key]/invites/catalog/Catalog";
 
 interface PreviewClientProps {
   initialData: any;

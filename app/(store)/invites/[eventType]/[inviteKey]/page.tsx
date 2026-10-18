@@ -2,8 +2,15 @@ import { notFound } from "next/navigation";
 import { fetchInviteByKey } from "../../../../../lib/api";
 import InviteInner from "./InviteInner";
 
-export default async function InviteDetailPage({ params }: { params: { inviteKey: string; eventType?: string } }) {
-  const { inviteKey, eventType } = await params;
+type PageProps = {
+  params: Promise<{
+    eventType: string;
+    inviteKey: string;
+  }>;
+};
+
+export default async function InviteDetailPage({ params }: PageProps) {
+  const { eventType, inviteKey } = await params;
 
   const invite = await fetchInviteByKey(inviteKey);
 

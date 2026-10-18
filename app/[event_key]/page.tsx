@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { fetchEventByKey } from "../../lib/api";
-import Catalog from "./invites/catalog/page";
+import Catalog from "./invites/catalog/Catalog";
 import { buildShare } from "@/utils/share/builder";
 import { buildMetadata } from "@/utils/share/metadata";
 

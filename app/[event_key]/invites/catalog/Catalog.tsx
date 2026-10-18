@@ -6,7 +6,7 @@ import EventCalendar from "../../../../components/ui/EventCalendar";
 import DesignedByFooter from "../../../editor/[event_key]/components/DesignedByFooter";
 import { useUnlockedSections } from "../../../../hooks/useUnlockedSections";
 import { PasswordDialog } from "../../../editor/[event_key]/components/publish/PasswordDialog";
-import Nuvo from "./nuvo/page";
+import Nuvo from "./nuvo/Nuvo";
 // import Aura from "./aura/page";
 // import Luna from "./luna/page";
 // import Sora from "./sora/page";
