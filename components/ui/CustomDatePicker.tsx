@@ -3,7 +3,6 @@
 import * as React from "react";
 import { format } from "date-fns";
 import { Matcher } from "react-day-picker";
-
 import { Button } from "./button";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover";
 import { CustomCalendar } from "./CustomCalendar";
@@ -13,10 +12,12 @@ interface DatePickerProps {
   value?: Date;
   onChange: (date?: Date) => void;
   disabled?: boolean;
+  popOverClass?: string;
   disabledDates?: Matcher | Matcher[];
+  container?: React.RefObject<HTMLElement | null>;
 }
 
-export function CustomDatePicker({ value, onChange, disabled = false, disabledDates }: DatePickerProps) {
+export function CustomDatePicker({ value, popOverClass, onChange, disabled = false, disabledDates, container }: DatePickerProps) {
   const [isOpen, setIsOpen] = React.useState(false);
   const [tempDate, setTempDate] = React.useState<Date | undefined>(value);
 
@@ -61,7 +62,13 @@ export function CustomDatePicker({ value, onChange, disabled = false, disabledDa
         }
       ></PopoverTrigger>
 
-      <PopoverContent align="start" side="bottom" sideOffset={6} className="z-[9999] w-auto border-0 bg-transparent p-0 shadow-none">
+      <PopoverContent
+        container={container}
+        align="start"
+        side="bottom"
+        sideOffset={6}
+        className={`${popOverClass} z-[9999] w-auto border-0 bg-transparent p-0 shadow-none`}
+      >
         <CustomCalendar
           mode="single"
           selected={tempDate}

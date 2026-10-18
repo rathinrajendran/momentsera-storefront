@@ -45,90 +45,98 @@ type FormData = z.infer<typeof schema>;
 
 /* ---------------- COMPONENT ---------------- */
 
-export default function WeddingForm({ eventType, inviteKey }: { eventType: string; inviteKey: string }) {
-const router = useRouter();
-const [loading, setLoading] = useState(false);
-const fallbackDate = new Date().toISOString();
+export default function WeddingForm({
+  eventType,
+  inviteKey,
+  popoverContainerRef,
+}: {
+  eventType: string;
+  inviteKey: string;
+  popoverContainerRef: React.RefObject<HTMLDivElement | null>;
+}) {
+  const router = useRouter();
+  const [loading, setLoading] = useState(false);
+  const fallbackDate = new Date().toISOString();
 
-const form = useForm<FormData>({
-  resolver: zodResolver(schema),
-  mode: "onBlur",
-  defaultValues: {
-    groom: "",
-    bride: "",
-    wedding_date: undefined,
-    location: "",
-    dateNotConfirmed: false,
-    locationNotConfirmed: false,
-  },
-});
+  const form = useForm<FormData>({
+    resolver: zodResolver(schema),
+    mode: "onBlur",
+    defaultValues: {
+      groom: "",
+      bride: "",
+      wedding_date: undefined,
+      location: "",
+      dateNotConfirmed: false,
+      locationNotConfirmed: false,
+    },
+  });
 
-const dateNotConfirmed = form.watch("dateNotConfirmed");
-const locationNotConfirmed = form.watch("locationNotConfirmed");
+  const dateNotConfirmed = form.watch("dateNotConfirmed");
+  const locationNotConfirmed = form.watch("locationNotConfirmed");
   /* ---------------- SUBMIT ---------------- */
 
- async function onSubmit(values: FormData) {
-   setLoading(true);
+  async function onSubmit(values: FormData) {
+    setLoading(true);
 
-   const weddingDateIso = values.wedding_date
-     ? new Date(`${values.wedding_date.toISOString().split("T")[0]}T00:00:00`).toISOString()
-     : null;
+    const weddingDateIso = values.wedding_date
+      ? new Date(`${values.wedding_date.toISOString().split("T")[0]}T00:00:00`).toISOString()
+      : null;
 
-   const formPayload = {
-     stage: "onboarding",
-     data: {
-       announcement: {
-         groom: {
-           name: values.groom,
-         },
-         bride: {
-           name: values.bride,
-         },
-       },
-       schedule: [
-         {
-           title: eventType,
-           date: weddingDateIso ?? fallbackDate,
-           startTime: weddingDateIso ?? fallbackDate,
-           locationName: values.location || "",
-           locationUrl: "",
-           note: "",
-           isPrimary: true,
-         },
-       ],
-     },
-   };
+    const formPayload = {
+      stage: "onboarding",
+      data: {
+        announcement: {
+          groom: {
+            name: values.groom,
+          },
+          bride: {
+            name: values.bride,
+          },
+        },
+        schedule: [
+          {
+            title: eventType,
+            date: weddingDateIso ?? fallbackDate,
+            startTime: weddingDateIso ?? fallbackDate,
+            locationName: values.location || "",
+            locationUrl: "",
+            note: "",
+            isPrimary: true,
+          },
+        ],
+      },
+    };
 
-   try {
-     const result = await submitOnboarding(
-       {
-         invite_key: inviteKey,
-         event_type: eventType,
-       },
-       formPayload,
-     );
+    try {
+      const result = await submitOnboarding(
+        {
+          invite_key: inviteKey,
+          event_type: eventType,
+        },
+        formPayload,
+      );
 
-     // Save reusable onboarding data for another theme
-     sessionStorage.setItem("onboarding_data", JSON.stringify(formPayload.data));
+      // Save reusable onboarding data for another theme
+      sessionStorage.setItem("onboarding_data", JSON.stringify(formPayload.data));
 
-     // Current active event
-     sessionStorage.setItem("active_event_key", result.event_key);
+      // Current active event
+      sessionStorage.setItem("active_event_key", result.event_key);
 
-     // Pending invite is now handled
-     sessionStorage.removeItem("pending_event");
+      // Pending invite is now handled
+      sessionStorage.removeItem("pending_event");
 
-     router.replace(`/editor/${result.event_key}`);
-   } catch (error) {
-     console.error("Onboarding failed:", error);
+      router.replace(`/editor/${result.event_key}`);
+    } catch (error) {
+      console.error("Onboarding failed:", error);
 
-     form.setError("root", {
-       type: "manual",
-       message: "Failed to save event. Please try again.",
-     });
-   } finally {
-     setLoading(false);
-   }
- }
+      form.setError("root", {
+        type: "manual",
+        message: "Failed to save event. Please try again.",
+      });
+    } finally {
+      setLoading(false);
+    }
+  }
 
   /* ---------------- UI ---------------- */
 
@@ -191,7 +199,13 @@ const locationNotConfirmed = form.watch("locationNotConfirmed");
                 </FormLabel>
 
                 <FormControl>
-                  <CustomDatePicker value={field.value} onChange={(date) => field.onChange(date)} disabled={dateNotConfirmed} />
+                  <CustomDatePicker
+                    value={field.value}
+                    onChange={(date) => field.onChange(date)}
+                    disabled={dateNotConfirmed}
+                    container={popoverContainerRef}
+                    popOverClass="customStylesDatepicker"
+                  />
                 </FormControl>
 
                 <FormMessage />

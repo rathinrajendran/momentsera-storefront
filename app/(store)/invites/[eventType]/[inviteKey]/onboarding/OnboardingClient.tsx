@@ -1,6 +1,6 @@
 "use client";
 
-import { ReactNode } from "react";
+import React, { ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, Sparkles } from "lucide-react";
 import { motion } from "framer-motion";
@@ -53,6 +53,7 @@ const FORM_MAP: Record<string, React.ComponentType<any>> = {
 
 export default function OnboardingClient({ eventType, inviteKey }: { eventType: string; inviteKey: string }) {
   const router = useRouter();
+  const popoverContainerRef = React.useRef<HTMLDivElement>(null);
   const SelectedForm = FORM_MAP[eventType];
   if (!SelectedForm) {
     return (
@@ -123,29 +124,31 @@ export default function OnboardingClient({ eventType, inviteKey }: { eventType: 
           }}
           className="glass-card col-span-12 flex h-full flex-col justify-between p-10 pt-5 backdrop-blur-2xl md:col-span-5 lg:col-span-4"
         >
-          <div className="space-y-12">
-            {/* Back Navigation */}
-            <button
-              onClick={() => router.push("/invites")}
-              className="group flex items-center gap-3 text-[10px] font-bold tracking-widest text-[var(--text-muted)] uppercase transition-colors hover:text-[var(--accent-primary)]"
-            >
-              <ChevronLeft size={16} className="transition-transform group-hover:-translate-x-1" />
-              Return to Studio
-            </button>
-            {/* Header */}
-            <div>
-              <div className="mb-4 flex hidden items-center gap-2">
-                <Sparkles size={14} className="text-[var(--accent-primary)]" />
-                <span className="text-[10px] font-bold tracking-[0.2em] text-[var(--text-muted)] uppercase">Onboarding Phase 01</span>
+          <div className="space-y-12 relative">
+            <div ref={popoverContainerRef} className="onboarding-form-container">
+              {/* Back Navigation */}
+              <button
+                onClick={() => router.push("/invites")}
+                className="group flex items-center gap-3 text-[10px] font-bold tracking-widest text-[var(--text-muted)] uppercase transition-colors hover:text-[var(--accent-primary)]"
+              >
+                <ChevronLeft size={16} className="transition-transform group-hover:-translate-x-1" />
+                Return to Studio
+              </button>
+              {/* Header */}
+              <div>
+                <div className="mb-4 flex hidden items-center gap-2">
+                  <Sparkles size={14} className="text-[var(--accent-primary)]" />
+                  <span className="text-[10px] font-bold tracking-[0.2em] text-[var(--text-muted)] uppercase">Onboarding Phase 01</span>
+                </div>
+                <h1 className="mb-3 text-3xl font-bold tracking-tight text-[var(--text-primary)]">Event Details</h1>
+                <Para className="max-w-[300px] text-sm leading-relaxed text-[var(--text-secondary)]">
+                  Provide the essential details to tailor your digital invitation experience.
+                </Para>
               </div>
-              <h1 className="mb-3 text-3xl font-bold tracking-tight text-[var(--text-primary)]">Event Details</h1>
-              <Para className="max-w-[300px] text-sm leading-relaxed text-[var(--text-secondary)]">
-                Provide the essential details to tailor your digital invitation experience.
-              </Para>
             </div>
             {/* FORM */}
             <div className="onboarding-form-container">
-              <SelectedForm eventType={eventType} inviteKey={inviteKey} />
+              <SelectedForm eventType={eventType} inviteKey={inviteKey} popoverContainerRef={popoverContainerRef} />
             </div>
             {/* Footer */}
             <div className="border-t border-[var(--border-color)] pt-8">

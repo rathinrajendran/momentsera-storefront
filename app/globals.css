@@ -482,28 +482,28 @@ textarea:focus {
 }
 
 .theme-bg-gray {
-  background-color: #F7F7FA;
+  background-color: #f7f7fa;
 }
 
 .theme-bg-soft {
-  background-color: #F0EBFF;
-  border: 1px solid #D8CCFF;
+  background-color: #f0ebff;
+  border: 1px solid #d8ccff;
 }
 
 .theme-text-accent {
-  color: #6847E8;
+  color: #6847e8;
 }
 
 .theme-border {
-  border-color: #E6E7EC;
+  border-color: #e6e7ec;
 }
 
 .theme-border-hover {
-  border-color: #C9CDD6;
+  border-color: #c9cdd6;
 }
 
 .theme-text-primary {
-  color: #171A24;
+  color: #171a24;
 }
 
 .theme-text-secondary {
@@ -511,5 +511,11 @@ textarea:focus {
 }
 
 .theme-text-muted {
-  color: #98A1B2;
+  color: #98a1b2;
+}
+
+.popover-content-block:has(.customStylesDatepicker) {
+  left: 50% !important;
+  top: 50% !important;
+  transform: translate(-50%, -50%) !important;
 }
