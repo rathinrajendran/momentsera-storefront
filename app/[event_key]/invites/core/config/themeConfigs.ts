@@ -937,9 +937,9 @@ export const ACCENT_FONTS = {
     accent: "var(--font-space_grotesk), sans-serif",
   },
 
-  "Albert Sans": {
-    accent: "var(--font-albert_sans), sans-serif",
-  },
+  // "Albert Sans": {
+  //   accent: "var(--font-albert_sans), sans-serif",
+  // },
 
   "Source Sans 3": {
     accent: "var(--font-source_sans_3), sans-serif",
@@ -1313,10 +1313,10 @@ export const TYPOGRAPHY_FONTS = {
     secondary: "var(--font-inter), sans-serif",
   },
 
-  "Albert Sans": {
-    primary: "var(--font-albert_sans), sans-serif",
-    secondary: "var(--font-inter), sans-serif",
-  },
+  // "Albert Sans": {
+  //   primary: "var(--font-albert_sans), sans-serif",
+  //   secondary: "var(--font-inter), sans-serif",
+  // },
 
   "Source Sans 3": {
     primary: "var(--font-source_sans_3), sans-serif",
