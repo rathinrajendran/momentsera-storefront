@@ -122,10 +122,11 @@ export default function OnboardingClient({ eventType, inviteKey }: { eventType: 
             duration: 0.8,
             delay: 0.2,
           }}
-          className="glass-card col-span-12 flex h-full flex-col justify-between p-10 pt-5 backdrop-blur-2xl md:col-span-5 lg:col-span-4"
+          className="glass-card onboarding-form-container col-span-12 flex h-full flex-col justify-between p-10 pt-5 backdrop-blur-2xl md:col-span-5 lg:col-span-4 relative"
+          ref={popoverContainerRef}
         >
-          <div className="space-y-12 relative">
-            <div ref={popoverContainerRef} className="onboarding-form-container">
+          <div className="relative space-y-12">
+            <div>
               {/* Back Navigation */}
               <button
                 onClick={() => router.push("/invites")}

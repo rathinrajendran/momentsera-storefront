@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect } from "react";
+import React, { useCallback } from "react";
 import { useForm, useFieldArray, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -144,7 +144,7 @@ export default function ScheduleEditor({
 }) {
   const { draft, updateSection, refreshEvent, setSaveStatus, setIssueCount, setValidationIssues, resetDraft } = usePreviewDraft();
   const eventId = draft?.invite?.id;
-
+  const popoverContainerRef = React.useRef<HTMLDivElement>(null);
   const mutation = useSaveEventSection(eventKey, eventId ?? 0);
   const { isPending, mutate } = mutation;
 
@@ -322,7 +322,10 @@ export default function ScheduleEditor({
 
       <Form {...form}>
         <form onSubmit={handleSubmit}>
-          <div className="overflow-auto p-5 md:h-[calc(100dvh-125px)] md:min-h-[calc(100dvh-125px)] md:rounded-none [&::-webkit-scrollbar]:h-0 [&::-webkit-scrollbar]:w-[2px] [&::-webkit-scrollbar-thumb]:rounded-[10px] [&::-webkit-scrollbar-thumb]:bg-slate-300 [&::-webkit-scrollbar-track]:rounded-[10px] [&::-webkit-scrollbar-track]:bg-slate-100">
+          <div
+            className="overflow-auto p-5 md:h-[calc(100dvh-125px)] md:min-h-[calc(100dvh-125px)] md:rounded-none [&::-webkit-scrollbar]:h-0 [&::-webkit-scrollbar]:w-[2px] [&::-webkit-scrollbar-thumb]:rounded-[10px] [&::-webkit-scrollbar-thumb]:bg-slate-300 [&::-webkit-scrollbar-track]:rounded-[10px] [&::-webkit-scrollbar-track]:bg-slate-100"
+            ref={popoverContainerRef}
+          >
             <section>
               {fields.map((field, index) => {
                 const currentHasEndTime = !!watchedFunctions?.[index]?.endTime;
@@ -406,6 +409,7 @@ export default function ScheduleEditor({
                                 today.setHours(0, 0, 0, 0);
                                 return date < today;
                               }}
+                              container={popoverContainerRef}
                               value={dateField.value ? new Date(dateField.value) : undefined}
                               onChange={(selectedDate) => {
                                 if (!selectedDate) {

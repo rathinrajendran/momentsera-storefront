@@ -515,7 +515,13 @@ textarea:focus {
 }
 
 .popover-content-block:has(.customStylesDatepicker) {
-  left: 50% !important;
-  top: 50% !important;
-  transform: translate(-50%, -50%) !important;
+  background: rgb(255 255 255 / 50%);
+  transform: translate(0) !important;
+  height: calc(100dvh - 72px);
+  justify-content: center;
+  align-items: center;
+  left: 0 !important;
+  top: 0 !important;
+  display: flex;
+  width: 100%;
 }
