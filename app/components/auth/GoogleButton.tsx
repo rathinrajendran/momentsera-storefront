@@ -1,4 +1,5 @@
 import React from "react";
+import ActionLink from "../../../components/ui/ActionLink";
 
 export default function GoogleButton() {
   const handleGoogleRedirect = () => {
@@ -7,12 +8,8 @@ export default function GoogleButton() {
   };
 
   return (
-    <button
-      type="button"
-      onClick={handleGoogleRedirect}
-      className="flex w-full items-center justify-center gap-2 rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm transition hover:bg-gray-50"
-    >
-      <svg className="h-5 w-5" viewBox="0 0 24 24">
+    <ActionLink variant="outline" action="submit" onClick={handleGoogleRedirect} size="md" width="full" curve="sm" icon={false}>
+      <svg className="h-4 w-4" viewBox="0 0 24 24">
         <path
           fill="#EA4335"
           d="M5.266 9.765A7.077 7.077 0 0112 4.909c1.69 0 3.218.6 4.418 1.582L19.91 3C17.782 1.145 15.055 0 12 0 7.33 0 3.33 2.69 1.432 6.614l3.834 3.151z"
@@ -30,7 +27,7 @@ export default function GoogleButton() {
           d="M12 24c3.24 0 5.955-1.073 7.94-2.914l-3.713-2.877c-1.03.69-2.345 1.109-4.227 1.109-3.24 0-5.986-2.186-6.964-5.127L1.255 17.3A11.94 11.94 0 0012 24z"
         />
       </svg>
-      <span>Continue with Google</span>
-    </button>
+      <span className="text-[0.75rem]">Continue with Google</span>
+    </ActionLink>
   );
 }

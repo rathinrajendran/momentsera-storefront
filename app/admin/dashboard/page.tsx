@@ -108,7 +108,7 @@ export default function AdminDashboard() {
   if (!mounted) return null;
 
   return (
-    <main className="relative min-h-screen w-full overflow-hidden bg-[var(--background)] text-[var(--text-primary)] selection:bg-[var(--accent-primary)] selection:text-white">
+    <main className="relative min-h-screen w-full overflow-hidden bg-[var(--bg-primary)] text-[var(--text-primary)] selection:bg-[var(--accent-primary)] selection:text-white">
       <Header />
 
       {/* BACKGROUND ARCHITECTURE LINES */}
@@ -157,7 +157,7 @@ export default function AdminDashboard() {
               >
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] font-bold tracking-[0.2em] text-[var(--text-muted)] uppercase">{metric.label}</span>
-                  <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--background)] text-[var(--text-primary)] transition-colors group-hover:bg-[var(--accent-primary)] group-hover:text-white">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--bg-primary)] text-[var(--text-primary)] transition-colors group-hover:bg-[var(--accent-primary)] group-hover:text-white">
                     <IconComponent size={14} />
                   </div>
                 </div>
@@ -212,10 +212,10 @@ export default function AdminDashboard() {
                   placeholder="Filter records..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full max-w-[220px] border border-[var(--border-color)] bg-[var(--background)] py-2 pr-4 pl-9 text-xs transition-all outline-none focus:border-[var(--text-primary)]"
+                  className="w-full max-w-[220px] border border-[var(--border-color)] bg-[var(--bg-primary)] py-2 pr-4 pl-9 text-xs transition-all outline-none focus:border-[var(--text-primary)]"
                 />
               </div>
-              <button className="border border-[var(--border-color)] p-2 text-[var(--text-primary)] hover:bg-[var(--background)]">
+              <button className="border border-[var(--border-color)] p-2 text-[var(--text-primary)] hover:bg-[var(--bg-primary)]">
                 <Filter size={14} />
               </button>
             </div>
@@ -227,7 +227,7 @@ export default function AdminDashboard() {
               /* WISHES DATA SCHEMA TABLE */
               <table className="w-full border-collapse text-left">
                 <thead>
-                  <tr className="border-b border-[var(--border-color)] bg-[var(--background)] text-[9px] font-bold tracking-[0.2em] text-[var(--text-muted)] uppercase">
+                  <tr className="border-b border-[var(--border-color)] bg-[var(--bg-primary)] text-[9px] font-bold tracking-[0.2em] text-[var(--text-muted)] uppercase">
                     <th className="w-[200px] px-6 py-4">Guest Sender</th>
                     <th className="px-6 py-4">Message Text Content</th>
                     <th className="w-[150px] px-6 py-4">Timestamp</th>
@@ -237,7 +237,7 @@ export default function AdminDashboard() {
                 </thead>
                 <tbody className="divide-y divide-[var(--border-color)] text-xs">
                   {mockWishes.map((wish) => (
-                    <tr key={wish.id} className="transition-colors hover:bg-[var(--background)]">
+                    <tr key={wish.id} className="transition-colors hover:bg-[var(--bg-primary)]">
                       <td className="px-6 py-4 font-bold tracking-tight text-[var(--text-primary)]">{wish.name}</td>
                       <td className="max-w-[400px] px-6 py-4 leading-relaxed font-medium text-[var(--text-secondary)]">{wish.message}</td>
                       <td className="px-6 py-4 text-[11px] tracking-wider text-[var(--text-muted)]">{wish.date}</td>
@@ -266,7 +266,7 @@ export default function AdminDashboard() {
               /* 3. CONTACTS & RSVP DATA SCHEMA TABLE */
               <table className="w-full border-collapse text-left">
                 <thead>
-                  <tr className="border-b border-[var(--border-color)] bg-[var(--background)] text-[9px] font-bold tracking-[0.2em] text-[var(--text-muted)] uppercase">
+                  <tr className="border-b border-[var(--border-color)] bg-[var(--bg-primary)] text-[9px] font-bold tracking-[0.2em] text-[var(--text-muted)] uppercase">
                     <th className="px-6 py-4">Contact Name</th>
                     <th className="px-6 py-4">Communications Line</th>
                     <th className="px-6 py-4">RSVP Alignment</th>
@@ -276,7 +276,7 @@ export default function AdminDashboard() {
                 </thead>
                 <tbody className="divide-y divide-[var(--border-color)] text-xs">
                   {mockContacts.map((contact) => (
-                    <tr key={contact.id} className="transition-colors hover:bg-[var(--background)]">
+                    <tr key={contact.id} className="transition-colors hover:bg-[var(--bg-primary)]">
                       <td className="px-6 py-4 font-bold tracking-tight text-[var(--text-primary)]">{contact.name}</td>
                       <td className="space-y-0.5 px-6 py-4 font-mono text-[var(--text-secondary)]">
                         <p>{contact.phone}</p>
@@ -307,7 +307,7 @@ export default function AdminDashboard() {
           </div>
 
           {/* PAGINATION PANEL FOOTER */}
-          <div className="flex items-center justify-between border-t border-[var(--border-color)] bg-[var(--background)] px-6 py-4 text-[10px] font-bold tracking-widest text-[var(--text-muted)] uppercase">
+          <div className="flex items-center justify-between border-t border-[var(--border-color)] bg-[var(--bg-primary)] px-6 py-4 text-[10px] font-bold tracking-widest text-[var(--text-muted)] uppercase">
             <span>Showing 1-3 of records</span>
             <div className="flex gap-2">
               <button disabled className="cursor-not-allowed border border-[var(--border-color)] bg-white px-3 py-1.5 opacity-40">

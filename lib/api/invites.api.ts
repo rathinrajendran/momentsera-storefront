@@ -30,15 +30,33 @@ export async function fetchInvitesByCategory(eventType: string) {
    FETCH INVITE BY KEY
 ---------------------------- */
 export async function fetchInviteByKey(inviteKey: string) {
-  if (!inviteKey) return null;
+  if (!inviteKey) {
+    console.error("[fetchInviteByKey] Missing invite key");
+    return null;
+  }
 
-  const res = await fetch(`${API}/invites/${encodeURIComponent(inviteKey)}`, {
+  const API = process.env.NEXT_PUBLIC_API;
+
+  if (!API) {
+    throw new Error("NEXT_PUBLIC_API is not configured");
+  }
+
+  const url = `${API}/invites/${encodeURIComponent(inviteKey)}`;
+
+  const res = await fetch(url, {
     cache: "no-store",
-    credentials: "omit",
   });
 
-  if (res.status === 404) return null;
-  if (!res.ok) throw new Error("Failed to fetch invite");
+  if (res.status === 404) {
+    console.error(`[fetchInviteByKey] Invite not found: ${inviteKey} (${url})`);
+    return null;
+  }
+
+  if (!res.ok) {
+    const body = await res.text();
+
+    throw new Error(`[fetchInviteByKey] HTTP ${res.status}: ${body}`);
+  }
 
   return res.json();
 }

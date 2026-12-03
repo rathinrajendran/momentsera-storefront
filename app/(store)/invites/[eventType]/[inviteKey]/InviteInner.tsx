@@ -2,13 +2,9 @@
 
 import Image from "next/image";
 import { useEffect, useState, useMemo } from "react";
-
 import { useRouter } from "next/navigation";
-
 import { addDays, differenceInSeconds } from "date-fns";
-
 import { motion, type Variants } from "framer-motion";
-
 import {
   Sparkles,
   Languages,
@@ -40,21 +36,18 @@ import {
   Printer,
   Timer,
 } from "lucide-react";
-
 import { Header } from "../../../../(marketing)/components/header/Header";
-
 import { Carousel, CarouselContent, CarouselItem } from "../../../../../components/ui/carousel";
-
 import { Footer } from "../../../../(marketing)/components/footer/Footer";
-
-import { Button } from "../../../../../components/ui/button";
 import { H2 } from "../../../../../components/ui/H2";
 import { H6 } from "../../../../../components/ui/H6";
 import { Para } from "../../../../../components/ui/Para";
-
 import { getAccessToken, refreshSession } from "../../../../../lib/api/apiClient";
-
 import { createBuyNowEvent, submitOnboarding } from "./onboarding/actions";
+import PageLayout from "../../../../../components/ui/PageLayout";
+import Section from "../../../../../components/ui/Section";
+import ActionLink from "../../../../../components/ui/ActionLink";
+import { Span } from "../../../../../components/ui/Span";
 
 /* ──────────────────────────────────────────
    TOKENS
@@ -82,13 +75,8 @@ const fadeUp: Variants = {
 
 export default function InviteInner({ invite }: any) {
   const router = useRouter();
-
-  const [mounted, setMounted] = useState(false);
-
   const [secondsLeft, setSecondsLeft] = useState(0);
-
   const [checkingAuth, setCheckingAuth] = useState(false);
-
   const targetDate = useMemo(() => addDays(new Date(), 5), []);
 
   /* ─────────────────────────────
@@ -129,29 +117,20 @@ export default function InviteInner({ invite }: any) {
   ───────────────────────────── */
 
   useEffect(() => {
-    setMounted(true);
-
     const updateCountdown = () => {
       const diff = differenceInSeconds(targetDate, new Date());
-
-      setSecondsLeft(diff > 0 ? diff : 0);
+      setSecondsLeft(Math.max(diff, 0));
     };
 
-    updateCountdown();
-
     const timer = setInterval(updateCountdown, 1000);
-
     return () => clearInterval(timer);
   }, [targetDate]);
 
   const timeLeft = useMemo(
     () => ({
       days: Math.floor(secondsLeft / (3600 * 24)),
-
       hours: Math.floor((secondsLeft % (3600 * 24)) / 3600),
-
       minutes: Math.floor((secondsLeft % 3600) / 60),
-
       seconds: secondsLeft % 60,
     }),
     [secondsLeft],
@@ -165,9 +144,7 @@ export default function InviteInner({ invite }: any) {
     if (checkingAuth) {
       return;
     }
-
     setCheckingAuth(true);
-
     try {
       /**
        * Save the user's intent before
@@ -417,31 +394,10 @@ export default function InviteInner({ invite }: any) {
     router.push("/invites/");
   };
 
-  if (!mounted) {
-    return null;
-  }
-
   return (
-    <main className="relative min-h-screen w-full overflow-hidden bg-[var(--background)] text-[var(--text-primary)] selection:bg-[var(--accent-primary)] selection:text-white">
+    <PageLayout>
       <Header />
-
-      {/* ─────────────────────────────
-          ARCHITECTURE LINES
-      ───────────────────────────── */}
-
-      <div className="fixed inset-0 z-0">
-        <div className="absolute top-0 right-1/4 h-full w-px bg-[var(--border-color)]" />
-      </div>
-
-      {/* ─────────────────────────────
-          CONTENT
-      ───────────────────────────── */}
-
-      <div className="relative z-10 mx-auto max-w-[1800px] px-6 pt-[20vh] pb-32 md:px-12 xl:px-20">
-        {/* ─────────────────────────
-            HERO
-        ───────────────────────── */}
-
+      <Section>
         <div className="grid grid-cols-1 items-start gap-16 md:grid-cols-12">
           {/* LEFT */}
 
@@ -455,50 +411,29 @@ export default function InviteInner({ invite }: any) {
               Back to invites
             </button>
 
-            <motion.div initial="hidden" animate="show" variants={fadeUp}>
+            <motion.div initial="hidden" animate="show" variants={fadeUp} className="flex flex-col gap-5">
               <H6>
                 {invite?.main_category}
                 {" • "}
                 {invite?.style_category}
               </H6>
 
-              <H2 className="capitalize">{invite.shortname}</H2>
-
-              <Para className="mt-8 max-w-[500px] text-[var(--text-secondary)]">{invite?.description}</Para>
-
-              {/* Pricing */}
-
-              <div className="mt-12 flex flex-col gap-6">
-                <div className="flex items-baseline gap-3">
-                  <span className="text-[10px] font-medium tracking-widest text-[var(--text-muted)] uppercase">Standard License</span>
-
-                  <span className="text-3xl leading-[0.92] font-black tracking-[-0.06em]">₹{invite?.price}</span>
-                </div>
-
-                {/* Actions */}
-
-                <div className="flex flex-wrap gap-4">
-                  <Button
-                    type="button"
-                    onClick={handleBuy}
-                    disabled={checkingAuth}
-                    className="premium-button rounded-full px-6 py-5 text-xs font-black tracking-[0.2em] uppercase disabled:cursor-not-allowed disabled:opacity-60"
-                  >
-                    {checkingAuth ? "Checking..." : "Customize"}
-                  </Button>
-
-                  <Button
-                    type="button"
-                    className="rounded-full border border-black bg-white px-6 py-5 text-xs font-black tracking-[0.2em] text-black uppercase transition-all hover:border-[var(--accent-primary)] hover:text-white"
-                    onClick={handleBuyNow}
-                    disabled={checkingAuth}
-                  >
-                    {checkingAuth ? "Preparing..." : "Buy Now"}
-                  </Button>
-                </div>
+              <H2 className="capitalize">
+                {invite.shortname.split(" ")[0]} <Span variant="accent">{invite.shortname.split(" ").slice(1).join(" ")}</Span>
+              </H2>
+              <Para>{invite?.description}</Para>
+              <div className="flex items-baseline gap-3">
+                <Para>Standard License</Para>
+                <H2>₹{invite?.price}</H2>
               </div>
-
-              {/* Audio */}
+              <div className="flex flex-wrap gap-4">
+                <ActionLink onClick={handleBuy} disabled={checkingAuth}>
+                  {checkingAuth ? "Checking..." : "Customize"}
+                </ActionLink>
+                <ActionLink onClick={handleBuyNow} disabled={checkingAuth} variant="outline" size="md">
+                  {checkingAuth ? "Preparing..." : "Buy Now"}
+                </ActionLink>
+              </div>
 
               <div className="group mt-16 flex cursor-pointer items-center gap-4">
                 <div className="flex h-14 w-14 items-center justify-center rounded-full border border-[var(--border-color)] bg-white transition-all group-hover:border-[var(--accent-primary)]" />
@@ -527,7 +462,7 @@ export default function InviteInner({ invite }: any) {
               transition={{
                 duration: 1,
               }}
-              className="relative aspect-[16/10] overflow-hidden rounded-[40px] border border-[var(--border-color)] bg-white shadow-sm"
+              className="relative aspect-[16/10] overflow-hidden rounded-[24px] border border-[var(--border-color)] bg-white shadow-sm"
             >
               <Carousel className="h-full w-full">
                 <CarouselContent>
@@ -559,11 +494,6 @@ export default function InviteInner({ invite }: any) {
             </motion.div>
           </div>
         </div>
-
-        {/* ─────────────────────────
-            COUNTDOWN
-        ───────────────────────── */}
-
         <div className="mt-40 border-t border-[var(--border-color)] pt-20">
           <div className="flex flex-col items-center justify-between gap-12 md:flex-row">
             <div className="md:w-1/3">
@@ -591,11 +521,6 @@ export default function InviteInner({ invite }: any) {
             </div>
           </div>
         </div>
-
-        {/* ─────────────────────────
-            HIGHLIGHTS
-        ───────────────────────── */}
-
         <div className="mt-40 grid grid-cols-1 gap-4 md:grid-cols-4">
           {invite.highlights?.map((feature: any, index: number) => {
             const Icon = iconMap[feature.icon] ?? Sparkles;
@@ -624,11 +549,6 @@ export default function InviteInner({ invite }: any) {
 
           <div className="my-8 h-px bg-[var(--border-color)] md:col-span-4" />
         </div>
-
-        {/* ─────────────────────────
-            FEATURES
-        ───────────────────────── */}
-
         <div className="mt-40 grid grid-cols-1 gap-4 md:grid-cols-4">
           {invite.features?.map((feature: any, index: number) => {
             const Icon = iconMap[feature.icon] ?? Sparkles;
@@ -657,9 +577,8 @@ export default function InviteInner({ invite }: any) {
 
           <div className="my-8 h-px bg-[var(--border-color)] md:col-span-4" />
         </div>
-      </div>
-
-      <Footer />
-    </main>
+        <Footer />
+      </Section>
+    </PageLayout>
   );
 }

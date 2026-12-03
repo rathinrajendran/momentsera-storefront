@@ -73,7 +73,7 @@ export default function MobileMenu({
               type="button"
               onClick={item.onClick}
               className={`flex w-22 cursor-pointer flex-col items-center justify-center gap-1 rounded-md text-[10px] font-medium capitalize transition-all ${
-                isActive ? "text-green-700" : "text-gray-700"
+                isActive ? "bg-[var(--accent-primary)]" : "text-gray-700"
               }`}
             >
               {item.icon}

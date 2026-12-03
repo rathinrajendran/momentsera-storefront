@@ -429,18 +429,18 @@ export default function AnnouncementEditor({
                                     formField.onChange(nextValue);
                                     handleDynamicFieldChange(field.key, nextValue);
                                   }}
-                                  className="flex h-[42px] gap-4"
+                                  className="h-[42px] gap-4"
                                 >
                                   {field.options.map((option) => (
                                     <div key={option.value} className="flex items-center gap-2">
                                       <RadioGroupItem
-                                        className="cursor-pointer"
                                         value={String(option.value)}
                                         id={`${section.key}-${field.key}-${String(option.value)}`}
                                       />
+
                                       <label
                                         htmlFor={`${section.key}-${field.key}-${String(option.value)}`}
-                                        className="cursor-pointer text-xs font-medium"
+                                        className="cursor-pointer text-xs font-medium text-[var(--text-primary)]"
                                       >
                                         {option.label}
                                       </label>
@@ -606,18 +606,30 @@ export default function AnnouncementEditor({
                           ) : (
                             <label
                               className={cn(
-                                "flex max-h-[250px] w-full cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50/30 transition-all duration-200",
-                                "hover:border-slate-400 hover:bg-slate-50/80",
+                                "group flex max-h-[250px] w-full cursor-pointer flex-col items-center justify-center",
+                                "rounded-sm border border-dashed border-[var(--border-slightly-darker)]",
+                                "bg-white transition-all duration-200",
+                                "hover:border-[var(--border-strong)] hover:bg-[rgba(117,64,79,0.03)]",
                               )}
                               style={{ aspectRatio: rule.aspectRatio }}
                             >
-                              <div className="mb-2.5 flex h-10 w-10 items-center justify-center rounded-full border border-slate-100 bg-white text-slate-400 transition-colors group-hover:text-slate-600">
-                                <Camera size={18} strokeWidth={0.8} />
+                              <div
+                                className={cn(
+                                  "mb-2.5 flex h-10 w-10 items-center justify-center",
+                                  "rounded-full border border-[var(--border-light)] bg-white",
+                                  "text-[var(--text-muted)] transition-colors",
+                                  "group-hover:border-[var(--border-strong)] group-hover:text-[var(--border-strong)]",
+                                )}
+                              >
+                                <Camera size={18} strokeWidth={1.2} />
                               </div>
-                              <span className="text-[10px] leading-4 text-slate-400">Upload {rule.label}</span>
-                              <span className="mt-0.5 text-[10px] leading-4 text-slate-400">
+
+                              <span className="text-[10px] leading-4 font-medium text-[var(--text-primary)]">Upload {rule.label}</span>
+
+                              <span className="mt-0.5 text-[10px] leading-4 text-[var(--text-muted)]">
                                 Ideal: {rule.width} × {rule.height}
                               </span>
+
                               <input
                                 type="file"
                                 accept="image/*"

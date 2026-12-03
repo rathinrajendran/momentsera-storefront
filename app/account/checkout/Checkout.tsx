@@ -414,7 +414,7 @@ export default function CheckoutPage({ invite }: { invite?: Invite }) {
   }
 
   return (
-    <main className="relative min-h-screen w-full overflow-hidden bg-[var(--background)] text-[var(--text-primary)] selection:bg-[var(--accent-primary)] selection:text-white">
+    <main className="relative min-h-screen w-full overflow-hidden bg-[var(--bg-primary)] text-[var(--text-primary)] selection:bg-[var(--accent-primary)] selection:text-white">
       <Header />
       <div className="mx-auto max-w-[1400px] px-6 py-12 md:px-12 lg:py-20">
         <button
@@ -513,7 +513,7 @@ export default function CheckoutPage({ invite }: { invite?: Invite }) {
               <p className="text-[10px] font-bold tracking-[0.25em] uppercase">Order Summary</p>
 
               <div className="mt-8 flex gap-5 border-b border-[var(--border-color)] pb-8">
-                <div className="relative h-24 w-28 overflow-hidden bg-[var(--background)]">
+                <div className="relative h-24 w-28 overflow-hidden bg-[var(--bg-primary)]">
                   <Image src={webImage} alt={itemName} fill className="object-cover" />
                 </div>
 

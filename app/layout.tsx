@@ -136,12 +136,15 @@ import {
   Mrs_Saint_Delafield,
   Srisakdi,
   JetBrains_Mono,
+  Ephesis,
+  Mr_De_Haviland,
 } from "next/font/google";
 
 import StyledComponentsRegistry from "./(store)/invites/[eventType]/[inviteKey]/onboarding/styled-registry";
 import QueryProvider from "../providers/QueryProvider";
 import "react-image-crop/dist/ReactCrop.css";
 import "./globals.css";
+import { Toaster } from "sonner";
 /* ─────────────────────────────────────────
    GOOGLE FONT LIBRARY
    Heading + Accent: all fonts
@@ -300,7 +303,7 @@ const notoSans = Noto_Sans({
 
 const playfairDisplay = Playfair_Display({
   subsets: ["latin"],
-  weight: [ "400", "500", "600", "700"],
+  weight: ["400", "500", "600", "700"],
   style: ["normal", "italic"],
   variable: "--font-playfair",
 });
@@ -335,7 +338,7 @@ const eBGaramond = EB_Garamond({
 
 const cinzel = Cinzel({
   subsets: ["latin"],
-  weight: [ "400", "500", "600", "700"],
+  weight: ["400", "500", "600", "700"],
   style: ["normal"],
   variable: "--font-cinzel",
 });
@@ -349,7 +352,7 @@ const bodoniModa = Bodoni_Moda({
 
 const prata = Prata({
   subsets: ["latin"],
-  weight: [ "400"],
+  weight: ["400"],
   style: ["normal"],
   variable: "--font-prata",
 });
@@ -363,14 +366,14 @@ const marcellus = Marcellus({
 
 const forum = Forum({
   subsets: ["latin"],
-  weight: [ "400"],
+  weight: ["400"],
   style: ["normal"],
   variable: "--font-forum",
 });
 
 const vidaloka = Vidaloka({
   subsets: ["latin"],
-  weight: [ "400"],
+  weight: ["400"],
   style: ["normal"],
   variable: "--font-vidaloka",
 });
@@ -433,14 +436,14 @@ const spectral = Spectral({
 
 const cardo = Cardo({
   subsets: ["latin"],
-  weight: [ "400",  "700"],
+  weight: ["400", "700"],
   style: ["normal", "italic"],
   variable: "--font-cardo",
 });
 
 const vollkorn = Vollkorn({
   subsets: ["latin"],
-  weight: [ "400", "500", "600", "700"],
+  weight: ["400", "500", "600", "700"],
   style: ["normal", "italic"],
   variable: "--font-vollkorn",
 });
@@ -461,7 +464,7 @@ const newsreader = Newsreader({
 
 const italiana = Italiana({
   subsets: ["latin"],
-  weight: [ "400"],
+  weight: ["400"],
   style: ["normal"],
   variable: "--font-italiana",
 });
@@ -489,14 +492,14 @@ const libreCaslonDisplay = Libre_Caslon_Display({
 
 const libreCaslonText = Libre_Caslon_Text({
   subsets: ["latin"],
-  weight: ["400",  "700"],
+  weight: ["400", "700"],
   style: ["normal", "italic"],
   variable: "--font-libre_caslon_text",
 });
 
 const oldStandardTt = Old_Standard_TT({
   subsets: ["latin"],
-  weight: [ "400", "700"],
+  weight: ["400", "700"],
   style: ["normal", "italic"],
   variable: "--font-old_standard_tt",
 });
@@ -940,7 +943,6 @@ const playwriteDeutschland = Playwrite_DE_LA({
   variable: "--font-playwrite_deutschland_lateinische_ausgangsschrift",
 });
 
-
 const mrsSaintDelafield = Mrs_Saint_Delafield({
   subsets: ["latin"],
   weight: "400",
@@ -980,6 +982,18 @@ const jetBrainsMono = JetBrains_Mono({
   subsets: ["latin"],
   weight: "400",
   variable: "--font-jetbrains",
+});
+
+const ephesis = Ephesis({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-ephesis",
+});
+
+const mrDeHaviland = Mr_De_Haviland({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-mr-de-haviland",
 });
 
 /* ─────────────────────────────────────────
@@ -1125,15 +1139,18 @@ const fontClasses = [
   mrsSaintDelafield.variable,
   srisakdi.variable,
   jetBrainsMono.variable,
+  ephesis.variable,
+  mrDeHaviland.variable,
 ].join(" ");
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-qb-installed="true" data-scroll-behavior="smooth">
+    <html lang="en" data-scroll-behavior="smooth">
       <body className={`${fontClasses} antialiased`}>
         <StyledComponentsRegistry>
           <QueryProvider>{children}</QueryProvider>
         </StyledComponentsRegistry>
+        <Toaster position="top-right" richColors closeButton duration={4000} />
       </body>
     </html>
   );

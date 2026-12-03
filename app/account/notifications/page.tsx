@@ -37,7 +37,7 @@ export default function NotificationsPage() {
   const router = useRouter();
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[var(--background)] text-[var(--text-primary)]">
+    <main className="relative min-h-screen overflow-hidden bg-[var(--bg-primary)] text-[var(--text-primary)]">
       <Header />
 
       {/* ─────────────────────────────

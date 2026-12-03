@@ -3,21 +3,15 @@
 import * as React from "react";
 import Link from "next/link";
 import Image from "next/image";
-
 import { Bell, ChevronDown, LayoutDashboard, User, Settings, Heart, LogOut, Sparkles } from "lucide-react";
-
 import { useRouter } from "next/navigation";
-
 import { H2 } from "../../../../components/ui/H2";
 import { H6 } from "../../../../components/ui/H6";
 import { FullScreenMenu } from "./FullScreenMenu";
-
 import { useLogout } from "../../../../hooks/useLogout";
 import { useSession } from "../../../../hooks/useSession";
-
-import logo from "@/assets/images/logo/logo.svg";
-import EraLoader from "../../../../components/ui/EraLoader";
 import MomentseraLogo from "@/assets/images/logo/MomentseraLogo";
+import MLogo from "@/assets/images/logo/MLogo";
 
 type HeaderProps = {
   className?: string;
@@ -25,14 +19,32 @@ type HeaderProps = {
 
 export function Header({ className }: HeaderProps) {
   const router = useRouter();
-
   const [hide, setHide] = React.useState(false);
-
   const [profileOpen, setProfileOpen] = React.useState(false);
-
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
-
   const lastScrollY = React.useRef(0);
+  const menuItems = [
+    {
+      number: "01",
+      label: "Home",
+      href: "/",
+    },
+    {
+      number: "02",
+      label: "Invites",
+      href: "/invites",
+    },
+    {
+      number: "04",
+      label: "About Us",
+      href: "/about-us",
+    },
+    {
+      number: "05",
+      label: "Contact Us",
+      href: "/contact-us",
+    },
+  ];
 
   /**
    * useSession now automatically knows whether
@@ -92,41 +104,54 @@ export function Header({ className }: HeaderProps) {
       <FullScreenMenu open={mobileMenuOpen} onClose={() => setMobileMenuOpen(false)} />
 
       <nav
-        className={`fixed top-0 z-[999] h-[45px] w-full bg-[rgba(255,255,255,0.95)] backdrop-blur-md transition-transform duration-300 ease-in-out md:h-[72px] ${className ?? ""} ${
+        className={`fixed top-0 z-[999] h-[45px] w-full transition-transform duration-300 ease-in-out md:h-[72px] ${className ?? ""} ${
           hide ? "-translate-y-full" : "translate-y-0"
         } `}
       >
-        <div className="mx-auto max-w-[1800px] px-[40px]">
+        <div className="relative z-10 mx-auto max-w-[1800px] px-[72px] py-0">
           <div className="flex h-[45px] items-center justify-between md:h-[72px]">
             {/* ─────────────────────
                 LOGO
             ───────────────────── */}
 
-            <div className="flex items-center gap-1">
-              <Link href="/" className="tracking-[0.2rem]">
+            <div className="flex w-[130px] items-center gap-1">
+              <Link href="/">
                 {/* <Image src={logo} alt="Logo" width={160} priority /> */}
-                <MomentseraLogo width={160} fill="#1f60bf"/>
+                <MomentseraLogo width={126} height={20} fill="bg-[var(--accent-primary)]" className="hidden md:block" />
+                <MLogo width={35} height={20} fill="bg-[var(--accent-primary)]" className="block md:hidden" />
               </Link>
 
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(true)}
-                className="group flex cursor-pointer items-center p-4"
+                className="group flex cursor-pointer items-center px-1 py-4 md:hidden"
                 aria-label="Open menu"
               >
                 <div className="flex flex-col gap-[5px]">
-                  <span className="h-[2px] w-5 bg-black transition-all duration-300 group-hover:w-7" />
-
-                  <span className="ml-auto h-[2px] w-3 bg-black transition-all duration-300 group-hover:w-7" />
+                  <span className="h-[2.5px] w-5 rounded-full bg-[#424242] transition-all duration-300 group-hover:w-7" />
+                  <span className="ml-auto h-[2.5px] w-3 rounded-full bg-[#424242] transition-all duration-300 group-hover:w-7" />
                 </div>
               </button>
+            </div>
+            <div className="hidden gap-5 md:flex">
+              {menuItems.map((item) => (
+                <div key={item.number}>
+                  <Link href={item.href} className="group flex items-center justify-between border-b border-white/10 py-5">
+                    <div className="flex items-center gap-1">
+                      <span className="text-xs leading-none tracking-normal transition-all duration-500 group-hover:translate-x-1 group-hover:text-[#84a59d]">
+                        {item.label}
+                      </span>
+                    </div>
+                  </Link>
+                </div>
+              ))}
             </div>
 
             {/* ─────────────────────
                 RIGHT SIDE
             ───────────────────── */}
 
-            <div className="flex min-w-[180px] items-center justify-end gap-3">
+            <div className="flex min-w-[130px] items-center justify-end gap-3">
               {/* ─────────────────
                   LOADING
               ───────────────── */}

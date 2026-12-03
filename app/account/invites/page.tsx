@@ -59,7 +59,7 @@ export default function MyInvitesPage() {
 
   if (loading || meLoading || eventsLoading) return <div className="min-h-screen bg-[#fafafa]" />;
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[var(--background)] text-[var(--text-primary)]">
+    <main className="relative min-h-screen overflow-hidden bg-[var(--bg-primary)] text-[var(--text-primary)]">
       <Header />
 
       {/* ARCHITECTURAL BACKGROUND */}

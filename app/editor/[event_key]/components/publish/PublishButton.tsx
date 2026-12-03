@@ -42,7 +42,7 @@ export function PublishButton({ className, type, onClick, label }: Props) {
       <button
         type="button"
         onClick={clickHandler}
-        className="flex cursor-pointer flex-col items-center justify-center rounded-lg bg-[#84a59d] px-3 py-2"
+        className="flex cursor-pointer flex-col items-center justify-center rounded-lg bg-[var(--accent-primary)] px-3 py-2"
       >
         <Rocket className="h-5 w-5" width={15} strokeWidth={1.5} fill="#ffffff" stroke="#ffffff" />
         <span className="text-[0.6rem] font-semibold text-white">Publish</span>

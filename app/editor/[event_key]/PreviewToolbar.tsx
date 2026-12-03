@@ -110,7 +110,7 @@ export function PreviewToolbar({ inviteUrl, device, onDeviceChange, className, s
 
         {/* Save Status */}
         <div
-          className={`flex h-10 w-[35px] lg:min-w-[80px] items-center justify-center gap-2 rounded-md px-3 text-[11px] font-light whitespace-nowrap ${saveState.className}`}
+          className={`flex h-10 w-[35px] items-center justify-center gap-2 rounded-md px-3 text-[11px] font-light whitespace-nowrap lg:min-w-[80px] ${saveState.className}`}
           aria-live="polite"
           aria-label={saveState.label}
         >
@@ -164,7 +164,7 @@ export function PreviewToolbar({ inviteUrl, device, onDeviceChange, className, s
 
         {/* Publish */}
         <PublishButton
-          className="ml-1 flex h-10 w-[35px] cursor-pointer items-center justify-center rounded-md bg-cyan-700 px-2 text-[11px] font-light text-white transition-colors hover:bg-cyan-900 lg:w-auto lg:px-5"
+          className="ml-1 flex h-10 w-[35px] cursor-pointer items-center justify-center rounded-md bg-[var(--accent-primary)] px-2 text-[11px] font-light text-white transition-colors hover:bg-[var(--accent-hover)] lg:w-auto lg:px-5"
           label
         />
       </div>

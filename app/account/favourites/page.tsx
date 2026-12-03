@@ -11,7 +11,7 @@ const items = Array.from({ length: 6 }, (_, i) => ({
 
 export default function FavouritesPage() {
   return (
-    <main className="min-h-screen bg-[var(--background)]">
+    <main className="min-h-screen bg-[var(--bg-primary)]">
       <Header />
 
       <section className="mx-auto max-w-[1600px] px-6 pt-[20vh] pb-24">

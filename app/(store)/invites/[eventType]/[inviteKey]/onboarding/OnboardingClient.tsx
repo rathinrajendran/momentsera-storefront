@@ -7,7 +7,6 @@ import { motion } from "framer-motion";
 import WeddingForm from "./_forms/WeddingForm";
 // import BirthdayForm from "./_forms/BirthdayForm";
 import GridMotion from "../../../../../../components/ui/GridMotion";
-import { Header } from "../../../../../(marketing)/components/header/Header";
 import { Para } from "../../../../../../components/ui/Para";
 import CorporateForm from "./_forms/CorporateForm";
 import HousewarmingForm from "./_forms/HousewarmingForm";
@@ -57,23 +56,14 @@ export default function OnboardingClient({ eventType, inviteKey }: { eventType: 
   const SelectedForm = FORM_MAP[eventType];
   if (!SelectedForm) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[var(--background)] text-red-500">
-        Error: Category "{eventType}" not supported.
+      <div className="flex min-h-screen items-center justify-center bg-[var(--bg-primary)] text-red-500">
+        Error: Category {eventType} not supported.
       </div>
     );
   }
   return (
-    <main className="relative min-h-screen w-full overflow-hidden bg-[var(--background)] text-[var(--text-primary)]">
-      <Header />
-      {/* Background Glow */}
-      <div
-        className="pointer-events-none absolute top-[-10%] left-[-10%] h-[600px] w-[600px] rounded-full blur-[140px]"
-        style={{
-          background: "rgba(132,165,157,0.12)",
-        }}
-      />
-      <div className="relative z-10 grid h-screen w-full grid-cols-1 pt-[64px] md:grid-cols-12">
-        {/* LEFT SIDE */}
+    <main className="relative min-h-screen w-full overflow-hidden bg-[var(--bg-primary)] text-[var(--text-primary)]">
+      <div className="relative z-10 mx-auto grid h-screen w-full max-w-[1800px] grid-cols-1 px-[40px] pt-[40px] md:grid-cols-12">
         <motion.div
           initial={{
             opacity: 0,
@@ -87,7 +77,7 @@ export default function OnboardingClient({ eventType, inviteKey }: { eventType: 
             duration: 1.2,
             ease: [0.16, 1, 0.3, 1],
           }}
-          className="relative hidden h-full md:col-span-7 md:block lg:col-span-8"
+          className="relative hidden h-[calc(100vh-80px)] md:col-span-7 md:block lg:col-span-8"
         >
           {/* Overlay */}
           {/* <div
@@ -102,13 +92,15 @@ export default function OnboardingClient({ eventType, inviteKey }: { eventType: 
               to-[var(--background)]
             "
           /> */}
-          <GridMotion items={items} gradientColor="var(--background)" />
-          <div className="absolute bottom-12 left-12 z-30 flex items-center gap-4">
+          <div className="relative h-full max-h-[calc(100vh-80px)]">
+            <GridMotion items={items} gradientColor="var(--background) " />
+          </div>
+          <div className="relative mt-5 hidden items-center gap-4">
             <div className="h-px w-12 bg-[var(--accent-primary)]" />
             <span className="text-[10px] font-bold tracking-[0.4em] text-[var(--text-muted)] uppercase">Curating Your Moment</span>
           </div>
         </motion.div>
-        {/* RIGHT SIDE */}
+
         <motion.div
           initial={{
             opacity: 0,
@@ -122,10 +114,9 @@ export default function OnboardingClient({ eventType, inviteKey }: { eventType: 
             duration: 0.8,
             delay: 0.2,
           }}
-          className="glass-card onboarding-form-container col-span-12 flex h-full flex-col justify-between p-10 pt-5 backdrop-blur-2xl md:col-span-5 lg:col-span-4 relative"
-          ref={popoverContainerRef}
+          className="col-span-12 flex h-full max-h-[calc(100vh-80px)] flex-col justify-center px-10 pl-0 md:pl-[40px] pr-0 md:col-span-5 lg:col-span-4"
         >
-          <div className="relative space-y-12">
+          <div className="space-y-12">
             <div>
               {/* Back Navigation */}
               <button
@@ -137,9 +128,9 @@ export default function OnboardingClient({ eventType, inviteKey }: { eventType: 
               </button>
               {/* Header */}
               <div>
-                <div className="mb-4 flex hidden items-center gap-2">
-                  <Sparkles size={14} className="text-[var(--accent-primary)]" />
-                  <span className="text-[10px] font-bold tracking-[0.2em] text-[var(--text-muted)] uppercase">Onboarding Phase 01</span>
+                <div className="mb-4 flex items-center gap-2">
+                  <Sparkles size={14} className="text-[var(--text-muted)]" strokeWidth={1} />
+                  <span className="font-regular text-[10px] tracking-[0.2em] text-[var(--text-muted)] uppercase">Onboarding Phase</span>
                 </div>
                 <h1 className="mb-3 text-3xl font-bold tracking-tight text-[var(--text-primary)]">Event Details</h1>
                 <Para className="max-w-[300px] text-sm leading-relaxed text-[var(--text-secondary)]">
@@ -152,9 +143,9 @@ export default function OnboardingClient({ eventType, inviteKey }: { eventType: 
               <SelectedForm eventType={eventType} inviteKey={inviteKey} popoverContainerRef={popoverContainerRef} />
             </div>
             {/* Footer */}
-            <div className="border-t border-[var(--border-color)] pt-8">
-              <p className="text-[9px] tracking-widest text-[var(--text-muted)] uppercase">© 2026 themomentsby. Studio Selection.</p>
-            </div>
+            {/* <div className="border-t border-[var(--border-color)] pt-8">
+              <p className="text-[9px] tracking-widest text-[var(--text-muted)] uppercase">© 2026 moments era.</p>
+            </div> */}
           </div>
         </motion.div>
       </div>

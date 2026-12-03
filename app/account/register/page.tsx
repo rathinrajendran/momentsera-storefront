@@ -6,19 +6,13 @@ import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-
 import { useCreateAccount, useCheckAccountExists } from "../../../hooks/useAccounts";
-
 import GridMotion from "../../../components/ui/GridMotion";
 import { Header } from "../../(marketing)/components/header/Header";
-
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "../../../components/ui/form";
-
 import { Input } from "../../../components/ui/input";
 import { Button } from "../../../components/ui/button";
-
-import { ChevronLeft, Sparkles } from "lucide-react";
-import Link from "next/link";
+import { Sparkles } from "lucide-react";
 
 /* ---------------- GRID DATA ---------------- */
 
@@ -142,50 +136,27 @@ export default function RegisterPage() {
   };
 
   return (
-    <main className="relative min-h-screen w-full overflow-hidden bg-[var(--background)] text-[var(--text-primary)]">
-      <Header />
-
-      {/* Background Glow */}
-      <div
-        className="pointer-events-none absolute top-[-10%] left-[-10%] h-[600px] w-[600px] rounded-full blur-[140px]"
-        style={{
-          background: "rgba(132,165,157,0.12)",
-        }}
-      />
-
-      <div className="relative z-10 grid h-screen w-full grid-cols-1 pt-[64px] md:grid-cols-12">
-        {/* LEFT SIDE */}
+    <main className="relative min-h-screen w-full overflow-hidden bg-[var(--bg-primary)] text-[var(--text-primary)]">
+      <div className="relative z-10 mx-auto grid h-screen w-full max-w-[1800px] grid-cols-1 px-[40px] pt-[40px] md:grid-cols-12">
         <motion.div
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
+          initial={{
+            opacity: 0,
+            x: -20,
+          }}
+          animate={{
+            opacity: 1,
+            x: 0,
+          }}
           transition={{
             duration: 1.2,
             ease: [0.16, 1, 0.3, 1],
           }}
-          className="relative hidden h-full border-r border-[var(--border-color)] md:col-span-7 md:block lg:col-span-8"
+          className="relative hidden h-[calc(100vh-22px)] md:col-span-7 md:block lg:col-span-8"
         >
-          {/* <div
-            className="
-              absolute
-              inset-0
-              z-20
-              bg-gradient-to-r
-              from-transparent
-              via-transparent
-              to-[var(--background)]
-            "
-          /> */}
-
-          <GridMotion items={items} gradientColor="var(--background)" />
-
-          <div className="absolute bottom-12 left-12 z-30 flex items-center gap-4">
-            <div className="h-px w-12 bg-[var(--accent-primary)]" />
-
-            <span className="text-[10px] font-bold tracking-[0.4em] text-[var(--text-muted)] uppercase">Curating Your Moment</span>
+          <div className="relative h-full max-h-[calc(100vh-80px)]">
+            <GridMotion items={items} gradientColor="var(--background) " />
           </div>
         </motion.div>
-
-        {/* RIGHT SIDE */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -193,30 +164,27 @@ export default function RegisterPage() {
             duration: 0.8,
             delay: 0.2,
           }}
-          className="glass-card col-span-12 flex h-full flex-col justify-between border-l border-[var(--border-color)] px-10 py-5 md:col-span-5 lg:col-span-4"
+          className="col-span-12 flex h-full max-h-[calc(100vh-80px)] flex-col justify-center px-10 pr-0 pl-0 md:pl-[40px] md:col-span-5 lg:col-span-4"
         >
           <div className="space-y-10 overflow-y-auto pr-1">
             {/* Back */}
-            <button
+            {/* <button
               onClick={() => router.push("/invites")}
               className="group flex items-center gap-3 text-[10px] font-bold tracking-widest text-[var(--text-muted)] uppercase transition-colors hover:text-[var(--accent-primary)]"
             >
               <ChevronLeft size={16} className="transition-transform group-hover:-translate-x-1" />
               Return to Studio
-            </button>
+            </button> */}
 
             {/* Header */}
             <div>
               <div className="mb-4 flex items-center gap-2">
-                <Sparkles size={14} className="text-[var(--accent-primary)]" />
-
-                <span className="text-[10px] font-bold tracking-[0.2em] text-[var(--text-muted)] uppercase">Create Your Account</span>
+                <Sparkles size={14} className="text-[var(--text-muted)]" strokeWidth={1} />
+                <span className="font-regular text-[10px] tracking-[0.2em] text-[var(--text-muted)] uppercase">JOIN THE EXPERIENCE</span>
               </div>
-
-              <h1 className="mb-3 text-4xl font-bold tracking-tight text-[var(--text-primary)]">Join the Experience</h1>
-
-              <p className="max-w-[320px] text-sm leading-relaxed text-[var(--text-secondary)]">
-                Create your account to start building elegant and memorable invitation experiences.
+              <h1 className="mb-3 text-4xl font-bold tracking-tight text-[var(--text-primary)]">Let's Begin</h1>
+              <p className="max-w-[320px] text-sm text-[0.8rem] leading-relaxed">
+                Create your account and start designing beautiful, unforgettable invitations.
               </p>
             </div>
 
@@ -292,13 +260,7 @@ export default function RegisterPage() {
                       <FormLabel className="mb-0 text-[0.6rem] tracking-wider text-[var(--text-secondary)] uppercase">Password</FormLabel>
 
                       <FormControl>
-                        <Input
-                          {...field}
-                          type="password"
-                          disabled={createAccount.isPending}
-                          placeholder="••••••••"
-                          className="h-[42px] border-[var(--border-color)] bg-[var(--bg-secondary)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus-visible:ring-[var(--accent-primary)]"
-                        />
+                        <Input {...field} type="password" disabled={createAccount.isPending} placeholder="••••••••" />
                       </FormControl>
 
                       <FormMessage />
@@ -316,8 +278,6 @@ export default function RegisterPage() {
                 </Button>
               </form>
             </Form>
-
-            {/* Login */}
             <p className="text-sm text-[var(--text-secondary)]">
               Already have an account?
               <button
@@ -327,9 +287,7 @@ export default function RegisterPage() {
                 Sign in
               </button>
             </p>
-
-            {/* Footer */}
-            <div className="border-t border-[var(--border-color)] pt-2">
+            {/* <div className="border-t border-[var(--border-color)] pt-2">
               <nav className="flex gap-4">
                 {[
                   {
@@ -350,7 +308,7 @@ export default function RegisterPage() {
                   </Link>
                 ))}
               </nav>
-            </div>
+            </div> */}
           </div>
         </motion.div>
       </div>

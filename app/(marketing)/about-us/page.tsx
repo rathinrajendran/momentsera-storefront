@@ -5,6 +5,7 @@ import { ArrowUpRight, Fingerprint, Heart, Layers3, WandSparkles, Zap } from "lu
 
 import { Header } from "../components/header/Header";
 import { Footer } from "../components/footer/Footer";
+import Link from "next/link";
 
 const capabilities = [
   "Digital Invitation Design",
@@ -41,7 +42,7 @@ export default function AboutUs() {
     <main className="min-h-screen overflow-hidden bg-[#08090a] text-[#e2e2e2]">
       <Header />
 
-      <section className="bg-[#f4f2ed] px-5 py-20 text-black md:px-10 md:py-28">
+      <section className="bg-[#f4f2ed] px-[40px] py-20 text-black md:py-28">
         <div className="mx-auto max-w-[1400px]">
           <div className="flex items-center justify-between border-b border-black/10 pb-4 text-[8px] tracking-[.3em] uppercase">
             <span>About MomentsEra</span>
@@ -246,12 +247,13 @@ export default function AboutUs() {
           <br />
           <span className="font-black">worth remembering.</span>
         </h2>
-        <a
+        <Link
           href="/contact-us"
-          className="mt-8 inline-flex items-center gap-3 border-b border-white/30 pb-2 text-[8px] tracking-[.25em] uppercase"
+          className="mt-8 inline-flex items-center gap-3 border-b border-white/30 pb-2 text-[8px] tracking-[.25em] uppercase transition-colors duration-300 hover:border-[#84a59d] hover:text-[#84a59d]"
         >
-          Start a conversation <ArrowUpRight className="h-3.5 w-3.5" />
-        </a>
+          Start a conversation
+          <ArrowUpRight className="h-3.5 w-3.5" />
+        </Link>
       </section>
 
       <Footer />

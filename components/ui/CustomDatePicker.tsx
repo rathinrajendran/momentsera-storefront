@@ -50,24 +50,30 @@ export function CustomDatePicker({ value, popOverClass, onChange, disabled = fal
             variant="outline"
             disabled={disabled}
             className={cn(
-              "h-[38px] w-full justify-start rounded-md border bg-[#ECEFF1] px-3 py-2 text-xs font-medium tracking-normal shadow-[inset_0_80px_0_#ffffff] transition-colors outline-none md:h-[42px]",
-              "text-[#171717] placeholder:text-[#cccccc]",
-              "border-slate-200",
-              "focus-visible:border-slate-400 focus-visible:ring-0",
-              "disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50",
+              "h-[38px] w-full justify-start rounded-[var(--input-radius)]",
+              "border border-solid border-[var(--input-border)]",
+              "bg-[var(--input-bg)] px-3 py-2",
+              "text-xs font-medium tracking-normal shadow-none",
+              "text-[var(--text-primary)]",
+              "transition-[border-color,background-color] duration-200 outline-none",
+              "hover:not-disabled:border-[var(--input-border-hover)]",
+              "focus-visible:border-[var(--input-border-focus)] focus-visible:ring-0",
+              "disabled:pointer-events-none disabled:cursor-not-allowed",
+              "disabled:bg-[var(--input-bg-disabled)] disabled:opacity-60",
+              "md:h-[42px]",
             )}
           >
             {value ? format(value, "MM/dd/yyyy") : "Select Date"}
           </Button>
         }
-      ></PopoverTrigger>
+      />
 
       <PopoverContent
         container={container}
         align="start"
         side="bottom"
         sideOffset={6}
-        className={`${popOverClass} z-[9999] w-auto border-0 bg-transparent p-0 shadow-none`}
+        className={cn(popOverClass, "z-[9999] w-auto border-0 bg-transparent p-0 shadow-none")}
       >
         <CustomCalendar
           mode="single"

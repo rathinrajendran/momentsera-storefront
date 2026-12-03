@@ -112,6 +112,10 @@ export default function Heading({
       </div>
     );
   }
+const titleWords = typeof title === "string" ? title.trim().split(/\s+/) : [];
+
+const firstWord = titleWords[0] ?? "";
+const remainingWords = titleWords.slice(1).join(" ");
 
   return (
     <div className={`flex flex-col ${alignment[align]} ${className ?? ""}`}>
@@ -120,11 +124,20 @@ export default function Heading({
       {label && <H6 className={`${v.label} ${labelClassName ?? ""}`}>{label}</H6>}
 
       {title && (
-        <H2
-          className={` ${label ? "pt-2" : ""} ${v.title} ${align === "center" ? "text-center" : ""} ${align === "right" ? "text-right" : ""} ${titleClassName ?? ""} `}
-        >
-          {title}
-        </H2>
+        <h2 className={`pb-3 text-[1.8rem] leading-[1.1] font-semibold tracking-[-.03em] ${v.title} ${titleClassName ?? ""}`}>
+          {typeof title === "string" ? (
+            <>
+              {firstWord}<br></br>
+              {remainingWords && (
+                <span className="[font-family:var(--font-playwrite_deutschland_lateinische_ausgangsschrift)] font-light">
+                  {remainingWords}
+                </span>
+              )}
+            </>
+          ) : (
+            title
+          )}
+        </h2>
       )}
 
       {subtitle && (

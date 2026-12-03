@@ -8,9 +8,9 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { submitOnboarding } from "../actions";
 import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage } from "../../../../../../../components/ui/form";
 import { Input } from "../../../../../../../components/ui/input";
-import { Button } from "../../../../../../../components/ui/button";
 import { CustomDatePicker } from "../../../../../../../components/ui/CustomDatePicker";
 import { Switch } from "../../../../../../../components/ui/switch";
+import ActionLink from "../../../../../../../components/ui/ActionLink";
 
 /* ---------------- SCHEMA ---------------- */
 
@@ -115,17 +115,19 @@ export default function WeddingForm({
         },
         formPayload,
       );
+      
+      console.log("result data", result);
 
       // Save reusable onboarding data for another theme
       sessionStorage.setItem("onboarding_data", JSON.stringify(formPayload.data));
 
       // Current active event
-      sessionStorage.setItem("active_event_key", result.event_key);
+      sessionStorage.setItem("active_event_key", result?.event_key);
 
       // Pending invite is now handled
       sessionStorage.removeItem("pending_event");
 
-      router.replace(`/editor/${result.event_key}`);
+      router.replace(`/editor/${result?.event_key}`);
     } catch (error) {
       console.error("Onboarding failed:", error);
 
@@ -250,13 +252,9 @@ export default function WeddingForm({
           {form.formState.errors.root && <p className="text-sm text-red-600">{form.formState.errors.root.message}</p>}
         </div>
         {/* Submit */}
-        <Button
-          type="submit"
-          disabled={loading}
-          className="w-full rounded-[5px] bg-yellow-400 text-black hover:bg-yellow-300 disabled:opacity-60"
-        >
+        <ActionLink disabled={loading} onClick={() => {}} size="md" width="full" curve="var(--input-radius)">
           {loading ? "Saving..." : "Continue"}
-        </Button>
+        </ActionLink>
       </form>
     </Form>
   );

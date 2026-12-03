@@ -51,7 +51,7 @@ export default function EventLists({ invites }: { invites: any[] }) {
   const router = useRouter();
 
   return (
-    <main className="relative min-h-screen w-full overflow-hidden bg-[var(--background)] text-[var(--text-primary)] selection:bg-[var(--accent-primary)] selection:text-white">
+    <main className="relative min-h-screen w-full overflow-hidden bg-[var(--bg-primary)] text-[var(--text-primary)] selection:bg-[var(--accent-primary)] selection:text-white">
       <Header />
 
       {/* ─────────────────────────────

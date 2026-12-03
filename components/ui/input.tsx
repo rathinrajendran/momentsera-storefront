@@ -1,35 +1,20 @@
 import * as React from "react";
 import { cn } from "../../utils/utils";
 
-function Input({
-  className,
-  type,
-  value,
-  onChange,
-  ...props
-}: React.ComponentProps<"input">) {
-  const hasValue = value && value.toString().length > 0;
-
+function Input({ className, type, ...props }: React.ComponentProps<"input">) {
   return (
     <input
       type={type}
-      value={value}
-      onChange={onChange}
       data-slot="input"
       className={cn(
-        "h-[38px] md:h-[42px] w-full rounded-md border bg-white px-3 py-2 outline-none transition-colors shadow-[inset_0_80px_0_0_#ffffff] text-[12px] font-medium tracking-normal",
-        "placeholder:text-[#cccccc] text-[#171717]",
-        "disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50",
-
-        // default border
-        "border-slate-200",
-
-        // ✅ when has value
-        // hasValue && "border-slate-400",
-
-        // focus
-        "focus-visible:border-slate-400 focus-visible:ring-0",
-
+        "h-[var(--input-height)] w-full rounded-[var(--input-radius)] border border-solid border-[var(--input-border)]",
+        "bg-[var(--input-bg)] px-3.5 text-xs font-medium tracking-normal",
+        "text-[var(--text-primary)] placeholder:text-[var(--input-placeholder)]",
+        "transition-[border-color,background-color] duration-200 outline-none",
+        "hover:not-disabled:not-focus-visible:border-[var(--input-border-hover)]",
+        "focus-visible:border-[var(--input-border-focus)]",
+        "aria-invalid:border-[var(--input-error-border)]",
+        "disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-[var(--input-bg-disabled)] disabled:opacity-60",
         className,
       )}
       {...props}

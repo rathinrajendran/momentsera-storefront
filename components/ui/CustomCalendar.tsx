@@ -25,7 +25,7 @@ function CustomCalendar({
   return (
     <div className="flex w-[320px] flex-col overflow-hidden rounded-3xl border-0 bg-[#f3f4f6] font-sans">
       {/* Header */}
-      <div className="flex items-start justify-between bg-[#84a59d] px-5 py-4 text-white">
+      <div className="flex items-start justify-between bg-[var(--accent-primary)] px-5 py-4 text-white">
         <div>
           <p className="text-xs font-light tracking-widest uppercase opacity-80">Select Date</p>
           <h1 className="mt-3 text-2xl font-semibold tracking-wide">{format(displayDate, "EEE, MMM d")}</h1>

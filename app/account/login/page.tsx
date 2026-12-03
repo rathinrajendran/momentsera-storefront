@@ -8,10 +8,12 @@ import PasswordInput from "../../components/auth/PasswordInput";
 import GoogleButton from "../../components/auth/GoogleButton";
 import { motion } from "framer-motion";
 import GridMotion from "../../../components/ui/GridMotion";
-import { ChevronLeft } from "lucide-react";
+import {  Sparkles } from "lucide-react";
 import { useLogin } from "../../../hooks/useLogin";
-import { Header } from "../../(marketing)/components/header/Header";
 import { createBuyNowEvent, submitOnboarding } from "../../(store)/invites/[eventType]/[inviteKey]/onboarding/actions";
+import { toast } from "sonner";
+import ActionLink from "../../../components/ui/ActionLink";
+import { Input } from "../../../components/ui/input";
 
 type PendingEvent = {
   action?: "buy_now" | "customize" | string;
@@ -38,7 +40,6 @@ export default function LoginPage() {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
 
   const loginMutation = useLogin();
 
@@ -147,8 +148,6 @@ export default function LoginPage() {
    */
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
-    setError("");
 
     try {
       /*
@@ -356,20 +355,19 @@ export default function LoginPage() {
     } catch (err: any) {
       console.error("Login flow error:", err);
 
-      setError(err?.message ?? "Login failed. Please try again.");
+      // Login API errors are already displayed by useLogin.
+      // Display errors from subsequent login workflows here.
+      if (!loginMutation.isError) {
+        toast.error(err?.message ?? "Something went wrong. Please try again.");
+      }
     }
   };
 
   return (
     <AuthLayout title="Sign In to Your Account">
-      <main className="relative min-h-screen w-full overflow-hidden bg-[var(--background)] text-[var(--text-primary)]">
-        <Header />
-
-        <div className="relative z-10 grid h-screen w-full grid-cols-1 pt-[64px] md:grid-cols-12">
-          {/* =====================================================
-              LEFT SIDE
-          ====================================================== */}
-
+      <main className="relative min-h-screen w-full overflow-hidden bg-[var(--bg-primary)] text-[var(--text-primary)]">
+        {/* <Header /> */}
+        <div className="relative z-10 mx-auto grid h-screen w-full max-w-[1800px] grid-cols-1 px-[40px] pt-[40px] md:grid-cols-12">
           <motion.div
             initial={{
               opacity: 0,
@@ -383,20 +381,16 @@ export default function LoginPage() {
               duration: 1.2,
               ease: [0.16, 1, 0.3, 1],
             }}
-            className="relative mt-[8px] hidden h-[calc(100vh-113px)] pl-10 md:col-span-7 md:block lg:col-span-8"
+            className="relative hidden h-[calc(100vh-80px)] md:col-span-7 md:block lg:col-span-8"
           >
-            <GridMotion items={items} gradientColor="var(--background)" />
-
-            <div className="absolute bottom-12 left-12 z-30 flex items-center gap-4">
+            <div className="relative h-full max-h-[calc(100vh-80px)]">
+              <GridMotion items={items} gradientColor="var(--background) " />
+            </div>
+            <div className="relative mt-5 hidden items-center gap-4">
               <div className="h-px w-12 bg-[var(--accent-primary)]" />
-
               <span className="text-[10px] font-bold tracking-[0.4em] text-[var(--text-muted)] uppercase">Curating Your Moment</span>
             </div>
           </motion.div>
-
-          {/* =====================================================
-              RIGHT SIDE
-          ====================================================== */}
 
           <motion.div
             initial={{
@@ -411,121 +405,55 @@ export default function LoginPage() {
               duration: 0.8,
               delay: 0.2,
             }}
-            className="col-span-12 flex h-full flex-col justify-between px-10 py-4 md:col-span-5 lg:col-span-4"
+            className="col-span-12 flex h-full max-h-[calc(100vh-80px)] flex-col justify-center px-10 pr-0 pl-0 md:pl-[40px] md:col-span-5 lg:col-span-4"
           >
             <div className="space-y-12">
-              {/* BACK */}
-
-              <button
-                type="button"
-                onClick={() => {
-                  sessionStorage.removeItem("pending_event");
-
-                  router.push("/invites");
-                }}
-                className="group flex items-center gap-3 text-[10px] font-bold tracking-widest text-[var(--text-muted)] uppercase transition-colors hover:text-[var(--accent-primary)]"
-              >
-                <ChevronLeft size={16} className="transition-transform group-hover:-translate-x-1" />
-                Return to Studio
-              </button>
-
-              {/* HEADER */}
-
               <div>
+                <div className="mb-4 flex items-center gap-2">
+                  <Sparkles size={14} className="text-[var(--text-muted)]" strokeWidth={1} />
+                  <span className="font-regular text-[10px] tracking-[0.2em] text-[var(--text-muted)] uppercase">Sign in</span>
+                </div>
                 <h1 className="mb-3 text-4xl font-bold tracking-tight text-[var(--text-primary)]">Welcome Back</h1>
+                <p className="max-w-[320px] text-sm leading-relaxed text-[var(--text-secondary)]">
+                  Sign in to continue creating memorable invitations.
+                </p>
               </div>
-
-              {/* FORM */}
-
               <div>
                 <form onSubmit={handleSubmit} className="w-full space-y-4">
-                  {error && <div className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-600">{error}</div>}
-
-                  {/* EMAIL */}
-
                   <div>
                     <label className="mb-1 block text-sm font-medium text-gray-700">Email Address</label>
-
-                    <input
+                    <Input
                       type="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="w-full rounded-md border border-gray-300 px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none"
                       required
                       disabled={isLoading}
                     />
                   </div>
-
-                  {/* PASSWORD */}
-
                   <div>
                     <div className="mb-1 flex items-center justify-between">
                       <label className="block text-sm font-medium text-gray-700">Password</label>
-
                       <Link href="/account/forgot-password" id="forgot-password" className="text-xs text-blue-600 hover:underline">
                         Forgot password?
                       </Link>
                     </div>
-
                     <PasswordInput value={password} onChange={(e) => setPassword(e.target.value)} disabled={isLoading} />
                   </div>
-
-                  {/* SIGN IN */}
-
-                  <button
-                    type="submit"
-                    className="w-full rounded-md bg-blue-600 px-4 py-2 font-medium text-white transition hover:bg-blue-700 disabled:opacity-50"
-                    disabled={isLoading}
-                  >
+                  <ActionLink action="submit" disabled={isLoading} onClick={() => {}} size="md" width="full" curve="sm">
                     {isLoading ? "Signing In..." : "Sign In"}
-                  </button>
+                  </ActionLink>
                 </form>
-
-                {/* DIVIDER */}
-
                 <div className="relative my-6 flex w-full items-center justify-center">
                   <div className="absolute w-full border-t border-gray-300" />
-
                   <span className="relative z-10 bg-white px-3 text-xs text-gray-500">OR CONTINUE WITH</span>
                 </div>
-
-                {/* GOOGLE */}
-
                 <GoogleButton />
-
-                {/* REGISTER */}
-
-                <p className="text-sm text-[var(--text-secondary)]">
+                <p className="pt-2 text-[0.75rem]">
                   Don't have an account?{" "}
                   <Link href="/account/register" className="font-medium text-[var(--accent-primary)] transition-colors hover:opacity-80">
                     Create account
                   </Link>
                 </p>
-              </div>
-
-              {/* FOOTER */}
-
-              <div className="border-t border-[var(--border-color)] pt-2">
-                <nav className="flex gap-4">
-                  {[
-                    {
-                      label: "Privacy Policy",
-                      href: "/privacy-policy",
-                    },
-                    {
-                      label: "Terms and Conditions",
-                      href: "/terms-and-conditions",
-                    },
-                  ].map((item) => (
-                    <Link
-                      key={item.label}
-                      href={item.href}
-                      className="font-regular w-fit text-xs leading-7 tracking-normal text-[var(--text-secondary)] transition-colors hover:text-[var(--accent-primary)]"
-                    >
-                      {item.label}
-                    </Link>
-                  ))}
-                </nav>
               </div>
             </div>
           </motion.div>

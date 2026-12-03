@@ -1,14 +1,35 @@
-import { AuthResponse, ForgotPasswordPayload, LoginPayload, RegisterPayload, ResetPasswordPayload, VerifyEmailPayload } from "./auth.api";
+import {
+  AuthResponse,
+  ForgotPasswordPayload,
+  LoginPayload,
+  RegisterPayload,
+  ResetPasswordPayload,
+  VerifyEmailPayload,
+} from "./auth.api";
 
 let memoizedAccessToken: string | null = null;
 
 /**
  * Shared refresh promise.
- *
- * This prevents multiple components from simultaneously
- * calling /auth/refresh.
+ * Prevents multiple components from simultaneously calling /auth/refresh.
  */
 let refreshPromise: Promise<string | null> | null = null;
+
+/**
+ * Structured API error.
+ * The UI can use `status` to decide how to display the error.
+ */
+export class ApiError extends Error {
+  status: number;
+  code?: string;
+
+  constructor(message: string, status: number, code?: string) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+    this.code = code;
+  }
+}
 
 export const setAccessToken = (token: string | null) => {
   memoizedAccessToken = token;
@@ -25,22 +46,55 @@ if (!process.env.NEXT_PUBLIC_API_URL) {
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 
 type ApiClientOptions = RequestInit & {
-  /**
-   * Do not send Authorization header.
-   */
+  /** Do not send the Authorization header. */
   skipAuth?: boolean;
 
   /**
    * Request requires authentication.
-   *
-   * If the access token is expired, the client will
-   * attempt to refresh it once and retry the request.
+   * If the access token is expired, the client attempts to refresh it once
+   * and retries the request.
    */
   requireAuth?: boolean;
 };
 
-export async function apiClient(endpoint: string, options: ApiClientOptions = {}) {
-  const { skipAuth = false, requireAuth = false, headers, ...customConfig } = options;
+type ApiErrorBody = {
+  message?: string;
+  error?: string;
+  code?: string;
+};
+
+async function readErrorBody(response: Response): Promise<ApiErrorBody> {
+  try {
+    const body = await response.json();
+
+    if (body && typeof body === "object") {
+      return body as ApiErrorBody;
+    }
+  } catch {
+    // The API may return an empty or non-JSON error response.
+  }
+
+  return {};
+}
+
+function getErrorMessage(error: ApiErrorBody, status: number) {
+  return (
+    error.message ||
+    error.error ||
+    `Something went wrong. Please try again. (HTTP ${status})`
+  );
+}
+
+export async function apiClient<T = unknown>(
+  endpoint: string,
+  options: ApiClientOptions = {}
+): Promise<T> {
+  const {
+    skipAuth = false,
+    requireAuth = false,
+    headers,
+    ...customConfig
+  } = options;
 
   const requestHeaders: Record<string, string> = {
     "Content-Type": "application/json",
@@ -61,19 +115,20 @@ export async function apiClient(endpoint: string, options: ApiClientOptions = {}
 
   /**
    * Handle expired / invalid access token.
-   *
-   * Only authenticated requests that explicitly set
-   * requireAuth=true enter this flow.
+   * Only authenticated requests that explicitly set requireAuth=true
+   * enter this flow.
    */
-  if ((response.status === 401 || response.status === 403) && requireAuth && !skipAuth) {
-    const errorBody = await response
-      .clone()
-      .json()
-      .catch(() => ({}));
+  if (
+    (response.status === 401 || response.status === 403) &&
+    requireAuth &&
+    !skipAuth
+  ) {
+    const errorBody = await readErrorBody(response.clone());
+    const errorMessage = errorBody.message ?? errorBody.error ?? "";
 
-    const errorMessage = errorBody?.message ?? errorBody?.error ?? "";
-
-    const isInvalidToken = response.status === 401 || /invalid|expired/i.test(String(errorMessage));
+    const isInvalidToken =
+      response.status === 401 ||
+      /invalid|expired/i.test(String(errorMessage));
 
     if (isInvalidToken) {
       const refreshedToken = await attemptTokenRefresh();
@@ -85,13 +140,10 @@ export async function apiClient(endpoint: string, options: ApiClientOptions = {}
           window.location.assign("/account/login");
         }
 
-        throw new Error("UNAUTHORIZED");
+        throw new ApiError("Your session has expired. Please sign in again.", 401, "UNAUTHORIZED");
       }
 
-      /**
-       * Retry the original request with the
-       * refreshed access token.
-       */
+      // Retry the original request once with the refreshed access token.
       response = await fetch(`${BASE_URL}${endpoint}`, {
         ...customConfig,
         credentials: "include",
@@ -104,26 +156,25 @@ export async function apiClient(endpoint: string, options: ApiClientOptions = {}
   }
 
   if (!response.ok) {
-    const error = await response.json().catch(() => ({}));
+    const error = await readErrorBody(response);
 
-    throw new Error(error.message ?? error.error ?? `HTTP ${response.status}`);
+    throw new ApiError(
+      getErrorMessage(error, response.status),
+      response.status,
+      error.code
+    );
   }
 
   if (response.status === 204) {
-    return null;
+    return null as T;
   }
 
-  return response.json();
+  return (await response.json()) as T;
 }
 
 /**
  * Refresh the access token.
- *
- * IMPORTANT:
  * Only one refresh request can run at a time.
- *
- * If multiple components call refresh simultaneously,
- * they all wait for the same Promise.
  */
 async function attemptTokenRefresh(): Promise<string | null> {
   if (refreshPromise) {
@@ -148,7 +199,6 @@ async function attemptTokenRefresh(): Promise<string | null> {
       }
 
       setAccessToken(data.accessToken);
-
       return data.accessToken;
     } catch {
       return null;
@@ -162,9 +212,6 @@ async function attemptTokenRefresh(): Promise<string | null> {
 
 /**
  * Restore an authenticated session.
- *
- * This is intentionally separate from apiClient's
- * automatic retry mechanism.
  */
 export async function refreshSession() {
   const data = await refreshUsingSharedPromise();
@@ -178,17 +225,14 @@ export async function refreshSession() {
 
 /**
  * Shared public refresh function.
- *
- * This also prevents React Strict Mode or multiple
- * useSession() instances from generating duplicate
- * /auth/refresh requests.
+ * Prevents React Strict Mode or multiple useSession() instances
+ * from generating duplicate /auth/refresh requests.
  */
 async function refreshUsingSharedPromise(): Promise<{
   accessToken?: string;
 } | null> {
   if (refreshPromise) {
     const accessToken = await refreshPromise;
-
     return accessToken ? { accessToken } : null;
   }
 
@@ -210,7 +254,6 @@ async function refreshUsingSharedPromise(): Promise<{
       }
 
       setAccessToken(data.accessToken);
-
       return data.accessToken;
     } catch {
       return null;
@@ -220,7 +263,6 @@ async function refreshUsingSharedPromise(): Promise<{
   })();
 
   const accessToken = await refreshPromise;
-
   return accessToken ? { accessToken } : null;
 }
 
@@ -236,14 +278,13 @@ export async function logout() {
 }
 
 export async function login(payload: LoginPayload): Promise<AuthResponse> {
-  const data = await apiClient("/auth/login", {
+  const data = await apiClient<AuthResponse>("/auth/login", {
     method: "POST",
     skipAuth: true,
     body: JSON.stringify(payload),
   });
 
   setAccessToken(data.accessToken);
-
   return data;
 }
 
@@ -255,17 +296,16 @@ export async function register(payload: RegisterPayload) {
   });
 }
 
-export async function googleLogin(credential: string): Promise<AuthResponse> {
-  const data = await apiClient("/auth/google", {
+export async function googleLogin(
+  credential: string
+): Promise<AuthResponse> {
+  const data = await apiClient<AuthResponse>("/auth/google", {
     method: "POST",
     skipAuth: true,
-    body: JSON.stringify({
-      credential,
-    }),
+    body: JSON.stringify({ credential }),
   });
 
   setAccessToken(data.accessToken);
-
   return data;
 }
 

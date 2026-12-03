@@ -5,12 +5,12 @@ import { cn } from "../../utils/utils";
 const paragraphVariants = cva("", {
   variants: {
     variant: {
-      default: "text-xs sm:text-[0.9rem] font-regular leading-6 sm:leading-7 tracking-wide",
-      muted: "text-base text-muted-foreground",
-      lead: "text-[0.9rem] leading-[2] font-light tracking-[0.03rem] text-muted-foreground",
+      default: "text-[0.8rem] font-light leading-6 tracking-normal text-[var(--text-primary)]",
+      muted: "text-[0.8rem] font-light leading-6 tracking-normal text-[var(--text-muted)]",
+      lead: "text-[1rem] font-regular leading-6 tracking-normal text-[var(--text-primary)]",
       small: "text-[0.7rem] sm:text-[0.8rem] leading-[2] font-light tracking-[0rem] text-muted-foreground",
       verySmall: "text-[0.6rem] sm:text-[0.7rem] leading-[2] font-light tracking-[0.01rem] text-muted-foreground",
-      large: "text-xl font-medium",
+      large: "text-[0.9rem] font-light leading-6 tracking-normal text-[var(--text-primary)]",
     },
     align: {
       left: "text-left",

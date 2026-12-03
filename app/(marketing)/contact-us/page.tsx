@@ -29,7 +29,7 @@ export default function ContactUs() {
     <main className="min-h-screen overflow-hidden bg-[#f6f6f3] text-[#171716]">
       <Header />
 
-      <section className="px-4 pt-24 pb-10 sm:px-6 md:px-10 md:pt-32 lg:px-16">
+      <section className="px-[40px] pt-24 pb-10 md:pt-32">
         <div className="mx-auto max-w-[1450px]">
           <div className="mb-5 flex items-center justify-between border-b border-black/10 pb-4">
             <div className="flex items-center gap-3">

@@ -29,7 +29,7 @@ const invoices = [
 
 export default function BillingPage() {
   return (
-    <main className="min-h-screen bg-[var(--background)]">
+    <main className="min-h-screen bg-[var(--bg-primary)]">
       <Header />
       <BorderFrame/>
       <section className="mx-auto max-w-[1800px] px-[5vw] py-30">

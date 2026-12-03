@@ -141,10 +141,10 @@ export default function WishPage() {
                   placeholder="Filter records..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full max-w-[220px] border border-[var(--border-color)] bg-[var(--background)] py-2 pr-4 pl-9 text-xs transition-all outline-none focus:border-[var(--text-primary)]"
+                  className="w-full max-w-[220px] border border-[var(--border-color)] bg-[var(--bg-primary)] py-2 pr-4 pl-9 text-xs transition-all outline-none focus:border-[var(--text-primary)]"
                 />
               </div>
-              <button className="border border-[var(--border-color)] p-2 text-[var(--text-primary)] hover:bg-[var(--background)]">
+              <button className="border border-[var(--border-color)] p-2 text-[var(--text-primary)] hover:bg-[var(--bg-primary)]">
                 <Filter size={14} />
               </button>
             </div>
@@ -285,7 +285,7 @@ export default function WishPage() {
           </div>
 
           {/* PAGINATION PANEL FOOTER */}
-          <div className="flex items-center justify-between border-t border-[var(--border-color)] bg-[var(--background)] px-6 py-4 text-[10px] font-bold tracking-widest text-[var(--text-muted)] uppercase">
+          <div className="flex items-center justify-between border-t border-[var(--border-color)] bg-[var(--bg-primary)] px-6 py-4 text-[10px] font-bold tracking-widest text-[var(--text-muted)] uppercase">
             <span>Showing 1-3 of records</span>
             <div className="flex gap-2">
               <button disabled className="cursor-not-allowed border border-[var(--border-color)] bg-white px-3 py-1.5 opacity-40">
