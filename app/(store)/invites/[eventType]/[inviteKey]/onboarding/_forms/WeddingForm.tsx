@@ -115,7 +115,7 @@ export default function WeddingForm({
         },
         formPayload,
       );
-      
+
       console.log("result data", result);
 
       // Save reusable onboarding data for another theme
@@ -252,7 +252,7 @@ export default function WeddingForm({
           {form.formState.errors.root && <p className="text-sm text-red-600">{form.formState.errors.root.message}</p>}
         </div>
         {/* Submit */}
-        <ActionLink disabled={loading}  size="md" width="full" curve="var(--input-radius)">
+        <ActionLink disabled={loading} action="submit" size="md" width="full" curve="var(--input-radius)">
           {loading ? "Saving..." : "Continue"}....
         </ActionLink>
       </form>
