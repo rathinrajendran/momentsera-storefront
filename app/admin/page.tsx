@@ -83,7 +83,6 @@ export default function LoginPage() {
   const { setError } = form;
 
   const onSubmit = (values: FormData) => {
-    debugger;
     loginMutation.mutate(values, {
       onSuccess: (data: any) => {
         localStorage.setItem("token", data.token);

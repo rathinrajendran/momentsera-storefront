@@ -252,8 +252,8 @@ export default function WeddingForm({
           {form.formState.errors.root && <p className="text-sm text-red-600">{form.formState.errors.root.message}</p>}
         </div>
         {/* Submit */}
-        <ActionLink disabled={loading} onClick={() => {}} size="md" width="full" curve="var(--input-radius)">
-          {loading ? "Saving..." : "Continue"}
+        <ActionLink disabled={loading}  size="md" width="full" curve="var(--input-radius)">
+          {loading ? "Saving..." : "Continue"}....
         </ActionLink>
       </form>
     </Form>

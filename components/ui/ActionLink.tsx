@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 type ActionLinkProps = {
   children: ReactNode;
-  onClick: () => void;
+  onClick?: () => void;
   action?: "button" | "submit";
   variant?: "primary" | "secondary" | "outline" | "white-outline" | "ghost" | "white" | "link";
   size?: "sm" | "md" | "lg";

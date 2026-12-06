@@ -140,7 +140,7 @@ export default function InviteInner({ invite }: any) {
      CUSTOMIZE
   ───────────────────────────── */
 
-  const handleBuy = async () => {
+  const handleCustomize = async () => {
     if (checkingAuth) {
       return;
     }
@@ -216,6 +216,7 @@ export default function InviteInner({ invite }: any) {
               data: JSON.parse(onboarding),
             },
           );
+          console.log("result data", result);
 
           /**
            * Existing onboarding data
@@ -342,7 +343,6 @@ export default function InviteInner({ invite }: any) {
         groom: "Groom",
         event_date: "2026-12-31",
       } as Parameters<typeof createBuyNowEvent>[0]);
-
       /*
        * ============================================================
        * 5. VERIFY EVENT
@@ -427,7 +427,7 @@ export default function InviteInner({ invite }: any) {
                 <H2>₹{invite?.price}</H2>
               </div>
               <div className="flex flex-wrap gap-4">
-                <ActionLink onClick={handleBuy} disabled={checkingAuth}>
+                <ActionLink onClick={handleCustomize} disabled={checkingAuth}>
                   {checkingAuth ? "Checking..." : "Customize"}
                 </ActionLink>
                 <ActionLink onClick={handleBuyNow} disabled={checkingAuth} variant="outline" size="md">

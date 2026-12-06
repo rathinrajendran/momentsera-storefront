@@ -1,4 +1,8 @@
-import { upsertOnboarding } from "../../../../../../lib/api";
+import { upsertOnboarding, type UpsertOnboardingResponse } from "../../../../../../lib/api";
+
+/* ============================================================
+   SUBMIT ONBOARDING
+============================================================ */
 
 export async function submitOnboarding(
   payload: {
@@ -11,24 +15,30 @@ export async function submitOnboarding(
     announcement?: Record<string, any>;
     translation?: Record<string, any>;
   },
-) {
+): Promise<UpsertOnboardingResponse> {
   const result = await upsertOnboarding({
     invite_key: payload.invite_key,
     event_type: payload.event_type,
     ...data,
   });
 
-  if (typeof window !== "undefined" && result?.event_key) {
+  if (typeof window !== "undefined" && result.event_key) {
     sessionStorage.setItem("active_event_key", result.event_key);
   }
 
   return result;
 }
 
+/* ============================================================
+   CREATE BUY NOW EVENT
+============================================================ */
+
 /**
- * Creates the draft event used by the Buy Now flow.
- * This is intentionally separate from the normal onboarding flow.
+ * Creates a draft event for the Buy Now flow.
+ *
+ * This is intentionally separate from normal onboarding.
  */
+
 export async function createBuyNowEvent(payload: {
   invite_key: string;
   event_type: string;
@@ -38,10 +48,11 @@ export async function createBuyNowEvent(payload: {
   bride?: string;
   groom?: string;
   event_date?: string;
-}) {
+}): Promise<UpsertOnboardingResponse> {
   const result = await upsertOnboarding({
     invite_key: payload.invite_key,
     event_type: payload.event_type,
+
     stage: "checkout",
 
     data: {
@@ -51,6 +62,7 @@ export async function createBuyNowEvent(payload: {
         bride: {
           name: payload.bride || "Bride",
         },
+
         groom: {
           name: payload.groom || "Groom",
         },
@@ -68,7 +80,7 @@ export async function createBuyNowEvent(payload: {
     },
   });
 
-  if (typeof window !== "undefined" && result?.event_key) {
+  if (typeof window !== "undefined" && result.event_key) {
     sessionStorage.setItem("active_event_key", result.event_key);
   }
 
